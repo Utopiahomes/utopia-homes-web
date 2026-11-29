@@ -26,6 +26,8 @@ const video = z
   .string()
   .refine((value) => value === "" || videoEmbed(value) !== "", "must be a YouTube, Vimeo or Loom link")
   .optional();
+// A form field's type (custom forms, 2026-11-29); "file" attaches files (up to 10 MB each).
+export const formFieldKinds = ["text", "email", "phone", "textarea", "select", "checkbox", "date", "file"] as const;
 const sectionId = z.string().regex(/^[a-z][\w-]{0,40}$/, "must be a short section name");
 
 const group = <Shape extends z.ZodRawShape>(shape: Shape) => z.strictObject(shape);
@@ -70,7 +72,33 @@ export const blockCatalog = [
     type: "contact",
     label: "Contact form",
     fields: [{ name: "title", kind: "text" }, { name: "body", kind: "text", optional: true }, { name: "button", kind: "text" }, { name: "success", kind: "text" }],
-    sample: { type: "contact", title: "Get in touch", body: "Send us a note and we'll get back to you.", button: "Send", success: "Thanks. Your message is on its way, and we'll be in touch soon." },
+    // Its fields, any number (custom forms, 2026-11-29): a label, a type, required or not, and a
+    // dropdown's choices ("a | b | c").
+    items: {
+      label: "Field",
+      min: 1,
+      max: 20,
+      fields: [
+        { name: "label", kind: "text" },
+        { name: "kind", kind: "choice", label: "Type", choices: formFieldKinds },
+        { name: "required", kind: "choice", label: "Required", choices: ["yes", "no"] },
+        { name: "options", kind: "text", optional: true },
+      ],
+      sample: { label: "A new field", kind: "text", required: "no" },
+    },
+    sample: {
+      type: "contact",
+      title: "Get in touch",
+      body: "Send us a note and we'll get back to you.",
+      button: "Send",
+      success: "Thanks. Your message is on its way, and we'll be in touch soon.",
+      items: [
+        { id: "r9001", label: "Name", kind: "text", required: "yes" },
+        { id: "r9002", label: "Email", kind: "email", required: "yes" },
+        { id: "r9003", label: "Phone", kind: "phone", required: "no" },
+        { id: "r9004", label: "Message", kind: "textarea", required: "yes" },
+      ],
+    },
   },
   {
     type: "booking",
@@ -233,7 +261,7 @@ const addedBlock = z.discriminatedUnion("type", [
   group({ type: z.literal("photo"), photo, photoAlt: text, eyebrow: optionalText, title: text, body: text }),
   group({ type: z.literal("quote"), quote: text, attribution: optionalText }),
   group({ type: z.literal("cta"), title: text, body: text, button: text, link }),
-  group({ type: z.literal("contact"), title: text, body: optionalText, button: text, success: text }),
+  group({ type: z.literal("contact"), title: text, body: optionalText, button: text, success: text, items: rows({ label: text, kind: z.enum(formFieldKinds), required: z.enum(["yes", "no"]), options: optionalText }, 20).optional() }),
   group({ type: z.literal("booking"), title: text, body: optionalText, button: text, link }),
   group({ type: z.literal("video"), video, title: text, body: optionalText }),
   group({ type: z.literal("icons"), title: optionalText, body: optionalText, items: rows({ icon, title: text, body: optionalText }, 12) }),

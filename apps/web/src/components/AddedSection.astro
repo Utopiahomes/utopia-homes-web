@@ -25,6 +25,17 @@ const rk = (row: string, field: string) => (keyPrefix ? { "data-stoin-key": `${k
 const ri = (row: string, field: string) => (keyPrefix ? { "data-stoin-icon": `${keyPrefix}.items.${row}.${field}` } : {});
 const rp = (row: string, field: string) => (keyPrefix ? { "data-stoin-image": `${keyPrefix}.items.${row}.${field}` } : {});
 const rl = (field: string) => (keyPrefix ? { "data-stoin-link": field } : {});
+// A contact form's fields: the owner's, or the four every form had before custom fields.
+type FormRow = { id: string; label?: string; kind?: string; required?: string; options?: string };
+const formRows: FormRow[] = block.type === "contact"
+  ? ((block.items as FormRow[] | undefined) ?? [
+      { id: "r9001", label: "Name", kind: "text", required: "no" },
+      { id: "r9002", label: "Email", kind: "email", required: "no" },
+      { id: "r9003", label: "Phone", kind: "phone", required: "no" },
+      { id: "r9004", label: "Message", kind: "textarea", required: "yes" },
+    ])
+  : [];
+const formBlank: FormRow = { id: "ROW", label: "", kind: "text", required: "no" };
 const listTags = keyPrefix ? { "data-stoin-items": `${keyPrefix}.items` } : {};
 const rowTag = (row: string) => (keyPrefix ? { "data-stoin-item": row } : {});
 const blank: Row = { id: "ROW", icon: "star", title: "", body: "", text: "", question: "", answer: "", photo: "/images/home/wildwoods-beach-summer.jpg", photoAlt: "", name: "", role: "", link: "" };
@@ -101,13 +112,46 @@ const bookingFrame = (link: string) => {
     <div class="stoin-contact-inner">
       <h2 {...k("title")}>{block.title}</h2>
       {block.body && <p {...k("body")}>{block.body}</p>}
-      <form class="stoin-contact-form" data-stoin-contact>
-        <label><span>Name</span><input name="name" autocomplete="name" maxlength="120" /></label>
-        <label><span>Email</span><input name="email" type="email" autocomplete="email" maxlength="320" /></label>
-        <label><span>Phone</span><input name="phone" type="tel" autocomplete="tel" maxlength="40" /></label>
-        <label class="stoin-contact-wide"><span>Message</span><textarea name="message" rows="5" maxlength="4000"></textarea></label>
+      <form class="stoin-contact-form" data-stoin-contact novalidate={keyPrefix ? true : undefined}>
+        <div class="stoin-contact-fields" {...listTags}>
+          {[...formRows, ...(keyPrefix ? [formBlank] : [])].map((row, index) => {
+            const kind = stripMarkers(row.kind ?? "text");
+            const required = stripMarkers(row.required ?? "no") === "yes";
+            const name = `f${index}`;
+            const wide = kind === "textarea" || kind === "checkbox" || kind === "file";
+            const choices: string[] = String(stripMarkers(row.options ?? "")).split("|").map((choice: string) => choice.trim()).filter(Boolean);
+            const field = { "data-stoin-field": "", "data-kind": kind, "data-label": stripMarkers(row.label ?? "") };
+            return (
+              <div class={`stoin-field${wide ? " stoin-contact-wide" : ""}${kind === "checkbox" ? " stoin-field-check" : ""}`} {...rowTag(row.id)} data-stoin-template={row === formBlank ? "" : undefined} hidden={row === formBlank}>
+                <label>
+                  {kind === "checkbox" && <input type="checkbox" name={name} required={required} {...field} />}
+                  <span><span {...rk(row.id, "label")}>{row.label}</span>{required && kind !== "checkbox" && <b class="stoin-required" aria-hidden="true"> *</b>}</span>
+                  {kind === "textarea" && <textarea name={name} rows="5" maxlength="4000" required={required} {...field}></textarea>}
+                  {kind === "select" && (
+                    <select name={name} required={required} {...field}>
+                      <option value="">Choose…</option>
+                      {choices.map((choice: string) => <option value={choice}>{choice}</option>)}
+                    </select>
+                  )}
+                  {kind === "file" && <input type="file" name={name} required={required} multiple accept=".pdf,.png,.jpg,.jpeg,.webp,.gif,.heic,.doc,.docx,.xlsx,.pptx,.txt,.csv" {...field} />}
+                  {["text", "email", "phone", "date"].includes(kind) && (
+                    <input
+                      name={name}
+                      type={kind === "phone" ? "tel" : kind}
+                      autocomplete={kind === "email" ? "email" : kind === "phone" ? "tel" : /name/i.test(stripMarkers(row.label ?? "")) ? "name" : undefined}
+                      maxlength={kind === "email" ? 320 : 300}
+                      required={required}
+                      {...field}
+                    />
+                  )}
+                </label>
+                {kind === "file" && <small class="stoin-field-hint">PDF, photos, Word, Excel, PowerPoint or text, up to 10 MB each.</small>}
+              </div>
+            );
+          })}
+        </div>
         <label class="stoin-contact-trap" aria-hidden="true"><span>Website</span><input name="website" tabindex="-1" autocomplete="off" /></label>
-        <p class="stoin-contact-problem" role="alert" hidden>Please write a message and add an email or phone number.</p>
+        <p class="stoin-contact-problem" role="alert" hidden>Please fill in the fields marked with *.</p>
         {/* In the editing copy the button only holds its wording: nothing is sent while editing. */}
         <button class="button" type={keyPrefix ? "button" : "submit"}><span {...k("button")}>{block.button}</span></button>
         <p class="stoin-contact-done" role="status" hidden={!keyPrefix} {...k("success")}>{block.success}</p>
@@ -253,31 +297,87 @@ const bookingFrame = (link: string) => {
 )}
 
 <script>
-  // The contact form (2026-11-27): sent as text to Stoin (app.stoin.ai/api/site/contact, which
-  // saves it to the site's Leads and emails the owner). The page can't read the answer, so it
-  // thanks the visitor once it's sent.
-  document.querySelectorAll<HTMLFormElement>("form[data-stoin-contact]").forEach((form) => {
-    form.addEventListener("submit", (event) => {
-      event.preventDefault();
-      const data = Object.fromEntries(new FormData(form).entries()) as Record<string, string>;
-      const problem = form.querySelector<HTMLElement>(".stoin-contact-problem");
-      const done = form.querySelector<HTMLElement>(".stoin-contact-done");
-      if (!data.message?.trim() || !(data.email?.trim() || data.phone?.trim())) {
-        if (problem) problem.hidden = false;
-        return;
+  // The contact form (2026-11-27; custom fields, files and the human check 2026-11-29). Sent to
+  // Stoin (app.stoin.ai/api/site/*), which saves it to the site's Leads, emails the owner and
+  // forwards it to their own system. The human check: once the visitor starts on the form, the page
+  // solves a small puzzle in the background (site_forms.py); a person never sees it.
+  const talk = document.querySelector<HTMLElement>('[data-stoin-block="talk-to-lucy"]');
+  const app = (talk?.dataset.app || "https://app.stoin.ai").replace(/\/$/, "");
+  const site = talk?.dataset.site || location.hostname;
+  const reasons: Record<string, string> = {
+    incomplete: "Please add an email or phone number, and what you'd like to say.",
+    too_many: "Too many messages from here just now. Please try again in a few minutes.",
+    file_type: "One of the files can't be sent. Use PDF, photos, Word, Excel, PowerPoint or text.",
+    too_large: "Files can be up to 10 MB each.",
+    not_safe: "One of the files didn't pass the safety check.",
+  };
+  const hex = (buffer: ArrayBuffer) => [...new Uint8Array(buffer)].map((b) => b.toString(16).padStart(2, "0")).join("");
+  async function solve(): Promise<string> {
+    const puzzle = await (await fetch(`${app}/api/site/challenge?site=${encodeURIComponent(site)}`)).json();
+    const encoder = new TextEncoder();
+    for (let start = 0; start <= puzzle.maxnumber; start += 500) {
+      const tries = [];
+      for (let number = start; number < start + 500 && number <= puzzle.maxnumber; number += 1) {
+        tries.push(crypto.subtle.digest("SHA-256", encoder.encode(`${puzzle.salt}${number}`)).then((hash) => (hex(hash) === puzzle.challenge ? number : -1)));
       }
+      const found = (await Promise.all(tries)).find((number) => number >= 0);
+      if (found !== undefined) return btoa(JSON.stringify({ ...puzzle, number: found }));
+    }
+    throw new Error("unsolved");
+  }
+  document.querySelectorAll<HTMLFormElement>("form[data-stoin-contact]").forEach((form) => {
+    let proof: Promise<string> | null = null;
+    const start = () => (proof ??= solve().catch(() => ""));
+    form.addEventListener("focusin", start, { once: true });
+    form.addEventListener("pointerdown", start, { once: true });
+    const problem = form.querySelector<HTMLElement>(".stoin-contact-problem");
+    const done = form.querySelector<HTMLElement>(".stoin-contact-done");
+    const button = form.querySelector<HTMLButtonElement>("button");
+    const say = (text: string) => {
+      if (problem) {
+        problem.textContent = text;
+        problem.hidden = false;
+      }
+    };
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
       if (problem) problem.hidden = true;
-      const talk = document.querySelector<HTMLElement>('[data-stoin-block="talk-to-lucy"]');
-      const app = (talk?.dataset.app || "https://app.stoin.ai").replace(/\/$/, "");
-      const body = JSON.stringify({ ...data, site: talk?.dataset.site || location.hostname, page: location.href, title: document.title });
-      form.querySelector("button")?.setAttribute("disabled", "");
-      fetch(`${app}/api/site/contact`, { method: "POST", mode: "no-cors", body, keepalive: true })
-        .catch(() => null)
-        .finally(() => {
-          form.reset();
-          form.querySelector("button")?.removeAttribute("disabled");
-          if (done) done.hidden = false;
-        });
+      const fields = [...form.querySelectorAll<HTMLInputElement>("[data-stoin-field]")];
+      button?.setAttribute("disabled", "");
+      try {
+        const solved = await start();
+        const notes: string[] = [];
+        for (const input of fields.filter((field) => field.type === "file")) {
+          for (const file of [...(input.files ?? [])].slice(0, 5)) {
+            const upload = new FormData();
+            upload.set("site", site);
+            upload.set("proof", solved);
+            upload.set("file", file);
+            const answer = await (await fetch(`${app}/api/site/upload`, { method: "POST", body: upload })).json();
+            if (!answer.ok) throw new Error(answer.reason || "upload");
+            notes.push(answer.note);
+          }
+        }
+        const values = fields.filter((field) => field.type !== "file").map((field) => ({
+          label: field.dataset.label || "",
+          kind: field.dataset.kind || "text",
+          value: field.type === "checkbox" ? (field.checked ? "yes" : "no") : field.value,
+        }));
+        const trap = form.querySelector<HTMLInputElement>('input[name="website"]')?.value || "";
+        const body = JSON.stringify({ site, page: location.href, title: document.title, fields: values, files: notes, proof: solved, website: trap });
+        const answer = await (await fetch(`${app}/api/site/contact`, { method: "POST", body, keepalive: true })).json();
+        if (!answer.ok) throw new Error(answer.reason || "send");
+        form.reset();
+        proof = null;
+        form.addEventListener("focusin", start, { once: true });
+        if (done) done.hidden = false;
+      } catch (error) {
+        const reason = error instanceof Error ? error.message : "";
+        if (reason === "failed_check") proof = null;
+        say(reasons[reason] || "That didn't send. Please try again in a moment, or email us.");
+      } finally {
+        button?.removeAttribute("disabled");
+      }
     });
   });
 </script>
