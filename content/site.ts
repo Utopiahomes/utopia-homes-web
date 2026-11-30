@@ -1,6 +1,6 @@
 import type { BusinessProfile } from "../types/content.js";
 
-export const siteContent = { name: "Utopia Homes", defaultTitle: "Utopia Homes", description: "Distinctive destination homes, thoughtfully managed.", contactEmail: "ray@utopiahomes.com", ownerEmail: "ray@utopiahomes.com" } as const;
+export const siteContent = { name: "Utopia Homes", defaultTitle: "Utopia Homes", description: "Distinctive destination homes, thoughtfully managed.", contactEmail: "ray@utopiahomes.com", ownerEmail: "ray@utopiahomes.com", phone: "+16096632112", phoneLabel: "(609) 663-2112" } as const;
 
 /**
  * What Utopia Homes does, in plain words, for the owner page, structured data, and llms.txt. Every

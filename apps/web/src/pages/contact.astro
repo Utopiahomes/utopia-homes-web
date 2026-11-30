@@ -4,6 +4,7 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 import Sections from "../components/Sections.astro";
 import PageHero from "../components/pages/PageHero.astro";
 import { LeadForm } from "@/components/forms/LeadForm";
+import { siteContent } from "@/content";
 
 const edit = import.meta.env.PUBLIC_EDIT_MODE === "1";
 const form = { kind: "contact", title: "How can we help?", submitLabel: "Send your message" } as const;
@@ -17,6 +18,7 @@ const form = { kind: "contact", title: "How can we help?", submitLabel: "Send yo
   </PageHero>
 </Fragment>
 <Fragment slot="form">
+  <p class="contact-phone">Prefer to talk? Call <a href={`tel:${siteContent.phone}`}>{siteContent.phoneLabel}</a>, any time.</p>
   <section class="form-section">{edit ? <LeadForm {...form} /> : <LeadForm {...form} client:load />}</section>
 </Fragment>
 </Sections>

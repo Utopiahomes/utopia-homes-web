@@ -1,6 +1,7 @@
 ---
 // The footer from the Next.js site (components/SiteFooter.tsx), as an Astro component.
 import { Wordmark } from "@/components/Wordmark";
+import { siteContent } from "@/content";
 import { cms } from "@/lib/cms";
 const guides = (await cms.getStayGuides()).filter((guide) => guide.inFooter);
 import { menuLinks, menuMeta } from "../lib/menu";
@@ -12,7 +13,7 @@ const footerMeta = menuMeta("footer", "Links in the site's footer");
 
 <footer class="site-footer">
   <div class="footer-lead"><p class="eyebrow eyebrow-light">Your next story starts here</p><p class="footer-display">Go somewhere.<br /><em>Feel at home.</em></p></div>
-  <div class="footer-brand"><Wordmark className="wordmark-footer" /><p>Distinctive stays.<br />Thoughtfully managed.</p></div>
+  <div class="footer-brand"><Wordmark className="wordmark-footer" /><p>Distinctive stays.<br />Thoughtfully managed.</p><p class="footer-phone"><a href={`tel:${siteContent.phone}`}>{siteContent.phoneLabel}</a> · any time</p></div>
   <div class="footer-links">
     <nav aria-label="Footer navigation"><a href="/stays">Stays</a><a href="/destinations/wildwood-new-jersey">WW / Cape May</a><a href="/list-your-home">List Your Home</a><a href="/design">Utopia Design</a><a href="/membership">Membership</a><a href="/contact">Contact</a></nav>
     {footerMeta && <template data-stoin-list-meta={footerMeta}></template>}

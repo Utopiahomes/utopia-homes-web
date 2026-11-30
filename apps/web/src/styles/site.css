@@ -31,3 +31,10 @@
 .stoin-required { color: #a40000; font-weight: 400; }
 .stoin-field-hint { display: block; margin-top: 4px; font-size: 13px; opacity: .75; }
 @media (max-width: 640px) { .stoin-contact-fields { grid-template-columns: 1fr; } }
+
+/* Utopia's phone number, answered any time (2026-11-30): footer and contact page. */
+.footer-brand>p{margin-top:1.5rem;color:rgba(255,255,255,.6)}
+.footer-brand>p.footer-phone{margin-top:.75rem;color:#e8c68e;font-weight:700;letter-spacing:.02em}
+.footer-phone a:hover{color:var(--white)}
+.contact-phone{margin:0;padding:clamp(2.5rem,5vw,4rem) clamp(1.25rem,7vw,8rem) 0;font-size:1.1rem}
+.contact-phone a{border-bottom:1px solid var(--clay);font-weight:700}

@@ -78,7 +78,9 @@ export function organizationStructuredData(profile: BusinessProfile, properties:
     areaServed,
     knowsAbout: [profile.management.name, profile.design.name],
     makesOffer: [offer(profile.management), offer(profile.design)],
-    contactPoint: { "@type": "ContactPoint", contactType: "customer service", url: `${origin}/contact` },
+    // Utopia's own number, answered by Lyra any time (Stoin phone_lines.py, Ray 2026-11-30).
+    telephone: siteContent.phone,
+    contactPoint: { "@type": "ContactPoint", contactType: "customer service", telephone: siteContent.phone, url: `${origin}/contact` },
     subjectOf: { "@type": "AboutPage", name: `About ${profile.name}`, url: `${origin}/about` },
   };
 }
