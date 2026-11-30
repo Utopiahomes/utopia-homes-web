@@ -1,6 +1,6 @@
 import { existsSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { businessProfile, faqs, properties, stayGuides } from "@/content";
+import { businessProfile, faqs, properties, siteContent, stayGuides } from "@/content";
 import { buildLlmsTxt } from "@/lib/llms-txt";
 import { pageMetadata } from "@/lib/page-metadata";
 import { sitemapEntries } from "@/lib/sitemap";
@@ -92,7 +92,9 @@ describe("business identity", () => {
   });
 
   it("states nothing the approved content doesn't have", () => {
-    for (const field of ["address", "telephone", "foundingDate", "legalName", "email"]) expect(data).not.toHaveProperty(field);
+    for (const field of ["address", "foundingDate", "legalName", "email"]) expect(data).not.toHaveProperty(field);
+    // The one phone Ray approved (2026-11-30), the same one the footer and contact page show.
+    expect(data).toHaveProperty("telephone", siteContent.phone);
     expect(JSON.stringify(data)).not.toContain("@utopiahomes.com");
   });
 
