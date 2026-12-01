@@ -355,6 +355,7 @@ const filmLines = filmPlan ? filmPlan.lines.map((line, index) => ({ ...line, row
       {filmPlan.layers.map((layer) => (
         <div class={`film-el film-${layer.id}${layer.src ? " film-pic" : ""}`} data-film-el={layer.id} data-film-poster={layer.poster ? "" : undefined} aria-hidden="true">
           {layer.src && <img src={layer.src} alt="" decoding="async" />}
+          {layer.inner && <i class={`film-${layer.inner}`}></i>}
         </div>
       ))}
       {filmLines.map((line, index) => (

@@ -8,7 +8,7 @@
 
 import { films, type Anchor, type FilmPlan, type Track } from "./films";
 
-const KEYS = ["x", "y", "yp", "s", "r", "o", "iris"] as const;
+const KEYS = ["x", "y", "yp", "s", "r", "o", "iris", "red"] as const;
 const DEFAULTS: Record<string, number> = { x: 0, y: 0, yp: 0, s: 1, r: 0, o: 1 };
 const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
@@ -37,6 +37,11 @@ function play(root: HTMLElement, plan: FilmPlan): void {
 
   const stage = root.querySelector<HTMLElement>(".film-stage");
   if (!stage) return;
+  // A site whose menu bar stays at the top (raymonddeluca.com) would cover the stage's top: the stage
+  // holds still just below it instead.
+  const header = document.querySelector<HTMLElement>("body > header, header.site-header, .site-header");
+  const pinned = header && /sticky|fixed/.test(getComputedStyle(header).position);
+  root.style.setProperty("--film-top", pinned ? `${Math.round(header.getBoundingClientRect().height)}px` : "0px");
   const els: Record<string, HTMLElement | null> = {};
   for (const id of new Set([...Object.keys(timeline), ...Object.values(plan.anchors).map((anchor) => anchor[0])])) {
     els[id] = root.querySelector<HTMLElement>(`[data-film-el="${id}"]`);
@@ -112,6 +117,15 @@ function play(root: HTMLElement, plan: FilmPlan): void {
       el.style.visibility = o <= 0.001 ? "hidden" : "visible";
       el.style.transform = `translate3d(${(v.x ?? 0).toFixed(2)}vw, calc(${(v.y ?? 0).toFixed(2)}vh + ${(v.yp ?? 0).toFixed(2)}%), 0) scale(${(v.s ?? 1).toFixed(4)}) rotate(${(v.r ?? 0).toFixed(2)}deg)`;
       if (v.iris !== undefined) el.style.clipPath = `circle(${(v.iris * 150).toFixed(2)}vmax at var(--film-iris-x, 50%) var(--film-iris-y, 46%))`;
+      if (v.red !== undefined) {
+        // A colour flooding in from the lower left (0 to 1) and draining to the upper right (1 to 2).
+        const k = (v.red <= 1 ? v.red : 2 - v.red) * 215;
+        el.style.clipPath = v.red <= 0.001 || v.red >= 1.999
+          ? "polygon(0 0, 0 0, 0 0)"
+          : v.red <= 1
+            ? `polygon(0% 100%, 0% ${100 - k}%, ${k}% 100%)`
+            : `polygon(100% 0%, 100% ${k}%, ${100 - k}% 0%)`;
+      }
     }
     const box = stage.getBoundingClientRect();
     if (plan.iris) {

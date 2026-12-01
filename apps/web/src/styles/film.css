@@ -14,7 +14,7 @@
 .film:not(.live) .film-text { position: static; transform: none; width: auto; max-width: 900px; margin: 0 auto; text-align: center; color: var(--film-ink); }
 
 /* Live: a long track, and a stage pinned to the screen for its whole length (the height is the film's). */
-.film.live .film-stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; background: var(--film-dark); }
+.film.live .film-stage { position: sticky; top: var(--film-top, 0px); height: calc(100vh - var(--film-top, 0px)); height: calc(100svh - var(--film-top, 0px)); overflow: hidden; background: var(--film-dark); }
 
 /* The lights: a warm glow by default; one may be "you", a little bigger. */
 .film-light-layer { position: absolute; inset: 0; z-index: 40; pointer-events: none; }
