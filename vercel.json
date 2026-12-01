@@ -73,6 +73,71 @@
       "source": "/stays/shamrock-house",
       "destination": "/stays/the-shamrock",
       "permanent": true
+    },
+    {
+      "source": "/unit-1",
+      "destination": "/stays",
+      "permanent": true
+    },
+    {
+      "source": "/unit-2",
+      "destination": "/stays",
+      "permanent": true
+    },
+    {
+      "source": "/unit-3",
+      "destination": "/stays",
+      "permanent": true
+    },
+    {
+      "source": "/unit-4",
+      "destination": "/stays",
+      "permanent": true
+    },
+    {
+      "source": "/unit-5",
+      "destination": "/stays",
+      "permanent": true
+    },
+    {
+      "source": "/unit-6",
+      "destination": "/stays",
+      "permanent": true
+    },
+    {
+      "source": "/unit-7",
+      "destination": "/stays",
+      "permanent": true
+    },
+    {
+      "source": "/unit-8",
+      "destination": "/stays",
+      "permanent": true
+    },
+    {
+      "source": "/unit-9",
+      "destination": "/stays",
+      "permanent": true
+    },
+    {
+      "source": "/condos-for-rent",
+      "destination": "/stays",
+      "permanent": true
+    },
+    {
+      "source": "/condos-for-sale",
+      "destination": "/stays",
+      "permanent": true
+    },
+    {
+      "source": "/things-to-do",
+      "destination": "/destinations/wildwood-new-jersey",
+      "permanent": true
+    },
+    {
+      "source": "/account/my-account",
+      "destination": "/membership",
+      "permanent": true
     }
   ],
   "rewrites": [
