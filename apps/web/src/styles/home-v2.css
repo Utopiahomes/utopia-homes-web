@@ -9,6 +9,28 @@
 .home-beach-hero > p { margin-bottom: 1rem; font-size: .68rem; font-weight: 800; letter-spacing: .28em; text-transform: uppercase; }
 .home-beach-hero h1 { max-width: 1050px; margin: 0; color: var(--white); font-size: clamp(4.6rem,10.5vw,11rem); }
 .home-beach-hero h1 em { color: #f0d8ac; }
+/* In the Wildwoods now (components/ShoreNow.tsx, Ray 2026-12-01): the time there, the ocean, the next
+   sunset or sunrise, and a photo that follows the real sky: golden at sunset, evening after dark with
+   the pier's rides lit, rosy at dawn. */
+.home-beach-hero > .shore-now { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem 1.1rem; min-height: 1.3rem; margin: 0 0 1.15rem; color: rgba(255,255,255,.86); font-size: .72rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
+.shore-now b { color: var(--white); font-weight: 800; }
+.shore-now svg { width: 1.2rem; height: 1.2rem; color: #f0d8ac; }
+.shore-now span + span { padding-left: 1.1rem; border-left: 1px solid rgba(255,255,255,.35); }
+.home-beach-image { transition: filter 1.4s ease; }
+[data-sky="dusk"] .home-beach-image { filter: saturate(1.35) sepia(.38) brightness(.84) hue-rotate(-8deg); }
+[data-sky="dusk"] .home-beach-wash { background: linear-gradient(180deg,rgba(240,128,58,.5),rgba(222,110,90,.2) 45%,rgba(30,16,30,.76)),linear-gradient(90deg,rgba(5,25,21,.5),transparent 65%); }
+[data-sky="night"] .home-beach-image { filter: brightness(.34) saturate(.45) contrast(1.08); }
+[data-sky="night"] .home-beach-wash { background: linear-gradient(180deg,rgba(8,18,52,.66),rgba(8,20,44,.36) 45%,rgba(4,12,24,.86)),linear-gradient(90deg,rgba(4,14,26,.55),transparent 65%); }
+[data-sky="dawn"] .home-beach-image { filter: saturate(.95) brightness(.95); }
+[data-sky="dawn"] .home-beach-wash { background: linear-gradient(180deg,rgba(236,168,176,.32),rgba(240,200,176,.1) 45%,rgba(5,25,21,.7)),linear-gradient(90deg,rgba(5,25,21,.5),transparent 65%); }
+.pier-lights { position: absolute; inset: 0; opacity: 0; pointer-events: none; transition: opacity 1.4s ease; }
+[data-sky="night"] .pier-lights { opacity: 1; }
+[data-sky="dusk"] .pier-lights { opacity: .55; }
+.pier-lights i { position: absolute; left: -99px; width: clamp(12px,1.3vw,22px); aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle,#fff7e0 0 16%,rgba(255,204,120,.8) 36%,rgba(255,170,90,.25) 56%,transparent 72%); translate: -50% -50%; animation: pier-twinkle 2.8s ease-in-out infinite; }
+.pier-lights i:nth-child(2n) { animation-delay: -1s; }
+.pier-lights i:nth-child(3n) { animation-delay: -1.9s; }
+@keyframes pier-twinkle { 0%,100% { opacity: .7; } 50% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .pier-lights i { animation: none; } }
 .home-scroll-cue { position: absolute; right: clamp(1.25rem,4vw,4rem); bottom: clamp(3rem,6vw,6rem); padding-left: 3.5rem; font-size: .58rem; font-weight: 800; letter-spacing: .2em; text-transform: uppercase; transform: rotate(90deg); transform-origin: right center; }
 .home-scroll-cue::before { position: absolute; top: 50%; left: 0; width: 2.5rem; height: 1px; background: currentColor; content: ""; }
 .home-beach-belief { display: flex; max-width: 1200px; flex-direction: column; justify-content: center; }

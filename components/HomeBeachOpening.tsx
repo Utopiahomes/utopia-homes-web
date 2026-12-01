@@ -1,5 +1,6 @@
 import Image from "next/image";
 import { StaySearchForm } from "@/components/StaySearchForm";
+import { PierLights, ShoreNow } from "@/components/ShoreNow";
 import { wording } from "@/lib/edit/wording";
 
 export function HomeBeachOpening() {
@@ -16,11 +17,13 @@ export function HomeBeachOpening() {
           sizes="100vw"
         />
         <div className="home-beach-wash" />
+        <PierLights />
       </div>
     </div>
 
     <div className="home-beach-scenes">
       <div className="home-beach-hero">
+        <ShoreNow />
         <p>{hero.kicker}</p>
         <h1 id="home-hero-title">{hero.titleLine1}<br /><em>{hero.titleLine2}</em></h1>
         <StaySearchForm variant="hero" />
