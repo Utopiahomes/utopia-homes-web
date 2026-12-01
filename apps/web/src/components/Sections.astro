@@ -39,7 +39,8 @@ for (const id of sections) if (edit || !hidden.has(id)) html[id] = await Astro.s
 // How each section comes into view (lib/motion.ts): the owner's choice, or the section's default.
 const chosenMotion: Record<string, Motion> = saved?.motion ?? {};
 const writtenMotion: Record<string, Motion> = Object.fromEntries(sections.map((id) => [id, defaultMotion(html[id] ?? "")]));
-const motionOf = (id: string): Motion => chosenMotion[id] ?? writtenMotion[id] ?? "rise";
+// A story plays its own entrances (each scene's words as it arrives), so it starts "As designed".
+const motionOf = (id: string): Motion => chosenMotion[id] ?? writtenMotion[id] ?? (added[id]?.type === "story" ? "designed" : "rise");
 
 // Edit build only: each section's root says which section it is, and the editor learns its label.
 const tagRoot = (markup: string, attributes: string) => markup.replace(/^(\s*<[a-zA-Z][\w-]*)/, `$1 ${attributes}`);

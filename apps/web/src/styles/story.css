@@ -1,0 +1,136 @@
+/* The Story section (Ray, 2026-11-30, after the Utopia site's artist): one statement per screen,
+   sections that cut into each other along a silhouette instead of a straight line, big words sitting
+   between image layers, and a change of colour as the turn in the story.
+
+   Layers in each scene: the art behind (a lighter shade of the scene's own colour, drifting slowly as
+   you scroll), the words, then the art in front, painted in the NEXT scene's colour and sitting on
+   the scene's lower edge, so the next scene grows out of its silhouette. The art is only a shape (a
+   CSS mask over public/story/*.svg); an uploaded picture stands in front as it is. No style
+   attributes: the page's security policy blocks them, so lib/story.ts sets the drift. */
+
+.story {
+  --story-red: #d42a2a;
+  --story-dark: var(--dark, #0c0d0f);
+  margin: 0;
+  padding: 0;
+}
+.story-scenes { list-style: none; margin: 0; padding: 0; }
+
+.story-scene {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 14svh var(--gutter, 24px);
+  text-align: center;
+  background: var(--tone-bg);
+  color: var(--tone-ink);
+}
+/* With art in front, the words sit centred in the space above it (it fills the lower part). */
+.story-scene[data-has-front] { padding-top: 12svh; padding-bottom: 48svh; }
+
+.story-scene[data-tone="dark"] { --tone-bg: var(--story-dark); --tone-ink: #fff; }
+.story-scene[data-tone="light"] { --tone-bg: var(--bg, #fff); --tone-ink: var(--ink, #111); }
+.story-scene[data-tone="main"] { --tone-bg: var(--royal, #222); --tone-ink: var(--on-main, #fff); }
+.story-scene[data-tone="red"] { --tone-bg: var(--story-red); --tone-ink: #fff; }
+
+.story-scene[data-next="dark"] { --next-bg: var(--story-dark); }
+.story-scene[data-next="light"] { --next-bg: var(--bg, #fff); }
+.story-scene[data-next="main"] { --next-bg: var(--royal, #222); }
+.story-scene[data-next="red"] { --next-bg: var(--story-red); }
+.story-scene[data-next="page"] { --next-bg: var(--bg, #fff); }
+
+.story-scene[data-words="red"] { --words: var(--story-red); }
+.story-scene[data-words="main"] { --words: var(--royal, currentColor); }
+
+.story-words { position: relative; z-index: 2; max-width: min(1200px, 100%); }
+.story-words h2 {
+  margin: 0;
+  font-family: var(--font-heading, var(--font));
+  font-size: clamp(2.6rem, 8.6vw, 8.4rem);
+  font-weight: 800;
+  line-height: 0.94;
+  letter-spacing: -0.015em;
+  text-transform: uppercase;
+  text-wrap: balance;
+  color: var(--words, currentColor);
+}
+.story-words p {
+  max-width: 44ch;
+  margin: 1.3em auto 0;
+  font-size: clamp(1.05rem, 1.5vw, 1.35rem);
+  line-height: 1.55;
+  opacity: 0.9;
+}
+.story-words [hidden] { display: none; }
+
+.story-art {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  pointer-events: none;
+  -webkit-mask: var(--art) bottom center / cover no-repeat;
+  mask: var(--art) bottom center / cover no-repeat;
+}
+/* Behind the words: taller, a shade of the scene's colour, drifting as you scroll. */
+.story-back {
+  z-index: 1;
+  height: max(38svh, min(46vw, 82svh));
+  background: color-mix(in srgb, var(--tone-ink) 17%, var(--tone-bg));
+  transform: translateY(var(--story-drift, 0px));
+  will-change: transform;
+}
+/* In front: the edge into the next scene. */
+.story-front {
+  z-index: 3;
+  height: max(32svh, min(37.5vw, 62svh));
+  background: var(--next-bg);
+}
+.story-picture {
+  position: absolute;
+  z-index: 3;
+  left: 0;
+  bottom: -1px;
+  width: 100%;
+  height: max(32svh, min(37.5vw, 62svh));
+  object-fit: cover;
+  object-position: bottom center;
+  pointer-events: none;
+}
+
+/* The art's bottom edge anti-aliases into a hairline seam where scenes meet: cover it. */
+.story-scene[data-has-front]::after { content: ""; position: absolute; z-index: 3; left: 0; right: 0; bottom: 0; height: 4px; background: var(--next-bg); }
+.story-art[data-art="skyline-far"] { --art: url("/story/skyline-far.svg"); }
+.story-art[data-art="skyline-near"] { --art: url("/story/skyline-near.svg"); }
+.story-art[data-art="crowd"] { --art: url("/story/crowd.svg"); }
+.story-art[data-art="hands"] { --art: url("/story/hands.svg"); }
+.story-art[data-art="neighborhood"] { --art: url("/story/neighborhood.svg"); }
+.story-art[data-art="boardwalk"] { --art: url("/story/boardwalk.svg"); }
+.story-art[data-art="beach-houses"] { --art: url("/story/beach-houses.svg"); }
+.story-art[data-art="waves"] { --art: url("/story/waves.svg"); }
+
+@media (max-width: 700px) {
+  .story-scene[data-has-front] { padding-top: 10svh; padding-bottom: 42svh; }
+  .story-front, .story-picture { height: 40svh; }
+  /* The near towers stand at the drawing's far edges, which a narrow screen would crop away:
+     squeeze the drawing into the width instead (towers get slimmer, still towers). */
+  .story-art[data-art="skyline-near"] { -webkit-mask-size: 100% 100%; mask-size: 100% 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .story-back { transform: none; }
+}
+
+/* Utopia Homes (2026-11-30): the shore palette (deep green, cream, paper, clay) and the site's
+   display serif in place of the heavy capitals. */
+.story { --story-dark: var(--deep, #102d28); --story-red: var(--clay, #b85c42); }
+.story-scene[data-tone="light"] { --tone-bg: var(--cream, #f2ecdf); --tone-ink: var(--ink, #18322d); }
+.story-scene[data-next="light"] { --next-bg: var(--cream, #f2ecdf); }
+.story-scene[data-next="page"] { --next-bg: var(--paper, #fbf8f1); }
+.story-words h2 { font-family: var(--font-display), Georgia, serif; font-weight: 500; text-transform: none; letter-spacing: -0.045em; line-height: 0.95; font-size: clamp(3rem, 9vw, 9rem); }
+.story-scene[data-tone="main"] { --tone-bg: var(--forest, #173c34); --tone-ink: var(--white, #fffdf8); }
+.story-scene[data-next="main"] { --next-bg: var(--forest, #173c34); }

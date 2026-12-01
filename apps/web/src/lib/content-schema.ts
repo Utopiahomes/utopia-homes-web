@@ -32,6 +32,15 @@ const sectionId = z.string().regex(/^[a-z][\w-]{0,40}$/, "must be a short sectio
 
 const group = <Shape extends z.ZodRawShape>(shape: Shape) => z.strictObject(shape);
 
+// The Story section (Ray, 2026-11-30, after the Utopia site's artist): one statement per screen;
+// each scene a colour, art behind its words and art in front of them. The art in front is painted in
+// the next scene's colour, so the next scene grows out of its silhouette instead of a straight line.
+// Built-in art is in public/story (scripts/story-art.py); an uploaded picture (a transparent PNG
+// from an artist) can stand in front instead.
+export const storyTones = ["dark", "light", "main", "red"] as const;
+export const storyWords = ["own", "red", "main"] as const;
+export const storyArt = ["none", "skyline-far", "skyline-near", "crowd", "hands", "neighborhood", "boardwalk", "beach-houses", "waves"] as const;
+
 const list = <Item extends z.ZodType>(item: Item, length: number) =>
   z.array(item).length(length, `must keep exactly ${length} items`);
 
@@ -232,6 +241,35 @@ export const blockCatalog = [
     },
   },
   {
+    type: "story",
+    label: "Story (one statement per screen)",
+    fields: [],
+    items: {
+      label: "Scene",
+      min: 1,
+      max: 12,
+      fields: [
+        { name: "title", kind: "text" },
+        { name: "body", kind: "text", optional: true },
+        { name: "tone", kind: "choice", label: "Colour", choices: storyTones },
+        { name: "words", kind: "choice", label: "Words colour", choices: storyWords },
+        { name: "back", kind: "choice", label: "Art behind the words", choices: storyArt },
+        { name: "front", kind: "choice", label: "Art in front (the edge into the next scene)", choices: storyArt },
+        { name: "photo", kind: "photo", optional: true },
+        { name: "photoAlt", kind: "text", optional: true },
+      ],
+      sample: { title: "A new statement", tone: "dark", words: "own", back: "none", front: "none" },
+    },
+    sample: {
+      type: "story",
+      items: [
+        { id: "r5101", title: "Every story has a giant.", tone: "dark", words: "red", back: "skyline-far", front: "skyline-near" },
+        { id: "r5102", title: "And the people who carry it.", tone: "light", words: "own", back: "none", front: "crowd" },
+        { id: "r5103", title: "Then something changes.", body: "Say what you changed, in a sentence or two.", tone: "main", words: "own", back: "none", front: "neighborhood" },
+      ],
+    },
+  },
+  {
     type: "team",
     label: "Team",
     fields: [{ name: "title", kind: "text" }],
@@ -271,6 +309,10 @@ const addedBlock = z.discriminatedUnion("type", [
   group({ type: z.literal("cards"), title: optionalText, body: optionalText, items: rows({ photo, photoAlt: text, title: text, body: optionalText, link: link.optional() }, 9) }),
   group({ type: z.literal("gallery"), title: optionalText, items: rows({ photo, photoAlt: text }, 16) }),
   group({ type: z.literal("team"), title: text, items: rows({ photo, photoAlt: text, name: text, role: optionalText, body: optionalText }, 12) }),
+  group({
+    type: z.literal("story"),
+    items: rows({ title: text, body: optionalText, tone: z.enum(storyTones), words: z.enum(storyWords).optional(), back: z.enum(storyArt).optional(), front: z.enum(storyArt).optional(), photo: photo.optional(), photoAlt: optionalText }, 12),
+  }),
 ]);
 export type AddedBlock = z.infer<typeof addedBlock>;
 

@@ -1,1 +1,44 @@
-{}
+{
+  "about": {
+    "order": [
+      "hero",
+      "story",
+      "owners",
+      "statement"
+    ],
+    "hidden": [],
+    "added": {
+      "story": {
+        "type": "story",
+        "items": [
+          {
+            "id": "r5201",
+            "title": "Life spreads us out.",
+            "body": "Different cities, different schedules, and a group chat that never agrees on a weekend.",
+            "tone": "dark",
+            "words": "own",
+            "back": "skyline-far",
+            "front": "skyline-near"
+          },
+          {
+            "id": "r5202",
+            "title": "Then someone finds the house.",
+            "body": "Room for everyone, down the shore in the Wildwoods.",
+            "tone": "light",
+            "words": "own",
+            "back": "none",
+            "front": "beach-houses"
+          },
+          {
+            "id": "r5203",
+            "title": "Big homes. Better weekends.",
+            "tone": "main",
+            "words": "own",
+            "back": "boardwalk",
+            "front": "waves"
+          }
+        ]
+      }
+    }
+  }
+}

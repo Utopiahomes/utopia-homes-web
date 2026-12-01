@@ -2,6 +2,8 @@
 // A section the owner added in the editor, from a small catalog that uses the site's own styles.
 // The edit build tags each field so it can be typed on the page; the public build renders plain HTML.
 import type { AddedBlock } from "../lib/content-schema";
+import { storyArt, storyTones, storyWords } from "../lib/content-schema";
+import "../styles/story.css";
 import { stripMarkers } from "../../editor/markers.mjs";
 import { iconPath } from "../lib/icons";
 import { videoEmbed } from "../lib/video";
@@ -38,6 +40,18 @@ const formRows: FormRow[] = block.type === "contact"
 const formBlank: FormRow = { id: "ROW", label: "", kind: "text", required: "no" };
 const listTags = keyPrefix ? { "data-stoin-items": `${keyPrefix}.items` } : {};
 const rowTag = (row: string) => (keyPrefix ? { "data-stoin-item": row } : {});
+// The Story section: each scene's colour, words colour and art, and the colour its front art is
+// painted in (the next scene's, or the page's after the last one).
+const storyBlank: Row = { id: "ROW", title: "", body: "", tone: "dark", words: "own", back: "none", front: "none" };
+const storyRows: Row[] = block.type === "story" ? [...rowList, ...(keyPrefix ? [storyBlank] : [])] : [];
+const pick = <T extends readonly string[]>(value: string | undefined, allowed: T, fallback: T[number]): T[number] => {
+  const plain = stripMarkers(value ?? "");
+  return (allowed as readonly string[]).includes(plain) ? (plain as T[number]) : fallback;
+};
+const nextTone = (index: number) => {
+  const next = storyRows[index + 1];
+  return next && next !== storyBlank ? pick(next.tone, storyTones, "dark") : "page";
+};
 const blank: Row = { id: "ROW", icon: "star", title: "", body: "", text: "", question: "", answer: "", photo: "/images/home/wildwoods-beach-summer.jpg", photoAlt: "", name: "", role: "", link: "" };
 // A Cal.com booking page shows inline; any other booking link is a button (2026-11-27).
 const bookingFrame = (link: string) => {
@@ -278,6 +292,36 @@ const bookingFrame = (link: string) => {
     </div>
   </section>
 )}
+{block.type === "story" && (
+  <section class="story" data-story data-still {...root}>
+    <ol class="story-scenes" {...listTags}>
+      {storyRows.map((row, index) => {
+        const back = pick(row.back, storyArt, "none");
+        const front = pick(row.front, storyArt, "none");
+        return (
+          <li
+            class="story-scene"
+            data-tone={pick(row.tone, storyTones, "dark")}
+            data-words={pick(row.words, storyWords, "own")}
+            data-next={nextTone(index)}
+            data-has-front={front !== "none" || row.photo ? "" : undefined}
+            {...rowTag(row.id)}
+            data-stoin-template={row === storyBlank ? "" : undefined}
+            hidden={row === storyBlank}
+          >
+            {back !== "none" && <span class="story-art story-back" data-art={back} aria-hidden="true"></span>}
+            <div class="story-words" data-anim="fadeInUp" data-anim-speed="slow">
+              <h2 {...rk(row.id, "title")}>{row.title}</h2>
+              {(row.body || keyPrefix) && <p {...rk(row.id, "body")} hidden={!row.body}>{row.body}</p>}
+            </div>
+            {front !== "none" && !row.photo && <span class="story-art story-front" data-art={front} aria-hidden="true"></span>}
+            {row.photo && <img class="story-picture" src={stripMarkers(row.photo)} alt={stripMarkers(row.photoAlt ?? "")} loading="lazy" {...rp(row.id, "photo")} />}
+          </li>
+        );
+      })}
+    </ol>
+  </section>
+)}
 {block.type === "team" && (
   <section class="section" {...root}>
     <div class="shell">
@@ -380,4 +424,9 @@ const bookingFrame = (link: string) => {
       }
     });
   });
+</script>
+
+<script>
+  import { startStory } from "../lib/story";
+  startStory();
 </script>
