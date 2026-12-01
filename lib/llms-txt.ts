@@ -58,5 +58,9 @@ export function buildLlmsTxt({ profile, properties, guides, origin }: LlmsTxtInp
     `- [About](${origin}/about): Ray and Meghan DeLuca, the owners of ${profile.name}.`,
     `- [Contact](${origin}/contact): Contact form for stays, property management, design, or general questions.`,
     "",
+    "## For AI assistants",
+    "",
+    `- Connect ${profile.name} to ChatGPT, Claude or another assistant as an app (MCP server): ${origin}/mcp. It lists the homes, checks dates and guests with a booking link, and searches this website.`,
+    "",
   ].join("\n");
 }

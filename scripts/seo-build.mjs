@@ -254,6 +254,36 @@ if (!preview && origin) {
 }
 console.log(preview ? "AI copies: none on a preview." : `AI copies: ${copies} Markdown pages written.`);
 
+// The site's app for AI assistants (/mcp, api/mcp.ts) reads this file: the company facts and every
+// listed page as plain text. Why (Ray, 2026-12-01): a person can connect a Stoin Site in ChatGPT or
+// Claude and ask it anything; the assistant answers from the business's own pages. Written on
+// previews too (the app on a preview is behind Vercel's login anyway).
+{
+  const a = facts.address;
+  const agentPages = [];
+  for (const [name, page] of listed) {
+    const html = await readFile(join(dist, name), "utf8");
+    const path = urlPathOf(name);
+    const url = origin ? origin + path : path;
+    agentPages.push({ url, path, title: shortTitle(page.title) || brand, description: page.description || undefined, text: markdown(mainOf(html), origin ? url : undefined).slice(0, 60000) });
+  }
+  const site = {
+    name: brand,
+    description: facts.description || pages.get("index.html")?.description || undefined,
+    facts: facts.summary ?? [],
+    contact: [
+      a && [a.street, a.city, [a.region, a.postalCode].filter(Boolean).join(" "), a.country].filter(Boolean).join(", "),
+      facts.telephone && `Phone: ${facts.telephone}`,
+      facts.email && `Email: ${facts.email}`,
+      origin && `Website: ${origin}`,
+    ].filter(Boolean),
+    pages: agentPages,
+  };
+  await mkdir(join(dist, "agent"), { recursive: true });
+  await writeFile(join(dist, "agent", "site.json"), JSON.stringify(site), "utf8");
+  console.log(`AI assistant app: ${agentPages.length} pages in /agent/site.json.`);
+}
+
 // The site map page: the home page's own header, footer and styles, with the list in its <main>.
 const siteMapFile = join(dist, "site-map", "index.html");
 if (!(await exists(siteMapFile)) && pages.has("index.html")) {
@@ -348,6 +378,7 @@ if (await exists(join(dist, "llms.txt"))) {
     pageLines.push(`- [${page.title || absolute}](${page.markdown ?? absolute})${page.description ? `: ${page.description}` : ""}`);
   }
   if (pageLines.length) lines.push("## Pages", "", ...pageLines, "");
+  lines.push("## For AI assistants", "", `- Connect this site to ChatGPT, Claude or another assistant as an app (MCP server): ${origin}/mcp. It searches and reads this website.`, "");
   if (facts.notice) lines.push("## Note", "", facts.notice, "");
   await writeFile(join(dist, "llms.txt"), lines.join("\n"), "utf8");
   console.log(`llms.txt: written with ${pageLines.length} pages.`);

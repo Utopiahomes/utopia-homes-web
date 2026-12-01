@@ -18,6 +18,15 @@
   ],
   "headers": [
     {
+      "source": "/agent/(.*)",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex"
+        }
+      ]
+    },
+    {
       "source": "/(.*)",
       "headers": [
         {
@@ -67,6 +76,10 @@
     }
   ],
   "rewrites": [
+    {
+      "source": "/mcp",
+      "destination": "/api/mcp"
+    },
     {
       "source": "/v/s.js",
       "destination": "https://analytics.stoin.ai/script.js"
