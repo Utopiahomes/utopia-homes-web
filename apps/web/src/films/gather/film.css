@@ -1,15 +1,18 @@
 /* Utopia Homes' film, "gather" (plan.json): everyone you love is scattered; you find the house; they all
-   come; room for every one of them; morning on the beach. A charcoal night whose only colour is the warm
+   come; room for every one of them (the Shamrock); a night on the boardwalk, their lights riding the
+   Ferris wheel; morning on the beach. A charcoal night whose only colour is the warm
    porch-light glow of the people in it, until the morning opens from the sun in the site's own cream.
    Drawn for Utopia Homes in the same hand as Stoin's Philodelphio (Nano Banana Pro, one style reference). */
 .film[data-film="gather"] { --film-light: 255 196 104; --film-voice-font: var(--font-display, Georgia, serif); --film-poster-font: var(--font-display, Georgia, serif); }
 [data-film="gather"] .film-map { left: 50%; top: 0; height: 100%; translate: -50% 0; z-index: 1; transform-origin: 50% 60%; }
 [data-film="gather"] .film-map img { height: 100%; width: auto; max-width: none; filter: brightness(0.78) contrast(1.08); }
 [data-film="gather"] .film-shade { inset: 0; z-index: 2; background: linear-gradient(180deg, rgba(8, 9, 11, 0.6), rgba(8, 9, 11, 0.05) 42%, rgba(8, 9, 11, 0.55)); }
-[data-film="gather"] .film-house, [data-film="gather"] .film-road, [data-film="gather"] .film-table, [data-film="gather"] .film-beach { left: 0; right: 0; bottom: 0; transform-origin: 50% 100%; }
+[data-film="gather"] .film-house, [data-film="gather"] .film-road, [data-film="gather"] .film-table, [data-film="gather"] .film-boardwalk, [data-film="gather"] .film-beach { left: 0; right: 0; bottom: 0; transform-origin: 50% 100%; }
 [data-film="gather"] .film-house { z-index: 4; }
 [data-film="gather"] .film-road { z-index: 5; transform-origin: 66% 40%; }
 [data-film="gather"] .film-table { z-index: 6; }
+/* The boardwalk at night: everyone's lights ride the Ferris wheel. */
+[data-film="gather"] .film-boardwalk { z-index: 6; transform-origin: 67% 40%; }
 [data-film="gather"] .film-table img { -webkit-mask-image: linear-gradient(#000 80%, transparent 90%); mask-image: linear-gradient(#000 80%, transparent 90%); }
 [data-film="gather"] .film-morning { inset: 0; z-index: 7; background: linear-gradient(180deg, #f6e6c4 0%, var(--cream, #f2ecdf) 55%, #f7d9a3 100%); clip-path: circle(0 at 50% 46%); }
 [data-film="gather"] .film-beach { z-index: 8; transform-origin: 47% 30%; clip-path: circle(0 at 50% 46%); }
@@ -19,13 +22,15 @@
 [data-film="gather"] .film-at-t2 { right: 7vw; top: 22vh; max-width: min(42vw, 600px); text-align: right; }
 [data-film="gather"] .film-at-t3, [data-film="gather"] .film-at-t5 { left: 0; right: 0; top: 8vh; margin-inline: auto; text-align: center; max-width: min(80vw, 900px); }
 [data-film="gather"] .film-at-t4 { left: 0; right: 0; top: 16vh; margin-inline: auto; text-align: center; color: rgb(var(--film-light)); }
-[data-film="gather"] .film-at-t6 { left: 6vw; top: 13vh; max-width: min(42vw, 640px); color: var(--forest, #173c34); }
-[data-film="gather"] .film-at-t6 .film-poster { text-shadow: none; }
+[data-film="gather"] .film-at-t6 { left: 6vw; top: 9vh; max-width: min(40vw, 560px); }
+[data-film="gather"] .film-at-t7 { left: 6vw; top: 13vh; max-width: min(42vw, 640px); color: var(--forest, #173c34); }
+[data-film="gather"] .film-at-t7 .film-poster { text-shadow: none; }
 [data-film="gather"] .film-sign { font-family: var(--font-sans, sans-serif); font-weight: 600; text-transform: uppercase; letter-spacing: 0.16em; font-size: 0.85rem; }
-.film[data-film="gather"]:not(.live) .film-at-t6 { color: var(--film-ink); }
+.film[data-film="gather"]:not(.live) .film-at-t7 { color: var(--film-ink); }
 
 @media (max-aspect-ratio: 5/4) and (min-width: 761px) {
   [data-film="gather"] .film-house, [data-film="gather"] .film-table { left: -25%; right: -25%; }
+  [data-film="gather"] .film-boardwalk { left: -40%; right: -10%; }
   [data-film="gather"] .film-road { left: -10%; right: -40%; }
   [data-film="gather"] .film-beach { left: -30%; right: -30%; }
 }
@@ -35,11 +40,14 @@
   [data-film="gather"] .film-road { left: -40%; right: -60%; bottom: 16vh; }
   [data-film="gather"] .film-table { left: -35%; right: -35%; bottom: 12vh; }
   [data-film="gather"] .film-beach { left: -60%; right: -20%; }
-  [data-film="gather"] .film-at-t1, [data-film="gather"] .film-at-t2, [data-film="gather"] .film-at-t6 { left: 0; right: 0; margin-inline: auto; text-align: center; max-width: 86vw; }
+  /* The wheel near the middle of a phone. */
+  [data-film="gather"] .film-boardwalk { left: -80%; right: -20%; bottom: 12vh; }
+  [data-film="gather"] .film-at-t1, [data-film="gather"] .film-at-t2, [data-film="gather"] .film-at-t6, [data-film="gather"] .film-at-t7 { left: 0; right: 0; margin-inline: auto; text-align: center; max-width: 86vw; }
   [data-film="gather"] .film-at-t1 { top: 12vh; }
   [data-film="gather"] .film-at-t2 { top: 14vh; }
   /* Clear of the synth's button at the top right. */
   [data-film="gather"] .film-at-t3, [data-film="gather"] .film-at-t5 { top: 15vh; max-width: 86vw; }
   [data-film="gather"] .film-at-t4 { top: 18vh; }
-  [data-film="gather"] .film-at-t6 { top: 11vh; }
+  [data-film="gather"] .film-at-t6 { top: 15vh; }
+  [data-film="gather"] .film-at-t7 { top: 11vh; }
 }
