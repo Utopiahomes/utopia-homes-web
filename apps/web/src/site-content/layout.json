@@ -18,7 +18,8 @@
             "tone": "dark",
             "words": "own",
             "back": "skyline-far",
-            "front": "skyline-near"
+            "front": "skyline-near",
+            "move": "sideways"
           },
           {
             "id": "r5202",
@@ -27,7 +28,8 @@
             "tone": "light",
             "words": "own",
             "back": "none",
-            "front": "beach-houses"
+            "front": "beach-houses",
+            "move": "still"
           },
           {
             "id": "r5203",
@@ -35,7 +37,8 @@
             "tone": "main",
             "words": "own",
             "back": "boardwalk",
-            "front": "waves"
+            "front": "waves",
+            "move": "still"
           }
         ]
       }

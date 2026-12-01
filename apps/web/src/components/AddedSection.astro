@@ -2,7 +2,7 @@
 // A section the owner added in the editor, from a small catalog that uses the site's own styles.
 // The edit build tags each field so it can be typed on the page; the public build renders plain HTML.
 import type { AddedBlock } from "../lib/content-schema";
-import { storyArt, storyTones, storyWords } from "../lib/content-schema";
+import { storyArt, storyMoves, storyTones, storyWords } from "../lib/content-schema";
 import "../styles/story.css";
 import { stripMarkers } from "../../editor/markers.mjs";
 import { iconPath } from "../lib/icons";
@@ -303,6 +303,7 @@ const bookingFrame = (link: string) => {
             class="story-scene"
             data-tone={pick(row.tone, storyTones, "dark")}
             data-words={pick(row.words, storyWords, "own")}
+            data-move={pick(row.move, storyMoves, "still")}
             data-next={nextTone(index)}
             data-has-front={front !== "none" || row.photo ? "" : undefined}
             {...rowTag(row.id)}

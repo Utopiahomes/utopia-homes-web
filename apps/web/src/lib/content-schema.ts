@@ -40,6 +40,8 @@ const group = <Shape extends z.ZodRawShape>(shape: Shape) => z.strictObject(shap
 export const storyTones = ["dark", "light", "main", "red"] as const;
 export const storyWords = ["own", "red", "main"] as const;
 export const storyArt = ["none", "skyline-far", "skyline-near", "crowd", "hands", "neighborhood", "boardwalk", "beach-houses", "waves"] as const;
+// "sideways": the statement runs as a band sliding left as you scroll (Ray, 2026-12-01).
+export const storyMoves = ["still", "sideways"] as const;
 
 const list = <Item extends z.ZodType>(item: Item, length: number) =>
   z.array(item).length(length, `must keep exactly ${length} items`);
@@ -255,6 +257,7 @@ export const blockCatalog = [
         { name: "words", kind: "choice", label: "Words colour", choices: storyWords },
         { name: "back", kind: "choice", label: "Art behind the words", choices: storyArt },
         { name: "front", kind: "choice", label: "Art in front (the edge into the next scene)", choices: storyArt },
+        { name: "move", kind: "choice", label: "Words move", choices: storyMoves },
         { name: "photo", kind: "photo", optional: true },
         { name: "photoAlt", kind: "text", optional: true },
       ],
@@ -311,7 +314,7 @@ const addedBlock = z.discriminatedUnion("type", [
   group({ type: z.literal("team"), title: text, items: rows({ photo, photoAlt: text, name: text, role: optionalText, body: optionalText }, 12) }),
   group({
     type: z.literal("story"),
-    items: rows({ title: text, body: optionalText, tone: z.enum(storyTones), words: z.enum(storyWords).optional(), back: z.enum(storyArt).optional(), front: z.enum(storyArt).optional(), photo: photo.optional(), photoAlt: optionalText }, 12),
+    items: rows({ title: text, body: optionalText, tone: z.enum(storyTones), words: z.enum(storyWords).optional(), back: z.enum(storyArt).optional(), front: z.enum(storyArt).optional(), move: z.enum(storyMoves).optional(), photo: photo.optional(), photoAlt: optionalText }, 12),
   }),
 ]);
 export type AddedBlock = z.infer<typeof addedBlock>;

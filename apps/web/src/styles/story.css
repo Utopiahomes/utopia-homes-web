@@ -103,8 +103,9 @@
   pointer-events: none;
 }
 
-/* The art's bottom edge anti-aliases into a hairline seam where scenes meet: cover it. */
-.story-scene[data-has-front]::after { content: ""; position: absolute; z-index: 3; left: 0; right: 0; bottom: 0; height: 4px; background: var(--next-bg); }
+/* Under the art in front: a strip of the next colour. It covers the hairline seam where scenes meet,
+   and fills the space the art rises from while it is still lowered (--rise, lib/story.ts). */
+.story-scene[data-has-front]::after { content: ""; position: absolute; z-index: 3; left: 0; right: 0; bottom: 0; height: calc(var(--rise, 0px) + 4px); background: var(--next-bg); }
 .story-art[data-art="skyline-far"] { --art: url("/story/skyline-far.svg"); }
 .story-art[data-art="skyline-near"] { --art: url("/story/skyline-near.svg"); }
 .story-art[data-art="crowd"] { --art: url("/story/crowd.svg"); }
@@ -114,6 +115,16 @@
 .story-art[data-art="beach-houses"] { --art: url("/story/beach-houses.svg"); }
 .story-art[data-art="waves"] { --art: url("/story/waves.svg"); }
 
+/* Layers move at their own speeds (Ray, 2026-12-01: "so that some scroll differently than others";
+   lib/story.ts sets the values): the art in front rises faster than the page, the words linger. */
+.story-front, .story-picture { transform: translateY(var(--rise, 0px)); will-change: transform; }
+.story-words h2, .story-words p { transform: translateY(var(--linger, 0px)); }
+/* A sideways scene's statement runs as one band of copies, sliding left as you scroll down. */
+.story-scene[data-move="sideways"] .story-words { max-width: none; width: 100%; }
+.story-band { display: block; width: max-content; white-space: nowrap; transform: translateX(var(--slide, 0px)); will-change: transform; }
+.story-band > span { display: inline-block; padding-right: 0.5em; }
+.story-band > span::after { content: "\2022"; padding-left: 0.5em; opacity: 0.5; }
+
 @media (max-width: 700px) {
   .story-scene[data-has-front] { padding-top: 10svh; padding-bottom: 42svh; }
   .story-front, .story-picture { height: 40svh; }
@@ -122,7 +133,7 @@
   .story-art[data-art="skyline-near"] { -webkit-mask-size: 100% 100%; mask-size: 100% 100%; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .story-back { transform: none; }
+  .story-back, .story-front, .story-picture, .story-words h2, .story-words p { transform: none; }
 }
 
 /* Utopia Homes (2026-11-30): the shore palette (deep green, cream, paper, clay) and the site's
