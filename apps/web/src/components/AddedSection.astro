@@ -66,6 +66,16 @@ const bookingFrame = (link: string) => {
 const filmName = block.type === "film" ? stripMarkers(block.film) : "";
 const filmPlan = filmName ? films[filmName] : undefined;
 const filmLines = filmPlan ? filmPlan.lines.map((line, index) => ({ ...line, row: rowList[index] })) : [];
+// The still view (editing copy, reduced motion) is a storyboard: each drawing, then the lines
+// spoken over it. A line belongs to the last drawing to come on before it does (2026-12-01).
+const filmStart = (id: string) => filmPlan?.timeline[id]?.[0]?.[0] ?? 0;
+const filmPictures = filmPlan ? filmPlan.layers.filter((layer) => layer.src) : [];
+const filmScene = (start: number) => Math.max(0, filmPictures.reduce((at, layer, index) => (filmStart(layer.id) <= start + 1e-6 ? index : at), 0));
+const filmOrder = (id: string) => {
+  const picture = filmPictures.findIndex((layer) => layer.id === id);
+  if (picture >= 0) return picture * 2;
+  return filmScene(filmStart(id)) * 2 + 1;
+};
 ---
 
 {block.type === "text" && (
@@ -353,13 +363,13 @@ const filmLines = filmPlan ? filmPlan.lines.map((line, index) => ({ ...line, row
   <section class="film" data-film={filmName} aria-label={filmPlan.title} {...root}>
     <div class="film-stage" {...listTags}>
       {filmPlan.layers.map((layer) => (
-        <div class={`film-el film-${layer.id}${layer.src ? " film-pic" : ""}`} data-film-el={layer.id} data-film-poster={layer.poster ? "" : undefined} aria-hidden="true">
+        <div class={`film-el film-${layer.id}${layer.src ? ` film-pic film-o${filmOrder(layer.id)}` : ""}`} data-film-el={layer.id} data-film-poster={layer.poster ? "" : undefined} aria-hidden="true">
           {layer.src && <img src={layer.src} alt="" decoding="async" />}
           {layer.inner && <i class={`film-${layer.inner}`}></i>}
         </div>
       ))}
       {filmLines.map((line, index) => (
-        <div class={`film-el film-text film-at-t${index + 1}`} data-film-el={`t${index + 1}`} {...(line.row ? rowTag(line.row.id) : {})}>
+        <div class={`film-el film-text film-at-t${index + 1} film-o${filmOrder(`t${index + 1}`)}`} data-film-el={`t${index + 1}`} {...(line.row ? rowTag(line.row.id) : {})}>
           <p class={`film-${line.kind}`} {...(line.row ? rk(line.row.id, "title") : {})}>{line.row?.title ?? line.words}</p>
           {index === filmLines.length - 1 && (block.sign || keyPrefix) && <p class="film-sign" {...k("sign")} hidden={!block.sign}>{block.sign}</p>}
         </div>

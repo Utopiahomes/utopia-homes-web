@@ -6,12 +6,56 @@
 .film-el { position: absolute; will-change: transform, opacity; }
 .film-pic img { display: block; width: 100%; height: auto; }
 
-/* Motion off (the editing copy, reduced motion, no script): the poster picture, then the words in order. */
-.film:not(.live) .film-stage { display: flex; flex-direction: column; align-items: center; gap: 4vh; padding: 10vh 20px; }
-.film:not(.live) [data-film-el]:not(.film-text):not([data-film-poster]) { display: none; }
-.film:not(.live) [data-film-poster] { position: relative; inset: auto; width: min(1100px, 100%); transform: none; order: 99; }
-.film:not(.live) [data-film-poster] img { width: 100%; }
-.film:not(.live) .film-text { position: static; transform: none; width: auto; max-width: 900px; margin: 0 auto; text-align: center; color: var(--film-ink); }
+/* Motion off (the editing copy, reduced motion, no script): a storyboard. Each drawing in story
+   order, the lines spoken over it right after it, so the owner sees the art and edits the words
+   (2026-12-01: the editor showed only a column of words). The film's own stage layout is undone. */
+.film:not(.live) .film-stage { display: flex; flex-direction: column; align-items: center; gap: 2.4rem; padding: 8vh 20px; }
+/* The order by class: the sites' security policy blocks style attributes. */
+.film:not(.live) .film-o0 { order: 0; }
+.film:not(.live) .film-o1 { order: 1; }
+.film:not(.live) .film-o2 { order: 2; }
+.film:not(.live) .film-o3 { order: 3; }
+.film:not(.live) .film-o4 { order: 4; }
+.film:not(.live) .film-o5 { order: 5; }
+.film:not(.live) .film-o6 { order: 6; }
+.film:not(.live) .film-o7 { order: 7; }
+.film:not(.live) .film-o8 { order: 8; }
+.film:not(.live) .film-o9 { order: 9; }
+.film:not(.live) .film-o10 { order: 10; }
+.film:not(.live) .film-o11 { order: 11; }
+.film:not(.live) .film-o12 { order: 12; }
+.film:not(.live) .film-o13 { order: 13; }
+.film:not(.live) .film-o14 { order: 14; }
+.film:not(.live) .film-o15 { order: 15; }
+.film:not(.live) .film-o16 { order: 16; }
+.film:not(.live) .film-o17 { order: 17; }
+.film:not(.live) .film-o18 { order: 18; }
+.film:not(.live) .film-o19 { order: 19; }
+.film:not(.live) .film-o20 { order: 20; }
+.film:not(.live) .film-o21 { order: 21; }
+.film:not(.live) .film-o22 { order: 22; }
+.film:not(.live) .film-o23 { order: 23; }
+.film:not(.live) .film-o24 { order: 24; }
+.film:not(.live) .film-o25 { order: 25; }
+.film:not(.live) .film-o26 { order: 26; }
+.film:not(.live) .film-o27 { order: 27; }
+.film:not(.live) .film-o28 { order: 28; }
+.film:not(.live) .film-o29 { order: 29; }
+.film:not(.live) .film-o30 { order: 30; }
+.film:not(.live) .film-o31 { order: 31; }
+.film:not(.live) .film-o32 { order: 32; }
+.film:not(.live) .film-o33 { order: 33; }
+.film:not(.live) .film-o34 { order: 34; }
+.film:not(.live) .film-o35 { order: 35; }
+.film:not(.live) .film-o36 { order: 36; }
+.film:not(.live) .film-o37 { order: 37; }
+.film:not(.live) .film-o38 { order: 38; }
+.film:not(.live) .film-o39 { order: 39; }
+.film:not(.live) [data-film-el]:not(.film-text):not(.film-pic) { display: none; }
+.film:not(.live) .film-pic { position: relative !important; inset: auto !important; left: auto !important; right: auto !important; top: auto !important; bottom: auto !important; width: min(1100px, 100%) !important; height: auto !important; translate: none !important; transform: none !important; clip-path: none !important; opacity: 1 !important; visibility: visible !important; margin-top: 2rem; }
+.film:not(.live) .film-pic img { width: 100% !important; height: auto !important; max-width: 100% !important; filter: none !important; mask-image: none !important; -webkit-mask-image: none !important; }
+.film:not(.live) .film-text { position: static !important; inset: auto !important; transform: none !important; translate: none !important; width: auto; max-width: 900px !important; margin: 0 auto !important; text-align: center !important; color: var(--film-ink) !important; opacity: 1 !important; visibility: visible !important; }
+.film:not(.live) .film-text p { text-shadow: none; }
 
 /* Live: a long track, and a stage pinned to the screen for its whole length (the height is the film's). */
 .film.live .film-stage { position: sticky; top: var(--film-top, 0px); height: calc(100vh - var(--film-top, 0px)); height: calc(100svh - var(--film-top, 0px)); overflow: hidden; background: var(--film-dark); }
