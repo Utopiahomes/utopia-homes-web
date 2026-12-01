@@ -1,0 +1,33 @@
+/* The Film section (lib/film.ts plays it, lib/films.ts says what a film is). Each film's own
+   film.css (src/films/<name>/film.css) places its pictures and lines and sets these colours:
+   --film-dark (the stage), --film-ink (the words), --film-light (the lights' glow, as r g b). */
+
+.film { --film-dark: #08090b; --film-ink: #f4f6fa; --film-light: 255 207 115; position: relative; background: var(--film-dark); color: var(--film-ink); }
+.film-el { position: absolute; will-change: transform, opacity; }
+.film-pic img { display: block; width: 100%; height: auto; }
+
+/* Motion off (the editing copy, reduced motion, no script): the poster picture, then the words in order. */
+.film:not(.live) .film-stage { display: flex; flex-direction: column; align-items: center; gap: 4vh; padding: 10vh 20px; }
+.film:not(.live) [data-film-el]:not(.film-text):not([data-film-poster]) { display: none; }
+.film:not(.live) [data-film-poster] { position: relative; inset: auto; width: min(1100px, 100%); transform: none; order: 99; }
+.film:not(.live) [data-film-poster] img { width: 100%; }
+.film:not(.live) .film-text { position: static; transform: none; width: auto; max-width: 900px; margin: 0 auto; text-align: center; color: var(--film-ink); }
+
+/* Live: a long track, and a stage pinned to the screen for its whole length (the height is the film's). */
+.film.live .film-stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; background: var(--film-dark); }
+
+/* The lights: a warm glow by default; one may be "you", a little bigger. */
+.film-light-layer { position: absolute; inset: 0; z-index: 40; pointer-events: none; }
+.film-lt { position: absolute; left: 0; top: 0; width: 0; height: 0; will-change: transform, opacity; }
+.film-light { position: absolute; left: 0; top: 0; width: clamp(28px, 3.2vw, 52px); aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; background: radial-gradient(circle, #fffaf0 0 9%, rgb(var(--film-light)) 22%, rgb(var(--film-light) / 0.5) 40%, rgb(var(--film-light) / 0.14) 58%, transparent 72%); animation: film-breathe 3.2s ease-in-out infinite; }
+.film-light.you { width: clamp(48px, 5.4vw, 92px); background: radial-gradient(circle, #fff 0 8%, #fff6e2 13%, rgb(var(--film-light)) 24%, rgb(var(--film-light) / 0.55) 40%, rgb(var(--film-light) / 0.16) 58%, transparent 72%); }
+.film-lt:nth-child(2n) .film-light { animation-delay: -1.1s; }
+.film-lt:nth-child(3n) .film-light { animation-delay: -2.2s; }
+@keyframes film-breathe { 0%, 100% { scale: 1; opacity: 0.86; } 50% { scale: 1.2; opacity: 1; } }
+
+/* Words: few. A spoken voice, and a tall headline for the lines that land. */
+.film-text { z-index: 50; color: var(--film-ink); max-width: min(1100px, 90vw); }
+.film-text p { margin: 0; color: inherit; }
+.film-voice { font-family: var(--film-voice-font, var(--font-heading, Georgia, serif)); font-style: var(--film-voice-style, normal); font-weight: 400; font-size: clamp(1.8rem, 3.6vw, 3.5rem); line-height: 1.12; letter-spacing: -0.01em; text-wrap: balance; text-shadow: 0 2px 26px rgba(0, 0, 0, 0.8); }
+.film-poster { font-family: var(--film-poster-font, var(--font-heading, sans-serif)); font-weight: 700; font-size: clamp(3rem, 8.6vw, 9rem); line-height: 0.92; text-transform: uppercase; text-wrap: balance; text-shadow: 0 3px 30px rgba(0, 0, 0, 0.55); }
+.film-sign { margin-top: 1rem !important; font-size: clamp(1rem, 1.5vw, 1.3rem); letter-spacing: 0.02em; }

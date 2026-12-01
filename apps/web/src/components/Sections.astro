@@ -5,6 +5,7 @@
 import { stripMarkers } from "../../editor/markers.mjs";
 import { content } from "../lib/content";
 import { blockCatalog, type AddedBlock } from "../lib/content-schema";
+import { films } from "../lib/films";
 import AddedSection from "./AddedSection.astro";
 import { defaultMotion, type Motion } from "../lib/motion";
 import { icons } from "../lib/icons";
@@ -40,7 +41,22 @@ for (const id of sections) if (edit || !hidden.has(id)) html[id] = await Astro.s
 const chosenMotion: Record<string, Motion> = saved?.motion ?? {};
 const writtenMotion: Record<string, Motion> = Object.fromEntries(sections.map((id) => [id, defaultMotion(html[id] ?? "")]));
 // A story plays its own entrances (each scene's words as it arrives), so it starts "As designed".
-const motionOf = (id: string): Motion => chosenMotion[id] ?? writtenMotion[id] ?? (added[id]?.type === "story" ? "designed" : "rise");
+const motionOf = (id: string): Motion => chosenMotion[id] ?? writtenMotion[id] ?? (added[id]?.type === "story" || added[id]?.type === "film" ? "designed" : "rise");
+
+// A site with films (src/films) can also add one: the owner picks the film; its rows are its lines.
+const firstFilm = Object.keys(films)[0];
+const catalog = [
+  ...blockCatalog,
+  ...(firstFilm
+    ? [{
+        type: "film",
+        label: "Film (a drawn story that plays as you scroll)",
+        fields: [{ name: "film", kind: "setting" }, { name: "sign", kind: "text", optional: true }],
+        items: { label: "Line", min: 1, max: 8, fields: [{ name: "title", kind: "text" }], sample: { title: "A new line" } },
+        sample: { type: "film", film: firstFilm, items: films[firstFilm].lines.map((line, index) => ({ id: `r81${String(index).padStart(2, "0")}`, title: line.words })) },
+      }]
+    : []),
+];
 
 // Edit build only: each section's root says which section it is, and the editor learns its label.
 const tagRoot = (markup: string, attributes: string) => markup.replace(/^(\s*<[a-zA-Z][\w-]*)/, `$1 ${attributes}`);
@@ -55,10 +71,10 @@ const outline = edit
       page,
       default: { order: sections, hidden: [], added: {} },
       sections: sections.map((id) => ({ id, label: labelOf(html[id] ?? "", id), pinned: id === pinned, anchors: anchorsOf(html[id] ?? ""), motion: writtenMotion[id] })),
-      blocks: blockCatalog,
+      blocks: catalog,
     })
   : "";
-const samples: Record<string, AddedBlock> = Object.fromEntries(blockCatalog.map((entry) => [entry.type, entry.sample as AddedBlock]));
+const samples: Record<string, AddedBlock> = Object.fromEntries(catalog.map((entry) => [entry.type, entry.sample as AddedBlock]));
 ---
 
 {order.map((id) => {
@@ -74,6 +90,6 @@ const samples: Record<string, AddedBlock> = Object.fromEntries(blockCatalog.map(
 {edit && <template data-stoin-icons={JSON.stringify(icons)}></template>}
 {edit && (
   <template data-stoin-layout={outline}>
-    {blockCatalog.map((entry) => <AddedSection block={samples[entry.type]} keyPrefix="SAMPLE" root={{ "data-stoin-sample": entry.type }} />)}
+    {catalog.map((entry) => <AddedSection block={samples[entry.type]} keyPrefix="SAMPLE" root={{ "data-stoin-sample": entry.type }} />)}
   </template>
 )}

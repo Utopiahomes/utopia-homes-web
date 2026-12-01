@@ -9,36 +9,33 @@
     "hidden": [],
     "added": {
       "story": {
-        "type": "story",
+        "type": "film",
+        "film": "gather",
+        "sign": "Utopia Homes · The Wildwoods, New Jersey",
         "items": [
           {
-            "id": "r5201",
-            "title": "Life spreads us out.",
-            "body": "Different cities, different schedules, and a group chat that never agrees on a weekend.",
-            "tone": "dark",
-            "words": "own",
-            "back": "skyline-far",
-            "front": "skyline-near",
-            "move": "sideways"
+            "id": "r8100",
+            "title": "Everyone you love lives somewhere else."
           },
           {
-            "id": "r5202",
-            "title": "Then someone finds the house.",
-            "body": "Room for everyone, down the shore in the Wildwoods.",
-            "tone": "light",
-            "words": "own",
-            "back": "none",
-            "front": "beach-houses",
-            "move": "still"
+            "id": "r8101",
+            "title": "Different towns. Different calendars."
           },
           {
-            "id": "r5203",
-            "title": "Big homes. Better weekends.",
-            "tone": "main",
-            "words": "own",
-            "back": "boardwalk",
-            "front": "waves",
-            "move": "still"
+            "id": "r8102",
+            "title": "Then you find the house."
+          },
+          {
+            "id": "r8103",
+            "title": "And they all come."
+          },
+          {
+            "id": "r8104",
+            "title": "Room for every one of them."
+          },
+          {
+            "id": "r8105",
+            "title": "Bring everyone."
           }
         ]
       }

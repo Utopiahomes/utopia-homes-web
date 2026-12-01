@@ -4,6 +4,10 @@
 import type { AddedBlock } from "../lib/content-schema";
 import { storyArt, storyMoves, storyTones, storyWords } from "../lib/content-schema";
 import "../styles/story.css";
+import "../styles/film.css";
+import { films } from "../lib/films";
+// Each film's own stage layout (src/films/<name>/film.css), all scoped to their [data-film] section.
+import.meta.glob("../films/*/film.css", { eager: true });
 import { stripMarkers } from "../../editor/markers.mjs";
 import { iconPath } from "../lib/icons";
 import { videoEmbed } from "../lib/video";
@@ -58,6 +62,10 @@ const bookingFrame = (link: string) => {
   const plain = stripMarkers(link);
   return /^https:\/\/cal\.com\/[\w-]+/.test(plain) ? `${plain}${plain.includes("?") ? "&" : "?"}embed=true` : "";
 };
+// A film: its plan, and its lines (the rows' words, the film's own after the last row).
+const filmName = block.type === "film" ? stripMarkers(block.film) : "";
+const filmPlan = filmName ? films[filmName] : undefined;
+const filmLines = filmPlan ? filmPlan.lines.map((line, index) => ({ ...line, row: rowList[index] })) : [];
 ---
 
 {block.type === "text" && (
@@ -341,6 +349,23 @@ const bookingFrame = (link: string) => {
   </section>
 )}
 
+{block.type === "film" && filmPlan && (
+  <section class="film" data-film={filmName} aria-label={filmPlan.title} {...root}>
+    <div class="film-stage" {...listTags}>
+      {filmPlan.layers.map((layer) => (
+        <div class={`film-el film-${layer.id}${layer.src ? " film-pic" : ""}`} data-film-el={layer.id} data-film-poster={layer.poster ? "" : undefined} aria-hidden="true">
+          {layer.src && <img src={layer.src} alt="" decoding="async" />}
+        </div>
+      ))}
+      {filmLines.map((line, index) => (
+        <div class={`film-el film-text film-at-t${index + 1}`} data-film-el={`t${index + 1}`} {...(line.row ? rowTag(line.row.id) : {})}>
+          <p class={`film-${line.kind}`} {...(line.row ? rk(line.row.id, "title") : {})}>{line.row?.title ?? line.words}</p>
+          {index === filmLines.length - 1 && (block.sign || keyPrefix) && <p class="film-sign" {...k("sign")} hidden={!block.sign}>{block.sign}</p>}
+        </div>
+      ))}
+    </div>
+  </section>
+)}
 <script>
   // The contact form (2026-11-27; custom fields, files and the human check 2026-11-29). Sent to
   // Stoin (app.stoin.ai/api/site/*), which saves it to the site's Leads, emails the owner and
@@ -429,5 +454,7 @@ const bookingFrame = (link: string) => {
 
 <script>
   import { startStory } from "../lib/story";
+  import { startFilms } from "../lib/film";
   startStory();
+  startFilms();
 </script>
