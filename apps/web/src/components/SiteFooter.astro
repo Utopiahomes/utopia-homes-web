@@ -20,5 +20,5 @@ const footerMeta = menuMeta("footer", "Links in the site's footer");
     <nav aria-label="More pages" class="owner-footer-links" {...(editCopy ? { "data-stoin-list": "footer" } : {})}>{footerLinks.map((link) => <a href={link.href} {...(editCopy ? { "data-stoin-list-item": link.id, ...(link.hidden ? { hidden: true } : {}) } : {})}>{link.label}</a>)}</nav>
     <nav aria-label="Trip guides">{guides.map((guide) => <a href={`/stays/${guide.slug}`}>{guide.navLabel}</a>)}<a href="/faq">FAQ</a></nav>
   </div>
-  <p class="fine-print">© 2026 Utopia Homes · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a></p>
+  <p class="fine-print">© 2026 Utopia Homes · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> · Website and Lyra by <a href="https://stoin.ai/">stoin.ai</a></p>
 </footer>
