@@ -300,14 +300,15 @@ async function handle(message: Message, tools: SiteTool[], context: () => Promis
 // People will click that address, and a bare protocol error is a dead end. A browser (asking for
 // HTML) gets a short page instead: what this is, the address to copy, what it can do, and how to
 // add it to each assistant. Assistants never ask for HTML, so they still get the protocol.
+// The Claude and ChatGPT steps are the menus as they were when we added utopiahomes.com/mcp (2026-12-06).
 
 const escapeHtml = (value: string) => value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
 export function connectSteps(address: string, slug: string): { app: string; steps: string }[] {
   const code = (value: string) => `<code>${escapeHtml(value)}</code>`;
   return [
-    { app: "Claude", steps: `Settings → Connectors → <b>Add custom connector</b>. Paste the address, leave sign-in empty, and click Add. Works on every plan, including Free.` },
-    { app: "ChatGPT", steps: `On chatgpt.com: Settings → Apps → Advanced settings → turn on <b>Developer mode</b>. Then <b>Create app</b>, paste the address, and choose no authentication.` },
+    { app: "Claude", steps: `On claude.ai: Plugins → <b>Add</b> → <b>Add custom connector</b>. Paste the address, click Continue, then Add (it finds the name and "No sign-in" by itself). Claude asks before its first use.` },
+    { app: "ChatGPT", steps: `On chatgpt.com: Plugins → <b>+</b> → <b>Add custom MCP server</b>. Paste the address, set Authentication to <b>No authentication</b>, tick "I understand", then Create as a plugin and Connect. In a chat, type @ and the name.` },
     { app: "Claude Code", steps: code(`claude mcp add --transport http ${slug} ${address}`) },
     { app: "Codex", steps: code(`codex mcp add ${slug} --url ${address}`) },
     { app: "Gemini CLI", steps: `In <code>.gemini/settings.json</code>: ${code(`"mcpServers": { "${slug}": { "httpUrl": "${address}" } }`)}` },

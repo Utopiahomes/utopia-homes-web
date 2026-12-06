@@ -59,6 +59,7 @@ describe("site app (/mcp)", () => {
     const html = await response.text();
     expect(html).toContain('value="https://www.utopiahomes.com/mcp"');
     expect(html).toContain("Add custom connector");
+    expect(html).toContain("Add custom MCP server");
     expect(html).toContain("Check dates at a home");
     expect(html).toContain("claude mcp add --transport http utopia-homes https://www.utopiahomes.com/mcp");
   });
