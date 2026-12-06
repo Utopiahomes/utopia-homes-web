@@ -48,6 +48,9 @@ export interface SiteTool {
 
 export class ToolInputError extends Error {}
 
+/** "Utopia Homes'" and "AK Development's". */
+export const possessive = (name: string) => (/s$/i.test(name) ? `${name}'` : `${name}'s`);
+
 const PROTOCOL_VERSIONS = ["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"];
 const MAX_REQUEST_BYTES = 65_536;
 const SITE_CACHE_MS = 5 * 60_000;
@@ -182,7 +185,7 @@ const siteTools: SiteTool[] = [
     async run(args, { site }) {
       const query = text(args.query, "query", 300);
       const results = searchSite(site, query);
-      if (results.length === 0) return { text: `Nothing on ${site.name}'s website matches "${query}". Say the site doesn't cover it and suggest contacting the business.`, data: { results } };
+      if (results.length === 0) return { text: `Nothing on ${possessive(site.name)} website matches "${query}". Say the site doesn't cover it and suggest contacting the business.`, data: { results } };
       return { text: results.map((hit) => `## ${hit.title}\n${hit.url}\n\n${hit.passage}`).join("\n\n---\n\n"), data: { results } };
     },
   },
@@ -227,7 +230,7 @@ const failure = (id: Id, code: number, message: string) => ({ jsonrpc: "2.0", id
 
 function instructions(site: SiteData) {
   return [
-    `These tools read ${site.name}'s own website${site.description ? ` (${site.description})` : ""}.`,
+    `These tools read ${possessive(site.name)} own website${site.description ? ` (${site.description})` : ""}.`,
     "Answer from what they return and link the page you used. If the website doesn't say, say so and point to the business's contact details instead of guessing, especially about prices, policies and availability.",
     "Nothing here books, pays or sends anything: booking links open the business's own checkout for the person to finish.",
   ].join(" ");
@@ -334,7 +337,7 @@ li{padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:
 code{font:13px ui-monospace,Consolas,monospace;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:1px 5px;overflow-wrap:anywhere}
 footer{margin-top:40px;color:var(--muted);font-size:14px}a{color:var(--accent)}</style></head><body><main>
 <h1>${escapeHtml(name)} for AI assistants</h1>
-<p class="lead">This is ${escapeHtml(name)}'s MCP server. Add it to ChatGPT, Claude or another assistant, and the assistant can answer your questions from ${escapeHtml(name)}'s own website.</p>
+<p class="lead">This is ${escapeHtml(possessive(name))} MCP server. Add it to ChatGPT, Claude or another assistant, and the assistant can answer your questions from ${escapeHtml(possessive(name))} own website.</p>
 <input class="address" readonly value="${escapeHtml(address)}" aria-label="Address to add">
 <p class="hint">Copy this address into your assistant. No sign-in or key needed.</p>
 <h2>What it can do</h2><ul>${toolRows}</ul>
