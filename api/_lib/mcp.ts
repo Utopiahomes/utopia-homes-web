@@ -292,9 +292,76 @@ async function handle(message: Message, tools: SiteTool[], context: () => Promis
   }
 }
 
+// ---- The page a person sees ---------------------------------------------------------------------
+// Ray, 2026-12-01: we advertise "every Stoin Site has its own MCP server, e.g. utopiahomes.com/mcp".
+// People will click that address, and a bare protocol error is a dead end. A browser (asking for
+// HTML) gets a short page instead: what this is, the address to copy, what it can do, and how to
+// add it to each assistant. Assistants never ask for HTML, so they still get the protocol.
+
+const escapeHtml = (value: string) => value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+
+export function connectSteps(address: string, slug: string): { app: string; steps: string }[] {
+  const code = (value: string) => `<code>${escapeHtml(value)}</code>`;
+  return [
+    { app: "Claude", steps: `Settings → Connectors → <b>Add custom connector</b>. Paste the address, leave sign-in empty, and click Add. Works on every plan, including Free.` },
+    { app: "ChatGPT", steps: `On chatgpt.com: Settings → Apps → Advanced settings → turn on <b>Developer mode</b>. Then <b>Create app</b>, paste the address, and choose no authentication.` },
+    { app: "Claude Code", steps: code(`claude mcp add --transport http ${slug} ${address}`) },
+    { app: "Codex", steps: code(`codex mcp add ${slug} --url ${address}`) },
+    { app: "Gemini CLI", steps: `In <code>.gemini/settings.json</code>: ${code(`"mcpServers": { "${slug}": { "httpUrl": "${address}" } }`)}` },
+    { app: "Others", steps: "Any assistant or agent that supports MCP: add a server of type HTTP (streamable HTTP) with this address. No sign-in or key is needed." },
+  ];
+}
+
+function slugOf(name: string) {
+  return name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "site";
+}
+
+function infoPage(site: SiteData | null, origin: string, tools: SiteTool[]) {
+  const name = site?.name ?? new URL(origin).hostname;
+  const address = `${origin}/mcp`;
+  const toolRows = tools.map((tool) => `<li><b>${escapeHtml(tool.title)}</b> — ${escapeHtml(tool.description)}</li>`).join("");
+  const stepRows = connectSteps(address, slugOf(name)).map((step) => `<li><b>${escapeHtml(step.app)}</b><div>${step.steps}</div></li>`).join("");
+  const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>${escapeHtml(name)} for AI assistants</title><style>
+:root{--bg:#faf8f4;--fg:#1d1b18;--muted:#6b655c;--line:#e3ddd2;--box:#fff;--accent:#1d1b18}
+@media (prefers-color-scheme:dark){:root{--bg:#141311;--fg:#f1ede6;--muted:#a59e93;--line:#2e2b27;--box:#1d1b18;--accent:#f1ede6}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:720px;margin:0 auto;padding:48px 16px 64px}h1{font-size:clamp(28px,5vw,40px);line-height:1.15;margin:0 0 12px}
+h2{font-size:18px;margin:40px 0 12px}p{margin:0 0 12px}.lead{color:var(--muted);font-size:18px}
+.address{display:block;width:100%;margin:20px 0 6px;padding:14px 16px;border:1px solid var(--line);border-radius:10px;background:var(--box);color:var(--fg);font:15px ui-monospace,Consolas,monospace}
+.hint{color:var(--muted);font-size:14px}ul{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+li{padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--box)}li div{margin-top:4px;color:var(--muted);overflow-wrap:anywhere}
+code{font:13px ui-monospace,Consolas,monospace;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:1px 5px;overflow-wrap:anywhere}
+footer{margin-top:40px;color:var(--muted);font-size:14px}a{color:var(--accent)}</style></head><body><main>
+<h1>${escapeHtml(name)} for AI assistants</h1>
+<p class="lead">This is ${escapeHtml(name)}'s MCP server. Add it to ChatGPT, Claude or another assistant, and the assistant can answer your questions from ${escapeHtml(name)}'s own website.</p>
+<input class="address" readonly value="${escapeHtml(address)}" aria-label="Address to add">
+<p class="hint">Copy this address into your assistant. No sign-in or key needed.</p>
+<h2>What it can do</h2><ul>${toolRows}</ul>
+<h2>How to add it</h2><ul>${stepRows}</ul>
+<footer><p>It only reads what <a href="${escapeHtml(origin)}/">${escapeHtml(new URL(origin).hostname)}</a> publishes. It never books, pays or sends anything for you; booking links open the business's own checkout.</p>
+<p>Made with <a href="https://stoin.ai/sites/">Stoin Sites</a>: every Stoin Site has its own MCP server.</p></footer>
+</main></body></html>`;
+  return new Response(html, {
+    status: 200,
+    headers: {
+      ...CORS,
+      "Content-Type": "text/html; charset=utf-8",
+      "Cache-Control": "public, max-age=300",
+      "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
+      Vary: "Accept",
+    },
+  });
+}
+
 /** The whole /mcp endpoint. `extraTools` are the site's own (booking and the like). */
 export async function serveMcp(request: Request, extraTools: SiteTool[] = []): Promise<Response> {
   if (request.method === "OPTIONS") return reply(null, 204);
+  if (request.method === "GET" && (request.headers.get("accept") ?? "").includes("text/html")) {
+    const origin = new URL(request.url).origin;
+    const site = await loadSite(origin).catch(() => null);
+    return infoPage(site, origin, [...siteTools, ...extraTools]);
+  }
   // No server-initiated stream and no sessions to end: this server only answers POSTs.
   if (request.method !== "POST") return reply(failure(null, -32000, "Send MCP requests as POST."), 405, { Allow: "POST, OPTIONS" });
   const raw = await request.text();

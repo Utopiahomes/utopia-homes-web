@@ -262,6 +262,8 @@ console.log(preview ? "AI copies: none on a preview." : `AI copies: ${copies} Ma
   const a = facts.address;
   const agentPages = [];
   for (const [name, page] of listed) {
+    // Members-only pages (SRP's and Raymond's /private, sign-in, the owner's editor) never go in.
+    if (/^(private|sign-in|account|owner)(\/|\.html$)/.test(name)) continue;
     const html = await readFile(join(dist, name), "utf8");
     const path = urlPathOf(name);
     const url = origin ? origin + path : path;

@@ -52,6 +52,17 @@ describe("site app (/mcp)", () => {
     expect((await call(null, "GET")).status).toBe(405);
   });
 
+  it("shows people a page with the address and how to add it", async () => {
+    const response = await POST(new Request("https://www.utopiahomes.com/mcp", { method: "GET", headers: { accept: "text/html,application/xhtml+xml" } }));
+    expect(response.status).toBe(200);
+    expect(response.headers.get("content-type")).toContain("text/html");
+    const html = await response.text();
+    expect(html).toContain('value="https://www.utopiahomes.com/mcp"');
+    expect(html).toContain("Add custom connector");
+    expect(html).toContain("Check dates at a home");
+    expect(html).toContain("claude mcp add --transport http utopia-homes https://www.utopiahomes.com/mcp");
+  });
+
   it("searches and reads the site's pages", async () => {
     const hit = await tool("search_site", { query: "are dogs allowed?" });
     expect(hit.content[0].text).toContain("https://www.utopiahomes.com/faq");
