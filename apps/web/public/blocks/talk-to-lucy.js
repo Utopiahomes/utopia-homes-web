@@ -263,12 +263,15 @@
       win.scrollTo({ top: Math.max(0, target.getBoundingClientRect().top + win.scrollY - 90), behavior: how });
     }
     go("smooth");
-    setTimeout(function () {
+    // "instant", not "auto": this site sets scroll-behavior: smooth on the page, which "auto"
+    // follows, so the correction crawled; and a second look, because photos above it load late
+    // and move it again (found on the Utopia preview, 2026-12-09).
+    function settle() {
       var top = target.getBoundingClientRect().top;
-      // "instant", not "auto": this site sets scroll-behavior: smooth on the page, which "auto"
-      // follows, so the correction crawled (found on the Utopia preview, 2026-12-09).
       if (top < 0 || top > win.innerHeight / 2) go("instant");
-    }, 1400);
+    }
+    setTimeout(settle, 1400);
+    setTimeout(settle, 3200);
     if (!doc.getElementById("st-lit-style")) {
       var style = doc.createElement("style");
       style.id = "st-lit-style";
