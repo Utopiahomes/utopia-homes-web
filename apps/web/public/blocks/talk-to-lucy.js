@@ -260,7 +260,9 @@
     go("smooth");
     setTimeout(function () {
       var top = target.getBoundingClientRect().top;
-      if (top < 0 || top > win.innerHeight / 2) go("auto");
+      // "instant", not "auto": this site sets scroll-behavior: smooth on the page, which "auto"
+      // follows, so the correction crawled (found on the Utopia preview, 2026-12-09).
+      if (top < 0 || top > win.innerHeight / 2) go("instant");
     }, 1400);
     if (!doc.getElementById("st-lit-style")) {
       var style = doc.createElement("style");
