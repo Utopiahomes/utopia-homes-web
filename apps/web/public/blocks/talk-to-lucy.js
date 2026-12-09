@@ -21,6 +21,11 @@
   "use strict";
   var host = document.querySelector('[data-stoin-block="talk-to-lucy"]');
   if (!host || window.__stoinTalk) return;
+  // Shown inside the page frame below (the synth took the visitor here): the page around it
+  // already has the panel and the call, so no second button.
+  try {
+    if (window.top !== window.self && window.parent.location.origin === location.origin) return;
+  } catch (error) { /* another site framed this page: carry on */ }
   window.__stoinTalk = true;
   var app = (host.getAttribute("data-app") || "https://app.stoin.ai").replace(/\/$/, "");
   var site = host.getAttribute("data-site") || "";
@@ -52,6 +57,11 @@
     ".st-bar button{background:none;border:0;color:#fff;font-size:22px;line-height:1;cursor:pointer}" +
     ".st-panel iframe{flex:1;border:0;width:100%;background:#fff}" +
     ".st-wide{width:min(1100px,calc(100vw - 36px))}" +
+    ".st-shell{position:fixed;inset:0;width:100%;height:100%;border:0;z-index:2147482990;background:#fff}" +
+    "html.st-shelled{overflow:hidden}" +
+    ".st-chip{position:fixed;left:18px;bottom:18px;z-index:2147483002;display:flex;gap:10px;align-items:center;padding:9px 14px;" +
+    "border-radius:999px;background:#0f5e57;color:#fff;font:600 14px system-ui,-apple-system,'Segoe UI',sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.3)}" +
+    ".st-chip button{border:0;background:#fff;color:#0f5e57;border-radius:999px;padding:5px 12px;font:600 13px system-ui,sans-serif;cursor:pointer}" +
     "@media (max-width:600px){.st-panel{inset:0;width:auto;height:auto;border-radius:0}.st-btn{right:12px;bottom:12px;font-size:16px;padding:6px 20px 6px 6px;gap:11px}.st-face{width:60px;height:60px}.st-face img,.st-face video{height:106px;left:-65px;top:-18px}}" +
     ".st-top.st-btn{top:var(--st-top,96px);right:18px;bottom:auto;padding:7px 30px 7px 7px;font-size:21px;gap:16px}" +
     ".st-top .st-face{width:104px;height:104px}.st-top .st-face img,.st-top .st-face video{height:183px;left:-112px;top:-32px}" +
@@ -137,7 +147,166 @@
     if (panel) panel.remove();
     panel = null;
     button.hidden = false;
+    // The call is over: the page the synth took them to becomes the real page.
+    if (shell) {
+      var at = "";
+      try { at = shell.contentWindow.location.href; } catch (error) { at = ""; }
+      if (at) location.replace(at); else closeShell();
+    }
   }
+
+  // Ray, 2026-12-09: "the synth can only go to the things on the card, not the full site". The
+  // synth can take the visitor to any page of this site (its room sends a path from the site's own
+  // list; app lib/site-stage.ts). Leaving the page would close the panel and end the call, so the
+  // page we're on stays, and the new page shows over it in a frame of this same site; the panel
+  // stays on top, the address bar follows, Back works, and their own clicks in there keep the
+  // call too. Fable's review, same day: one way that works on every site, with no per-page setup.
+  var shell = null, chip = null, homeUrl = "", homeTitle = "";
+  var PATH = /^\/[A-Za-z0-9\/_.~-]{0,200}$/;
+
+  function synthName() {
+    return label.replace(/^Talk with /, "") || "Lucy";
+  }
+
+  function showChip(title) {
+    if (!chip) {
+      chip = el("div", "st-chip");
+      chip.setAttribute("role", "status");
+      document.body.appendChild(chip);
+    }
+    chip.textContent = "";
+    chip.appendChild(el("span", "", synthName() + " took you to " + title));
+    var back = el("button", "", "Back");
+    back.type = "button";
+    back.addEventListener("click", function () { closeShell(); });
+    chip.appendChild(back);
+  }
+
+  function closeShell(fromHistory) {
+    if (!shell) return;
+    shell.remove();
+    shell = null;
+    if (chip) chip.remove();
+    chip = null;
+    document.documentElement.classList.remove("st-shelled");
+    document.title = homeTitle;
+    if (!fromHistory) history.replaceState(null, "", homeUrl);
+    tellPanel(new URL(homeUrl).pathname);
+  }
+
+  function shellLoaded() {
+    var inner;
+    try { inner = shell.contentWindow; inner.location.href; } catch (error) { return; }
+    var path = inner.location.pathname + inner.location.search + inner.location.hash;
+    if (path !== location.pathname + location.search + location.hash) history.replaceState({ stoinShell: path }, "", path);
+    document.title = inner.document.title;
+    showChip(inner.document.title.split(/ [|·—–-] |: /)[0] || path);
+    tellPanel(inner.location.pathname);
+    if (wanted) {
+      var heading = wanted;
+      wanted = "";
+      setTimeout(function () { scrollToSection(inner.document, heading); }, 300);
+    }
+    // Links off this site open in a tab, and "_top" links stay in the frame, so the call goes on.
+    inner.document.addEventListener("click", function (event) {
+      var link = event.target && event.target.closest ? event.target.closest("a[href]") : null;
+      if (!link || event.defaultPrevented) return;
+      // A "Talk to Lucy" button on that page: the call is already open beside it.
+      if (link.hasAttribute("data-talk-lucy")) return event.preventDefault();
+      var to = new URL(link.href, inner.location.href);
+      if (to.origin !== location.origin) {
+        event.preventDefault();
+        window.open(to.href, "_blank", "noopener");
+      } else if (link.target === "_top" || link.target === "_parent") {
+        event.preventDefault();
+        inner.location.href = to.href;
+      }
+    }, true);
+  }
+
+  // The page the visitor is on, for the synth (app lib/site-stage.ts sitePageFrom): so it can answer
+  // from that page and doesn't offer it again (Ray's chat log, 2026-12-09).
+  function tellPanel(path) {
+    var frame = panel && panel.querySelector("iframe");
+    if (frame && frame.contentWindow) frame.contentWindow.postMessage({ type: "stoin:page", path: path }, new URL(app).origin);
+  }
+
+  // Ray, 2026-12-09: "can a synth scroll down a page?" The synth names a part of the page by its
+  // heading; the page scrolls there and lights it up for a moment.
+  var wanted = "";
+  function plainWords(text) {
+    return String(text || "").toLowerCase().replace(/[^a-z0-9%$]+/g, " ").trim();
+  }
+  function scrollToSection(doc, heading) {
+    var want = plainWords(heading);
+    if (!doc || !want) return;
+    var found = null, near = null;
+    var all = doc.querySelectorAll("h1,h2,h3,h4,summary,dt,th");
+    for (var i = 0; i < all.length && !found; i++) {
+      var have = plainWords(all[i].textContent);
+      if (!have) continue;
+      if (have === want) found = all[i];
+      else if (!near && (have.indexOf(want) !== -1 || want.indexOf(have) !== -1)) near = all[i];
+    }
+    var target = found || near;
+    if (!target) return;
+    var box = target.closest("section,article,details,tr") || target;
+    // Clear of the site's sticky header; checked again once the page has settled (images and
+    // the page's own scripts move things after load: on the preview the first scroll was lost).
+    var win = doc.defaultView;
+    function go(how) {
+      win.scrollTo({ top: Math.max(0, target.getBoundingClientRect().top + win.scrollY - 90), behavior: how });
+    }
+    go("smooth");
+    setTimeout(function () {
+      var top = target.getBoundingClientRect().top;
+      if (top < 0 || top > win.innerHeight / 2) go("auto");
+    }, 1400);
+    if (!doc.getElementById("st-lit-style")) {
+      var style = doc.createElement("style");
+      style.id = "st-lit-style";
+      style.textContent = ".st-lit{outline:3px solid #7ef0c3;outline-offset:6px;border-radius:8px;transition:outline-color 1.2s ease}" +
+        ".st-lit-off{outline-color:transparent}";
+      doc.head.appendChild(style);
+    }
+    box.classList.add("st-lit");
+    setTimeout(function () { box.classList.add("st-lit-off"); }, 3500);
+    setTimeout(function () { box.classList.remove("st-lit", "st-lit-off"); }, 5000);
+  }
+
+  function showPage(path, section) {
+    // On a phone the panel covers the whole screen: nothing to show beside it.
+    if (!panel || window.innerWidth <= 600 || !PATH.test(path) || path.indexOf("//") === 0) return;
+    var to = new URL(path, location.origin);
+    if (to.origin !== location.origin) return;
+    var here = shell ? (function () { try { return shell.contentWindow.location.pathname; } catch (error) { return ""; } })() : location.pathname;
+    if (to.pathname === here) return section ? scrollToSection(shell ? shell.contentDocument : document, section) : undefined;
+    if (shell && homeUrl && to.pathname === new URL(homeUrl).pathname) {
+      closeShell();
+      if (section) scrollToSection(document, section);
+      return;
+    }
+    wanted = section || "";
+    if (!shell) {
+      homeUrl = location.href;
+      homeTitle = document.title;
+      shell = el("iframe", "st-shell");
+      shell.title = "Page " + synthName() + " is showing";
+      shell.addEventListener("load", shellLoaded);
+      document.body.appendChild(shell);
+      document.documentElement.classList.add("st-shelled");
+    }
+    shell.src = to.pathname;
+    history.pushState({ stoinShell: to.pathname }, "", to.pathname);
+  }
+
+  // For checking the frame in a browser before a synth sends a move: only with ?stoin-test=1.
+  if (/[?&]stoin-test=1(&|$)/.test(location.search)) { window.__stoinShowPage = showPage; window.__stoinSection = function (heading) { scrollToSection(shell ? shell.contentDocument : document, heading); }; }
+
+  window.addEventListener("popstate", function (event) {
+    if (shell && !(event.state && event.state.stoinShell)) closeShell(true);
+  });
+
 
   function open() {
     if (panel) return;
@@ -202,9 +371,17 @@
     var frame = document.querySelector(".st-panel iframe");
     if (event.origin !== new URL(app).origin || !frame || event.source !== frame.contentWindow) return;
     var data = event.data || {};
-    if (data.type !== "stoin:stage" || data.v !== 1 || typeof data.view !== "string") return;
+    if (data.type !== "stoin:stage" || data.v !== 1) return;
+    var section = typeof data.section === "string" ? data.section.slice(0, 120) : "";
+    if (typeof data.page === "string") return showPage(data.page, section);
+    if (typeof data.view !== "string") {
+      if (section) scrollToSection(shell ? shell.contentDocument : document, section);
+      return;
+    }
     var stage = window.StoinStage;
     if (!stage || !stage.topics || stage.topics.indexOf(data.view) === -1) return;
+    // A scene of this page: back to it first if the synth had taken them elsewhere.
+    closeShell();
     var day = /^\d{4}-\d{2}-\d{2}$/;
     stage.show(data.view, {
       by: "synth",
