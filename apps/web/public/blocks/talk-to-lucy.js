@@ -241,12 +241,17 @@
     var want = plainWords(heading);
     if (!doc || !want) return;
     var found = null, near = null;
-    var all = doc.querySelectorAll("h1,h2,h3,h4,summary,dt,th");
-    for (var i = 0; i < all.length && !found; i++) {
-      var have = plainWords(all[i].textContent);
-      if (!have) continue;
-      if (have === want) found = all[i];
-      else if (!near && (have.indexOf(want) !== -1 || want.indexOf(have) !== -1)) near = all[i];
+    // Headings first: on a house page "Bedrooms" is both a section and a small fact label (a dt)
+    // near the top, and the section is what they mean (Utopia preview, 2026-12-09).
+    var kinds = ["h1,h2,h3,h4", "summary,dt,th"];
+    for (var k = 0; k < kinds.length && !found; k++) {
+      var all = doc.querySelectorAll(kinds[k]);
+      for (var i = 0; i < all.length && !found; i++) {
+        var have = plainWords(all[i].textContent);
+        if (!have) continue;
+        if (have === want) found = all[i];
+        else if (!near && (have.indexOf(want) !== -1 || want.indexOf(have) !== -1)) near = all[i];
+      }
     }
     var target = found || near;
     if (!target) return;
