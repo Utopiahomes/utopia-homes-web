@@ -30,10 +30,26 @@
     ".ly-btn.alt{background:transparent;color:#1f5c58;border:1px solid #1f5c58}" +
     ".ly-x{position:absolute;top:8px;right:8px;width:32px;height:32px;border:0;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;font-size:18px;cursor:pointer}" +
     ".ly-said{position:absolute;top:10px;left:12px;padding:3px 10px;border-radius:999px;background:rgba(0,0,0,.55);color:#fff;font-size:12px}";
+  css.textContent +=
+    "[data-lyra-view]{background:#fffdf8;color:#1d2a2a;border-radius:18px;overflow:hidden;font:15px/1.45 Manrope Variable,system-ui,sans-serif;min-height:420px}" +
+    "[data-lyra-view] img{display:block;width:100%;height:260px;object-fit:cover}" +
+    "[data-lyra-view] .ly-row img{width:120px;height:84px;border-radius:10px}" +
+    "[data-lyra-view] .ly-body{padding:18px 22px 22px}" +
+    ".ly-homes{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px}.ly-homes h3{grid-column:1/-1}" +
+    ".ly-homes .ly-row{flex-direction:column;align-items:stretch;gap:8px;border:0;padding:0}" +
+    "[data-lyra-view] .ly-homes .ly-row img{width:100%;height:200px;border-radius:14px}" +
+    ".ly-form{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.ly-field{display:flex;flex-direction:column;gap:4px;font-size:13px;color:#56615f}" +
+    ".ly-field:first-child{grid-column:1/-1}.ly-field select,.ly-field input{font:inherit;color:#1d2a2a;padding:9px 10px;border:1px solid #d9d1c2;border-radius:10px;background:#fff}" +
+    ".ly-form .ly-btn{grid-column:1/-1;border:0;cursor:pointer;font:inherit;font-weight:700;text-align:center}";
   document.head.appendChild(css);
 
   var card = null;
   var asked = 0;
+  // Ray, 2026-12-09 ("Yes, build it"): on the homepage the stage is part of the page, beside
+  // Lyra's card, with tabs (our homes, each home, your stay) she switches as she talks and the
+  // visitor can click. Every other page keeps the card beside her panel.
+  var stage = document.querySelector("[data-lyra-stage]");
+  var view = stage && stage.querySelector("[data-lyra-view]");
 
   function el(tag, cls, text) {
     var node = document.createElement(tag);
@@ -77,7 +93,30 @@
     }
   }
 
-  function frame(image, alt) {
+  function setTab(tab) {
+    if (!stage) return;
+    var tabs = stage.querySelectorAll("[data-show]");
+    for (var i = 0; i < tabs.length; i++) {
+      var on = tabs[i].getAttribute("data-show") + ":" + (tabs[i].getAttribute("data-item") || "") === tab;
+      tabs[i].setAttribute("aria-selected", on ? "true" : "false");
+      tabs[i].classList.toggle("is-on", on);
+    }
+  }
+
+  function frame(image, alt, tab) {
+    if (view) {
+      setTab(tab || "");
+      view.textContent = "";
+      if (image) {
+        var picture = el("img");
+        picture.src = image;
+        picture.alt = alt || "";
+        view.appendChild(picture);
+      }
+      var inside = el("div", "ly-body");
+      view.appendChild(inside);
+      return inside;
+    }
     card = card || el("section", "ly-stage");
     card.setAttribute("aria-live", "polite");
     card.setAttribute("aria-label", "What Lyra is showing");
@@ -103,8 +142,9 @@
   }
 
   function showHomes() {
-    var body = frame(null);
-    body.style.paddingTop = "44px";
+    var body = frame(null, "", "homes:");
+    if (!view) body.style.paddingTop = "44px";
+    else body.classList.add("ly-homes");
     body.appendChild(el("h3", "", "Our homes"));
     homes.forEach(function (home) {
       var row = link("", home.page, "ly-row");
@@ -121,7 +161,7 @@
   }
 
   function showHouse(home) {
-    var body = frame(home.image, home.name);
+    var body = frame(home.image, home.name, "house:" + home.key);
     body.appendChild(el("h3", "", home.name));
     body.appendChild(el("p", "ly-sub", home.town));
     body.appendChild(el("p", "ly-small", facts(home)));
@@ -130,8 +170,45 @@
     body.appendChild(actions);
   }
 
+  // The "Your stay" tab, clicked before Lyra has their dates: pick a home, dates and group.
+  function stayForm(home) {
+    var body = frame(home ? home.image : null, home ? home.name : "", "stay:");
+    body.appendChild(el("h3", "", "Your stay"));
+    body.appendChild(el("p", "ly-sub", "The live price for your dates, straight from our booking system."));
+    var form = el("form", "ly-form");
+    var pick = el("select");
+    pick.setAttribute("aria-label", "Home");
+    homes.forEach(function (each) {
+      var option = el("option", "", each.name + " · sleeps " + each.sleeps);
+      option.value = each.key;
+      if (home && each.key === home.key) option.selected = true;
+      pick.appendChild(option);
+    });
+    function field(label, input) {
+      var wrap = el("label", "ly-field");
+      wrap.appendChild(el("span", "", label));
+      wrap.appendChild(input);
+      return wrap;
+    }
+    var arrive = el("input"); arrive.type = "date"; arrive.required = true;
+    var leave = el("input"); leave.type = "date"; leave.required = true;
+    var people = el("input"); people.type = "number"; people.min = "1"; people.max = "40"; people.value = "12";
+    form.appendChild(field("Home", pick));
+    form.appendChild(field("Check-in", arrive));
+    form.appendChild(field("Check-out", leave));
+    form.appendChild(field("Guests", people));
+    var go = el("button", "ly-btn", "Check the price");
+    go.type = "submit";
+    form.appendChild(go);
+    form.addEventListener("submit", function (event) {
+      event.preventDefault();
+      showStay(byKey[pick.value], { arrival: arrive.value, departure: leave.value, guests: parseInt(people.value, 10) || 2 });
+    });
+    body.appendChild(form);
+  }
+
   function showStay(home, details) {
-    var body = frame(home.image, home.name);
+    var body = frame(home.image, home.name, "stay:");
     body.appendChild(el("h3", "", home.name));
     var when = details.arrival && details.departure ? dates(details.arrival, details.departure) : "Pick your dates";
     body.appendChild(el("p", "ly-sub", when + (details.guests ? " · " + details.guests + " guests" : "")));
@@ -172,10 +249,20 @@
     show: function (view, options) {
       var details = (options && options.details) || {};
       var home = details.item && byKey[details.item];
+      if (view === "stay" && (!home || !details.arrival)) return stayForm(home);
       if (view === "homes" || !home) return showHomes();
       if (view === "house") return showHouse(home);
       showStay(home, details);
     },
   };
   window.addEventListener("resize", place);
+
+  if (stage) {
+    stage.addEventListener("click", function (event) {
+      var tab = event.target && event.target.closest ? event.target.closest("[data-show]") : null;
+      if (!tab) return;
+      window.StoinStage.show(tab.getAttribute("data-show"), { by: "visitor", details: { item: tab.getAttribute("data-item") || "" } });
+    });
+    showHomes();
+  }
 })();

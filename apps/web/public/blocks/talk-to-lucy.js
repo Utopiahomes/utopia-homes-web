@@ -35,6 +35,10 @@
   var status = host.getAttribute("data-status") || "Online now";
   var face = host.getAttribute("data-face") || app + "/synths/lucy/idle-01.mp4";
   var still = host.getAttribute("data-still") || app + "/synths/lucy/still.jpg";
+  // Ray, 2026-12-09 (Lyra on utopiahomes.com the way Lucy is on stoin.ai): the slim panel, named
+  // for the company, with the synth's own face.
+  var synthKey = host.getAttribute("data-synth") || "";
+  var company = host.getAttribute("data-company") || "";
 
   var CSS =
     ".st-btn{position:fixed;right:18px;bottom:18px;z-index:2147483000;border:0;border-radius:999px;" +
@@ -57,6 +61,8 @@
     ".st-bar button{background:none;border:0;color:#fff;font-size:22px;line-height:1;cursor:pointer}" +
     ".st-panel iframe{flex:1;border:0;width:100%;background:#fff}" +
     ".st-wide{width:min(1100px,calc(100vw - 36px))}" +
+    ".st-panel.st-docked{position:absolute;bottom:auto;right:auto;box-shadow:none}" +
+    ".st-hero-on .st-btn{opacity:0;pointer-events:none}" +
     ".st-shell{position:fixed;inset:0;width:100%;height:100%;border:0;z-index:2147482990;background:#fff}" +
     "html.st-shelled{overflow:hidden}" +
     ".st-chip{position:fixed;left:18px;bottom:18px;z-index:2147483002;display:flex;gap:10px;align-items:center;padding:9px 14px;" +
@@ -128,11 +134,17 @@
     window.addEventListener("scroll", place, { passive: true });
   }
 
-  function talkUrl() {
+  function talkUrl(full) {
     var query = "page=" + encodeURIComponent(location.href) + "&title=" + encodeURIComponent(document.title || "") +
       "&ref=" + encodeURIComponent(document.referrer || "");
     if (site) query += "&site=" + encodeURIComponent(site);
-    return app + "/talk?" + query;
+    if (company) query += "&company=" + encodeURIComponent(company);
+    if (synthKey) query += "&synth=" + encodeURIComponent(synthKey);
+    var clip = face.indexOf(app + "/synths/") === 0 ? face.slice(app.length) : "";
+    if (clip) query += "&face=" + encodeURIComponent(clip);
+    // The panel is the slim one (the synth's face, the conversation, a text box and Talk); a tab
+    // keeps the full room.
+    return app + (full ? "/talk?" : "/talk/panel?") + query;
   }
 
   // Safari and phones can't keep a meeting going in a panel from another website: they get a tab.
@@ -144,6 +156,8 @@
   }
 
   function close() {
+    var dock = document.querySelector("[data-stoin-dock].is-talking");
+    if (dock) dock.classList.remove("is-talking");
     if (panel) panel.remove();
     panel = null;
     button.hidden = false;
@@ -161,11 +175,30 @@
   // page we're on stays, and the new page shows over it in a frame of this same site; the panel
   // stays on top, the address bar follows, Back works, and their own clicks in there keep the
   // call too. Fable's review, same day: one way that works on every site, with no per-page setup.
-  var shell = null, chip = null, homeUrl = "", homeTitle = "";
+  var shell = null, chip = null, homeUrl = "", homeTitle = "", wasDocked = false;
   var PATH = /^\/[A-Za-z0-9\/_.~-]{0,200}$/;
 
   function synthName() {
     return label.replace(/^Talk with /, "") || "Lucy";
+  }
+
+  function float() {
+    if (!panel || !panel.classList.contains("st-docked")) return;
+    wasDocked = true;
+    panel.classList.remove("st-docked");
+    panel.removeAttribute("style");
+    panel.classList.add("st-top");
+    var dock = document.querySelector("[data-stoin-dock].is-talking");
+    if (dock) dock.classList.remove("is-talking");
+  }
+
+  function redock() {
+    var dock = document.querySelector("[data-stoin-dock]");
+    if (!panel || !wasDocked || !dock) return;
+    panel.classList.remove("st-top");
+    panel.classList.add("st-docked");
+    dock.classList.add("is-talking");
+    placeDocked();
   }
 
   function showChip(title) {
@@ -192,6 +225,7 @@
     document.title = homeTitle;
     if (!fromHistory) history.replaceState(null, "", homeUrl);
     tellPanel(new URL(homeUrl).pathname);
+    redock();
   }
 
   function shellLoaded() {
@@ -300,6 +334,7 @@
     if (!shell) {
       homeUrl = location.href;
       homeTitle = document.title;
+      float();
       shell = el("iframe", "st-shell");
       shell.title = "Page " + synthName() + " is showing";
       shell.addEventListener("load", shellLoaded);
@@ -318,14 +353,35 @@
   });
 
 
+  // A card on the page holds the panel ([data-stoin-dock]; Ray, 2026-12-09), but the panel lives on the page
+  // itself, laid over the card: moving it later would reload it and end the call.
+  function placeDocked() {
+    var dock = document.querySelector("[data-stoin-dock]");
+    if (!panel || !dock || !panel.classList.contains("st-docked")) return;
+    var box = dock.getBoundingClientRect();
+    panel.style.top = box.top + window.scrollY + "px";
+    panel.style.left = box.left + window.scrollX + "px";
+    panel.style.width = box.width + "px";
+    panel.style.height = box.height + "px";
+    panel.style.borderRadius = getComputedStyle(dock).borderRadius;
+  }
+  window.addEventListener("resize", placeDocked);
+
   function open() {
     if (panel) return;
     if (needsOwnTab()) {
-      window.open(talkUrl(), "_blank", "noopener");
+      window.open(talkUrl(true), "_blank", "noopener");
       return;
     }
     panel = el("div", "st-panel");
-    if (topRight) panel.classList.add("st-top");
+    // A page with a [data-stoin-dock] element (the homepage's Lyra card) holds the panel in that
+    // card, so the stage beside her stays in view while she talks.
+    var dock = document.querySelector("[data-stoin-dock]");
+    var docked = dock && window.innerWidth > 900;
+    if (docked) {
+      panel.classList.add("st-docked");
+      dock.classList.add("is-talking");
+    } else if (topRight) panel.classList.add("st-top");
     panel.setAttribute("role", "dialog");
     panel.setAttribute("aria-label", label);
     var bar = el("div", "st-bar");
@@ -344,7 +400,7 @@
       wide.textContent = panel.classList.contains("st-wide") ? "Smaller" : "Bigger";
     });
     var own = el("a", "", "Own tab");
-    own.href = talkUrl();
+    own.href = talkUrl(true);
     own.target = "_blank";
     own.rel = "noopener";
     own.addEventListener("click", close);
@@ -356,8 +412,10 @@
       tools.appendChild(signin);
       tools.appendChild(document.createTextNode("  "));
     }
-    tools.appendChild(wide);
-    tools.appendChild(document.createTextNode("  "));
+    if (!docked) {
+      tools.appendChild(wide);
+      tools.appendChild(document.createTextNode("  "));
+    }
     tools.appendChild(own);
     tools.appendChild(document.createTextNode("  "));
     tools.appendChild(x);
@@ -369,6 +427,7 @@
     panel.appendChild(bar);
     panel.appendChild(frame);
     document.body.appendChild(panel);
+    placeDocked();
     button.hidden = true;
   }
 
@@ -405,4 +464,17 @@
   });
 
   button.addEventListener("click", open);
+  // Any "Talk with ..." link on the page ([data-talk-lucy], e.g. the homepage card's button).
+  document.addEventListener("click", function (event) {
+    var link = event.target && event.target.closest ? event.target.closest("[data-talk-lucy]") : null;
+    if (!link) return;
+    event.preventDefault();
+    open();
+  });
+  var card = document.querySelector("[data-stoin-dock]");
+  if (card && "IntersectionObserver" in window) {
+    new IntersectionObserver(function (seen) {
+      document.documentElement.classList.toggle("st-hero-on", seen[0].isIntersecting);
+    }, { threshold: 0.25 }).observe(card);
+  }
 })();

@@ -105,3 +105,33 @@
   .home-beach-hero,.home-beach-belief { min-height: 80svh; }
   .home-beach-image { transform: none; }
 }
+
+/* Lyra beside her stage (pages/index.astro, Ray 2026-12-09): her card holds the call when it opens
+   (talk-to-lucy.js docks the panel over it), the stage beside it is what she shows. */
+.home-lyra { padding: clamp(4rem,7vw,7rem) clamp(1.25rem,5vw,5.5rem); background: var(--deep); color: var(--white); }
+.home-lyra-inner { display: grid; grid-template-columns: minmax(300px,380px) 1fr; gap: clamp(1.25rem,3vw,2.5rem); max-width: 1320px; margin: 0 auto; align-items: stretch; }
+.lyra-card { position: relative; display: flex; flex-direction: column; min-height: 640px; border-radius: 22px; overflow: hidden; background: #0f2a25; box-shadow: 0 20px 60px rgba(0,0,0,.35); }
+.lyra-card.is-talking > .lyra-face, .lyra-card.is-talking > .lyra-words { visibility: hidden; }
+.lyra-face { position: relative; aspect-ratio: 1; overflow: hidden; background: #0b4741; }
+.lyra-face img, .lyra-face video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.lyra-online { position: absolute; top: 14px; left: 14px; display: flex; align-items: center; gap: 7px; padding: 5px 12px; border-radius: 999px; background: rgba(0,0,0,.55); font-size: .8rem; font-weight: 700; }
+.lyra-online i { width: 8px; height: 8px; border-radius: 50%; background: #7ef0c3; box-shadow: 0 0 0 3px rgba(126,240,195,.25); }
+.lyra-words { display: flex; flex: 1; flex-direction: column; gap: .55rem; padding: 1.3rem 1.5rem 1.5rem; }
+.lyra-words h2 { margin: 0; color: var(--white); font-size: 2.6rem; line-height: 1; }
+.lyra-role { margin: 0; color: #f0d8ac; font-size: .68rem; font-weight: 800; letter-spacing: .2em; text-transform: uppercase; }
+.lyra-words > p { margin: 0; color: rgba(255,255,255,.88); }
+.lyra-talk { display: flex; align-items: center; justify-content: center; min-height: 52px; margin-top: auto; border-radius: 999px; background: #f0d8ac; color: #10302a; font-weight: 800; text-decoration: none; }
+.lyra-talk:hover { background: #fff; }
+.lyra-small { font-size: .85rem; color: rgba(255,255,255,.7) !important; }
+.lyra-small a { color: inherit; }
+.lyra-stage { display: flex; min-width: 0; flex-direction: column; gap: .9rem; }
+.lyra-tabs { display: flex; flex-wrap: wrap; gap: .5rem; }
+.lyra-tabs button { padding: .55rem 1rem; border: 1px solid rgba(255,255,255,.35); border-radius: 999px; background: transparent; color: var(--white); font: inherit; font-size: .9rem; font-weight: 700; cursor: pointer; }
+.lyra-tabs button.is-on { background: var(--white); color: #10302a; border-color: var(--white); }
+.lyra-view { flex: 1; }
+.lyra-note { margin: 0; color: rgba(255,255,255,.7); font-size: .9rem; }
+@media (max-width: 900px) {
+  .home-lyra-inner { grid-template-columns: 1fr; }
+  .lyra-card { min-height: 0; }
+  .lyra-face { aspect-ratio: 4/3; }
+}

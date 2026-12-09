@@ -19,12 +19,46 @@ const interiorsImage = interiorsProperty.gallery.find(({ category }) => category
 const ownersProperty = properties.find(({ slug }) => slug === "buttercup-beauty") ?? properties[0];
 const words = content.home;
 const edit = import.meta.env.PUBLIC_EDIT_MODE === "1";
+// Ray, 2026-12-09 ("Yes, build it"): Lyra on the homepage the way Lucy is on stoin.ai: her card
+// beside a stage she switches as she talks (public/blocks/lyra-stage.js), her call docked in the
+// card (talk-to-lucy.js, [data-stoin-dock]).
+const faces = "https://app.stoin.ai/synths/lyra-beach";
+const active = properties.filter((property) => property.status === "active");
 ---
 
 <BaseLayout title="Large-Group Vacation Rentals in the Wildwoods, NJ | Utopia Homes" absoluteTitle description={description} path="/">
-<Sections page="home" sections={["opening", "featured", "gathering", "pathways"]}>
+<Sections page="home" sections={["opening", "lyra", "featured", "gathering", "pathways"]}>
 <Fragment slot="opening">
   {edit ? <HomeBeachOpening /> : <HomeBeachOpening client:load />}
+</Fragment>
+<Fragment slot="lyra">
+  <section class="home-lyra" id="talk" aria-labelledby="home-lyra-title">
+    <div class="home-lyra-inner">
+      <aside class="lyra-card" data-stoin-dock aria-label="Lyra, our guide">
+        <div class="lyra-face">
+          <img src={`${faces}/still.jpg`} alt="Lyra" width="360" height="360" loading="lazy" />
+          <video src={`${faces}/idle-01.mp4`} muted loop autoplay playsinline aria-hidden="true" preload="none"></video>
+          <span class="lyra-online"><i></i> Online now</span>
+        </div>
+        <div class="lyra-words">
+          <h2 id="home-lyra-title">Lyra</h2>
+          <p class="lyra-role">Utopia Homes' guide</p>
+          <p>Tell me your dates and your group. I'll show you the right home.</p>
+          <a class="lyra-talk" href="#talk" data-talk-lucy>Talk with Lyra</a>
+          <p class="lyra-small">Talk or type. Or call <a href="tel:+16096632112">(609) 663-2112</a>.</p>
+        </div>
+      </aside>
+      <div class="lyra-stage" data-lyra-stage>
+        <div class="lyra-tabs" role="tablist" aria-label="What Lyra can show you">
+          <button type="button" role="tab" data-show="homes">Our homes</button>
+          {active.map((property) => <button type="button" role="tab" data-show="house" data-item={property.slug}>{property.name}</button>)}
+          <button type="button" role="tab" data-show="stay">Your stay</button>
+        </div>
+        <div class="lyra-view" data-lyra-view aria-live="polite"></div>
+        <p class="lyra-note">Or just ask Lyra. Whatever she talks about shows up here.</p>
+      </div>
+    </div>
+  </section>
 </Fragment>
 <Fragment slot="featured">
   <section class="home-featured" id="collection" aria-labelledby="home-collection-title">
