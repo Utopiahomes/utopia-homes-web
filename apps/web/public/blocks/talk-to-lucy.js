@@ -193,5 +193,29 @@
     button.hidden = true;
   }
 
+  // Ray, 2026-12-09 (Stoin part 3): the synth can switch a stage beside its panel (on this site,
+  // lyra-stage.js: our homes, one home, a stay with its live price). Its room (Stoin app,
+  // lib/site-stage.ts) posts {type: "stoin:stage", v: 1, view, item, arrival, departure, guests};
+  // only from the app's own origin, only from our panel's frame, only one of the page's own scenes.
+  // A page without a stage (window.StoinStage) ignores it.
+  window.addEventListener("message", function (event) {
+    var frame = document.querySelector(".st-panel iframe");
+    if (event.origin !== new URL(app).origin || !frame || event.source !== frame.contentWindow) return;
+    var data = event.data || {};
+    if (data.type !== "stoin:stage" || data.v !== 1 || typeof data.view !== "string") return;
+    var stage = window.StoinStage;
+    if (!stage || !stage.topics || stage.topics.indexOf(data.view) === -1) return;
+    var day = /^\d{4}-\d{2}-\d{2}$/;
+    stage.show(data.view, {
+      by: "synth",
+      details: {
+        item: typeof data.item === "string" && /^[a-z0-9-]{1,64}$/.test(data.item) ? data.item : "",
+        arrival: day.test(data.arrival) ? data.arrival : "",
+        departure: day.test(data.departure) ? data.departure : "",
+        guests: Number.isInteger(data.guests) && data.guests > 0 && data.guests < 100 ? data.guests : 0,
+      },
+    });
+  });
+
   button.addEventListener("click", open);
 })();

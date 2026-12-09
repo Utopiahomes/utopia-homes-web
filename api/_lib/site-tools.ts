@@ -1,7 +1,8 @@
 import { properties } from "../../content/properties.js";
-import { lodgifyCheckoutUrl, parseStaySearch, shoreToday, staySearchQuery } from "../../lib/booking/stay-search.js";
+import { formatUsd, lodgifyCheckoutUrl, parseStaySearch, shoreToday, staySearchQuery } from "../../lib/booking/stay-search.js";
 import { dogsLabel, parkingLabel, stayFacts } from "../../lib/stay-facts.js";
 import type { Property } from "../../types/content.js";
+import { hasLodgifyKey, lodgifyQuote } from "./lodgify.js";
 import { type SiteTool, ToolInputError } from "./mcp.js";
 
 // Utopia Homes' own tools for AI assistants, on top of the website tools every Stoin Site has
@@ -10,9 +11,9 @@ import { type SiteTool, ToolInputError } from "./mcp.js";
 //
 // Live prices and open dates: Lodgify's quote (the one our booking card uses) only answers a
 // guest's browser; from a server it gets a Cloudflare challenge. Lodgify's own API needs the
-// account's API key, which isn't set up yet, so for now check_dates sends the guest to the home's
-// page with the dates filled in, where the live price and availability show. With the key,
-// check_dates can quote directly.
+// account's API key: since 2026-12-09 (LODGIFY_API_KEY, api/_lib/lodgify.ts) check_dates quotes
+// the live price and says whether the dates are open; without the key, or if Lodgify doesn't
+// answer, it still sends the guest to the home's page with the dates filled in.
 
 const active = () => properties.filter((property) => property.status === "active");
 
@@ -82,6 +83,10 @@ export const extraTools: SiteTool[] = [
       const page = `${origin}/stays/${home.slug}?${staySearchQuery(stay)}#book`;
       const tooMany = stay.guests > facts.guests;
       const checkout = home.lodgify && !tooMany ? lodgifyCheckoutUrl(home.lodgify.accountSlug, home.lodgify.rentalId, stay) : null;
+      let live: Awaited<ReturnType<typeof lodgifyQuote>> | null = null;
+      if (!tooMany && home.lodgify?.roomTypeId && hasLodgifyKey()) {
+        live = await lodgifyQuote(home.lodgify.rentalId, home.lodgify.roomTypeId, stay).catch(() => null);
+      }
       const data = {
         home: home.name,
         check_in: stay.arrival,
@@ -91,14 +96,19 @@ export const extraTools: SiteTool[] = [
         sleeps: facts.guests,
         fits: !tooMany,
         price_and_availability_page: page,
-        checkout_link: checkout,
-        live_price_known: false,
+        checkout_link: live && !live.ok ? null : checkout,
+        live_price_known: Boolean(live),
+        available: live ? live.ok : null,
+        total_usd: live?.ok ? live.quote.total : null,
+        not_available_reason: live && !live.ok ? live.reason : null,
       };
       const lines = [
         `${home.name}, ${stay.arrival} to ${stay.departure} (${stay.nights} nights), ${stay.guests} guests.`,
         tooMany ? `${home.name} sleeps up to ${facts.guests}, so it can't take ${stay.guests} guests. Suggest another home from list_homes.` : `${home.name} sleeps up to ${facts.guests}, so the group fits.`,
-        `This tool can't see the live price or whether these dates are free. The home's page shows both, with the dates already filled in: ${page}`,
-        checkout ? `To book directly, this opens Utopia Homes' checkout with the dates and guests filled in (the guest pays there): ${checkout}` : "",
+        live?.ok ? `Live price from our booking system: ${formatUsd(live.quote.total)} in total for ${stay.nights} nights, fees included${live.quote.fees.length ? ` (${live.quote.fees.map((fee) => `${fee.name} ${formatUsd(fee.value)}`).join(", ")})` : ""}. The dates are open.` : "",
+        live && !live.ok ? `${live.reason}. Suggest other dates or another home from list_homes.` : "",
+        !live ? `This tool can't see the live price or whether these dates are free right now. The home's page shows both, with the dates already filled in: ${page}` : `The home's page, with these dates filled in: ${page}`,
+        checkout && !(live && !live.ok) ? `To book directly, this opens Utopia Homes' checkout with the dates and guests filled in (the guest pays there): ${checkout}` : "",
       ];
       return { text: lines.filter(Boolean).join("\n"), data };
     },

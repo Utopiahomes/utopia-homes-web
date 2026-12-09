@@ -27,7 +27,8 @@ import "../styles/site.css";
 import "../styles/animations.css";
 import { SiteHeader } from "@/components/SiteHeader";
 import SiteFooter from "../components/SiteFooter.astro";
-import { businessProfile, siteContent } from "@/content";
+import { businessProfile, properties, siteContent } from "@/content";
+import { dogsLabel, stayFacts } from "@/lib/stay-facts";
 import { cms } from "@/lib/cms";
 import { jsonLdText, organizationStructuredData } from "@/lib/structured-data";
 import type { ContentImage } from "@/types/content";
@@ -81,6 +82,11 @@ const faces = "https://app.stoin.ai/synths/lyra-beach";
 // The site's colours, which the owner sets in Stoin's editor (site.json "theme", 2026-11-27).
 const theme = content.site.theme;
 const themeCss = theme ? `html:root{--forest:${stripMarkers(theme.main)};--clay:${stripMarkers(theme.accent)}}` : "";
+// The homes Lyra's stage card can show (lyra-stage.js); "<" escaped so the JSON can't end the tag.
+const stageHomes = JSON.stringify(properties.filter((home) => home.status === "active").map((home) => {
+  const facts = stayFacts(home);
+  return { key: home.slug, name: home.name, town: facts.city, sleeps: facts.guests, bedrooms: facts.bedrooms, baths: facts.bathrooms, pool: Boolean(facts.pool), hotTub: Boolean(facts.hotTub), dogs: dogsLabel(facts), image: home.heroImage.src, page: `/stays/${home.slug}` };
+})).replace(/</g, "\\u003c");
 ---
 
 <!doctype html>
@@ -128,6 +134,9 @@ const themeCss = theme ? `html:root{--forest:${stripMarkers(theme.main)};--clay:
         talk-to-lucy block; her rules live in Stoin's website_sites "utopiahomes.com"). */}
     <div data-stoin-block="talk-to-lucy" data-site="utopiahomes.com" data-position={stripMarkers(content.site.talkPosition ?? "top-right")} data-below=".site-header" data-label={stripMarkers(content.site.talkLabel)} data-status={stripMarkers(content.site.talkStatus)} data-face={`${faces}/idle-01.mp4`} data-still={`${faces}/still.jpg`}></div>
     <script is:inline src="/blocks/talk-to-lucy.js" defer></script>
+    {/* Ray, 2026-12-09 (Stoin part 3): Lyra's stage card beside her panel (public/blocks/lyra-stage.js). */}
+    <script type="application/json" id="stoin-stage-homes" is:inline set:html={stageHomes} />
+    <script is:inline src="/blocks/lyra-stage.js" defer></script>
     <script>
       import { startMotion } from "../lib/motion-play";
       startMotion();

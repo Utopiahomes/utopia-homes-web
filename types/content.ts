@@ -56,7 +56,8 @@ export interface Property {
   accessibility: string;
   bookingUrl: string;
   /** Lodgify's direct-booking box, shown beside the Airbnb link (Ray, 2026-11-11). */
-  lodgify?: { rentalId: string; websiteId: string; accountSlug: string };
+  /** roomTypeId: the house's room in Lodgify's own API (api/_lib/lodgify.ts, live quotes). */
+  lodgify?: { rentalId: string; websiteId: string; accountSlug: string; roomTypeId?: string };
   sourceUrls: string[];
   sourceSnapshot: {
     listingTitle: string;
