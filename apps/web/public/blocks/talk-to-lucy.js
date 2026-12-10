@@ -85,6 +85,7 @@
     ".st-panel.st-phone{inset:auto 0 0 0;top:auto;width:auto;height:calc(150px + env(safe-area-inset-bottom));border-radius:16px 16px 0 0;" +
     "padding-bottom:env(safe-area-inset-bottom);box-shadow:0 -8px 30px rgba(0,0,0,.35);transition:height .25s ease}" +
     ".st-panel.st-phone.st-up{height:85dvh}" +
+    ".st-phone iframe{height:0;min-height:0}" +
     ".st-phone .st-bar{padding:0 8px 0 12px;min-height:28px;font-size:12px}" +
     ".st-phone .st-handle{display:block;flex:1;align-self:stretch;background:none;border:0;cursor:pointer;position:relative}" +
     ".st-phone .st-handle:before{content:'';position:absolute;left:50%;top:50%;width:40px;height:4px;margin:-2px 0 0 -20px;border-radius:2px;background:rgba(255,255,255,.7)}" +
