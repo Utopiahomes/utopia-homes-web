@@ -76,7 +76,23 @@
     "@media (max-width:1200px){.st-top.st-btn{padding:7px 26px 7px 7px;font-size:18px;gap:14px}.st-top .st-face{width:76px;height:76px}" +
     ".st-top .st-face img,.st-top .st-face video{height:134px;left:-82px;top:-23px}.st-top .st-words{gap:5px}.st-top .st-words small{font-size:14px}}" +
     "@media (max-width:600px){.st-top.st-btn{right:10px;font-size:16px;padding:5px 18px 5px 5px;gap:11px}.st-top .st-face{width:56px;height:56px}" +
-    ".st-top .st-face img,.st-top .st-face video{height:99px;left:-60px;top:-17px}.st-top .st-words small{font-size:13px}}";
+    ".st-top .st-face img,.st-top .st-face video{height:99px;left:-60px;top:-17px}.st-top .st-words small{font-size:13px}}" +
+    // Phones: the synth bar (Fable's phone review, 2026-12-09; Ray: "I see the synth, and I see the
+    // chat window but I don't see the site being navigated"). The panel is a short bar at the bottom
+    // (the synth's face, its latest line, the text box) with the site above it; the handle pulls it up
+    // to the whole conversation. Only its height changes, so the call never reloads.
+    ".st-handle{display:none}" +
+    ".st-panel.st-phone{inset:auto 0 0 0;top:auto;width:auto;height:calc(150px + env(safe-area-inset-bottom));border-radius:16px 16px 0 0;" +
+    "padding-bottom:env(safe-area-inset-bottom);box-shadow:0 -8px 30px rgba(0,0,0,.35);transition:height .25s ease}" +
+    ".st-panel.st-phone.st-up{height:85dvh}" +
+    ".st-phone .st-bar{padding:0 8px 0 12px;min-height:28px;font-size:12px}" +
+    ".st-phone .st-handle{display:block;flex:1;align-self:stretch;background:none;border:0;cursor:pointer;position:relative}" +
+    ".st-phone .st-handle:before{content:'';position:absolute;left:50%;top:50%;width:40px;height:4px;margin:-2px 0 0 -20px;border-radius:2px;background:rgba(255,255,255,.7)}" +
+    ".st-phone .st-wide-link,.st-phone:not(.st-up) .st-own{display:none}" +
+    "html.st-phone-on body{padding-bottom:var(--st-bar-h,150px)}" +
+    "html.st-phone-on .st-shell{height:calc(100% - var(--st-bar-h,150px))}" +
+    "html.st-phone-on .st-chip{top:10px;bottom:auto;left:10px}" +
+    "html.st-talking{overscroll-behavior-y:contain}";
 
   function el(tag, cls, text) {
     var node = document.createElement(tag);
@@ -150,9 +166,35 @@
   // Safari and phones can't keep a meeting going in a panel from another website: they get a tab.
   function needsOwnTab() {
     if (!site) return false;
-    var agent = navigator.userAgent;
-    var safari = /Safari/.test(agent) && !/Chrome|Chromium|CriOS|Android|Edg/.test(agent);
-    return safari || /iPad|iPhone|iPod|Android/.test(agent) || window.innerWidth <= 600;
+    // Fable's phone review, 2026-12-09: a new tab on phones and Safari meant the synth could never
+    // show the site there. The panel now opens in the page everywhere and offers its own tab only
+    // when the browser refuses it (app talk/panel: "Open in its own tab").
+    return false;
+  }
+
+  var PHONE = window.matchMedia ? window.matchMedia("(max-width:600px), (pointer:coarse) and (max-height:500px)") : null;
+  function isPhone() { return !!(PHONE && PHONE.matches); }
+  // Above the on-screen keyboard (iOS never resizes the page for it) and the page kept clear of it.
+  function fitPhone() {
+    if (!panel || !panel.classList.contains("st-phone")) return;
+    var view = window.visualViewport;
+    panel.style.bottom = view ? Math.max(0, window.innerHeight - view.height - view.offsetTop) + "px" : "0px";
+    if (!panel.classList.contains("st-up")) {
+      document.documentElement.style.setProperty("--st-bar-h", Math.round(panel.getBoundingClientRect().height) + "px");
+    }
+  }
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener("resize", fitPhone);
+    window.visualViewport.addEventListener("scroll", fitPhone);
+  }
+  function collapse() {
+    if (panel && panel.classList.contains("st-up")) panel.classList.remove("st-up");
+  }
+  // A scene switched on a phone: the stage, not the bar, is what they should see.
+  function stageIntoView() {
+    if (!isPhone()) return;
+    var box = document.querySelector("[data-lyra-stage], #stage");
+    if (box) box.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
   function close() {
@@ -161,6 +203,7 @@
     if (panel) panel.remove();
     panel = null;
     button.hidden = false;
+    document.documentElement.classList.remove("st-phone-on", "st-talking");
     // The call is over: the page the synth took them to becomes the real page.
     if (shell) {
       var at = "";
@@ -234,6 +277,8 @@
     var path = inner.location.pathname + inner.location.search + inner.location.hash;
     if (path !== location.pathname + location.search + location.hash) history.replaceState({ stoinShell: path }, "", path);
     document.title = inner.document.title;
+    // Pull-to-refresh in the frame would reload nothing useful; on the page it would end the call.
+    inner.document.documentElement.style.overscrollBehaviorY = "contain";
     showChip(inner.document.title.split(/ [|·—–-] |: /)[0] || path);
     tellPanel(inner.location.pathname);
     if (wanted) {
@@ -320,7 +365,7 @@
 
   function showPage(path, section) {
     // On a phone the panel covers the whole screen: nothing to show beside it.
-    if (!panel || window.innerWidth <= 600 || !PATH.test(path) || path.indexOf("//") === 0) return;
+    if (!panel || !PATH.test(path) || path.indexOf("//") === 0) return;
     var to = new URL(path, location.origin);
     if (to.origin !== location.origin) return;
     var here = shell ? (function () { try { return shell.contentWindow.location.pathname; } catch (error) { return ""; } })() : location.pathname;
@@ -331,6 +376,7 @@
       return;
     }
     wanted = section || "";
+    var fresh = !shell;
     if (!shell) {
       homeUrl = location.href;
       homeTitle = document.title;
@@ -341,7 +387,9 @@
       document.body.appendChild(shell);
       document.documentElement.classList.add("st-shelled");
     }
-    shell.src = to.pathname;
+    // A later move replaces the frame's page, so Back is one step per move (Fable's review).
+    if (fresh) shell.src = to.pathname;
+    else { try { shell.contentWindow.location.replace(to.pathname); } catch (error) { shell.src = to.pathname; } }
     history.pushState({ stoinShell: to.pathname }, "", to.pathname);
   }
 
@@ -381,25 +429,38 @@
     if (docked) {
       panel.classList.add("st-docked");
       dock.classList.add("is-talking");
+    } else if (isPhone()) {
+      panel.classList.add("st-phone");
+      document.documentElement.classList.add("st-phone-on");
     } else if (topRight) panel.classList.add("st-top");
+    document.documentElement.classList.add("st-talking");
     panel.setAttribute("role", "dialog");
     panel.setAttribute("aria-label", label);
     var bar = el("div", "st-bar");
     bar.appendChild(el("span", "", label));
+    var handle = el("button", "st-handle");
+    handle.type = "button";
+    handle.setAttribute("aria-label", "Show the whole conversation");
+    handle.addEventListener("click", function () {
+      var up = panel.classList.toggle("st-up");
+      handle.setAttribute("aria-label", up ? "Make the conversation smaller" : "Show the whole conversation");
+      fitPhone();
+    });
+    bar.appendChild(handle);
     var tools = el("span");
     var signin = el("a", "", "Sign in");
     signin.href = app + "/studio/organizer";
     signin.target = "_blank";
     signin.rel = "noopener";
-    signin.title = "Have an account? Sign in, then press " + label + " again and she'll know your account";
-    var wide = el("a", "", "Bigger");
+    signin.title = "Have an account? Sign in, then press " + label + " again and " + synthName() + " will know your account";
+    var wide = el("a", "st-wide-link", "Bigger");
     wide.href = "#";
     wide.addEventListener("click", function (event) {
       event.preventDefault();
       panel.classList.toggle("st-wide");
       wide.textContent = panel.classList.contains("st-wide") ? "Smaller" : "Bigger";
     });
-    var own = el("a", "", "Own tab");
+    var own = el("a", "st-own", "Own tab");
     own.href = talkUrl(true);
     own.target = "_blank";
     own.rel = "noopener";
@@ -428,6 +489,7 @@
     panel.appendChild(frame);
     document.body.appendChild(panel);
     placeDocked();
+    fitPhone();
     button.hidden = true;
   }
 
@@ -441,6 +503,7 @@
     if (event.origin !== new URL(app).origin || !frame || event.source !== frame.contentWindow) return;
     var data = event.data || {};
     if (data.type !== "stoin:stage" || data.v !== 1) return;
+    collapse();
     var section = typeof data.section === "string" ? data.section.slice(0, 120) : "";
     if (typeof data.page === "string") return showPage(data.page, section);
     if (typeof data.view !== "string") {
@@ -451,6 +514,7 @@
     if (!stage || !stage.topics || stage.topics.indexOf(data.view) === -1) return;
     // A scene of this page: back to it first if the synth had taken them elsewhere.
     closeShell();
+    setTimeout(stageIntoView, 60);
     var day = /^\d{4}-\d{2}-\d{2}$/;
     stage.show(data.view, {
       by: "synth",
