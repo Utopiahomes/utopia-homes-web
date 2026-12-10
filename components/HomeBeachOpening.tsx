@@ -1,10 +1,14 @@
 import Image from "next/image";
-import { StaySearchForm } from "@/components/StaySearchForm";
+import type { ReactNode } from "react";
 import { PierLights, ShoreNow } from "@/components/ShoreNow";
 import { wording } from "@/lib/edit/wording";
 
-export function HomeBeachOpening() {
-  const { hero, belief } = wording.home;
+// Ray, 2026-12-09: "I'd want her [Lyra] the very top of the home page. You can remove the booking
+// wide bar at the top, and there is too much scroll before her". The beach stays behind a short
+// headline, Lyra's card and stage (children) sit right under it in the first screen, and the
+// search bar, scroll cue and second full-screen statement are gone.
+export function HomeBeachOpening({ children }: { children?: ReactNode }) {
+  const { hero } = wording.home;
   return <section className="home-beach-opening" aria-labelledby="home-hero-title">
     <div className="home-beach-sticky" aria-hidden="true">
       <div className="home-beach-media">
@@ -25,14 +29,9 @@ export function HomeBeachOpening() {
       <div className="home-beach-hero">
         <ShoreNow />
         <p>{hero.kicker}</p>
-        <h1 id="home-hero-title">{hero.titleLine1}<br /><em>{hero.titleLine2}</em></h1>
-        <StaySearchForm variant="hero" />
-        <span className="home-scroll-cue" aria-hidden="true">Scroll</span>
+        <h1 id="home-hero-title">{hero.titleLine1} <em>{hero.titleLine2}</em></h1>
       </div>
-      <div className="home-beach-belief">
-        <p>{belief.kicker}</p>
-        <h2>{belief.title}</h2>
-      </div>
+      {children}
     </div>
   </section>;
 }

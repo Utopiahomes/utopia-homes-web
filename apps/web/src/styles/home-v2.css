@@ -1,13 +1,16 @@
-.home-beach-opening { position: relative; height: 190svh; background: var(--deep); color: var(--white); }
-.home-beach-sticky { position: sticky; top: 0; height: 100svh; overflow: hidden; }
+/* Ray, 2026-12-09: Lyra at the very top and less scroll ("too much white space"): the beach sits behind
+   a short headline and her card and stage; no search bar, no second full-screen statement. */
+.home-beach-opening { position: relative; overflow: hidden; background: var(--deep); color: var(--white); }
+.home-beach-sticky { position: absolute; inset: 0; overflow: hidden; }
 .home-beach-media { position: relative; height: 100%; }
 .home-beach-image { object-position: center center; transform: scale(1.04); }
 .home-beach-wash { position: absolute; inset: 0; background: linear-gradient(180deg,rgba(5,25,21,.16),rgba(5,25,21,.12) 45%,rgba(5,25,21,.7)),linear-gradient(90deg,rgba(5,25,21,.5),transparent 65%); }
-.home-beach-scenes { position: relative; z-index: 2; margin-top: -100svh; }
+.home-beach-scenes { position: relative; z-index: 2; }
 .home-beach-hero,.home-beach-belief { min-height: 100svh; padding: clamp(3rem,7vw,7rem) clamp(1.25rem,7vw,8rem); }
-.home-beach-hero { display: flex; flex-direction: column; justify-content: flex-end; padding-bottom: clamp(4rem,8vw,8rem); }
+.home-beach-hero { display: flex; flex-direction: column; justify-content: flex-end; }
+.home-beach-scenes > .home-beach-hero { min-height: 0; padding: clamp(1.25rem,2.5vw,2rem) clamp(1.25rem,5vw,5.5rem) clamp(1.25rem,2vw,1.75rem); max-width: 1320px; margin: 0 auto; box-sizing: content-box; }
 .home-beach-hero > p { margin-bottom: 1rem; font-size: .68rem; font-weight: 800; letter-spacing: .28em; text-transform: uppercase; }
-.home-beach-hero h1 { max-width: 1050px; margin: 0; color: var(--white); font-size: clamp(4.6rem,10.5vw,11rem); }
+.home-beach-hero h1 { max-width: 1050px; margin: 0; color: var(--white); font-size: clamp(2.6rem,4.8vw,4.6rem); line-height: 1; }
 .home-beach-hero h1 em { color: #f0d8ac; }
 /* In the Wildwoods now (components/ShoreNow.tsx, Ray 2026-12-01): the time there, the ocean, the next
    sunset or sunrise, and a photo that follows the real sky: golden at sunset, evening after dark with
@@ -37,8 +40,8 @@
 .home-beach-belief > p { margin-bottom: 1.25rem; color: #f0d8ac; font-size: .68rem; font-weight: 800; letter-spacing: .2em; text-transform: uppercase; }
 .home-beach-belief h2 { max-width: 1050px; margin: 0; color: var(--white); font-size: clamp(3rem,6.8vw,7.2rem); line-height: .98; text-wrap: balance; }
 
-.home-featured { padding: clamp(7rem,11vw,11rem) clamp(1.25rem,5vw,5.5rem); background: var(--cream); }
-.home-featured-heading { display: flex; justify-content: space-between; align-items: end; gap: 2rem; margin-bottom: clamp(3.5rem,6vw,6rem); }
+.home-featured { padding: clamp(3.5rem,6vw,5.5rem) clamp(1.25rem,5vw,5.5rem); background: var(--cream); }
+.home-featured-heading { display: flex; justify-content: space-between; align-items: end; gap: 2rem; margin-bottom: clamp(1.5rem,3vw,2.5rem); }
 .home-featured-heading h2 { margin: 0; }
 .home-featured-heading h2 em { color: var(--clay); }
 .home-featured-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: clamp(1.25rem,2.5vw,3rem); }
@@ -53,7 +56,7 @@
 .home-featured-copy h3 { margin-bottom: 1rem; font-size: clamp(2.2rem,3.2vw,3.7rem); }
 .home-featured-copy > p:not(:first-child) { max-width: 430px; margin-bottom: .4rem; }
 
-.home-gathering { position: relative; display: flex; min-height: min(78vw,900px); align-items: end; padding: clamp(4rem,8vw,8rem) clamp(1.25rem,7vw,8rem); overflow: hidden; color: var(--white); }
+.home-gathering { position: relative; display: flex; min-height: min(48vw,600px); align-items: end; padding: clamp(2.5rem,5vw,4.5rem) clamp(1.25rem,5vw,5.5rem); overflow: hidden; color: var(--white); }
 .home-gathering img { object-position: center; }
 .home-gathering-wash { position: absolute; z-index: 1; inset: 0; background: linear-gradient(0deg,rgba(7,27,23,.72),rgba(7,27,23,.04) 70%); }
 .home-gathering > div:last-child { position: relative; z-index: 2; }
@@ -61,10 +64,10 @@
 .home-gathering h2 em { color: #f0d8ac; }
 
 .home-pathways { background: var(--paper); }
-.home-pathways article { display: grid; grid-template-columns: 1fr 1fr; min-height: 660px; }
-.home-pathway-image { position: relative; min-height: 560px; overflow: hidden; }
-.home-pathway-copy { display: flex; flex-direction: column; justify-content: center; padding: clamp(4rem,8vw,8rem); }
-.home-pathway-copy h2 { max-width: 720px; margin-bottom: 1.5rem; font-size: clamp(3rem,5.5vw,6rem); }
+.home-pathways article { display: grid; grid-template-columns: 1fr 1fr; min-height: 480px; }
+.home-pathway-image { position: relative; min-height: 400px; overflow: hidden; }
+.home-pathway-copy { display: flex; flex-direction: column; justify-content: center; padding: clamp(2.5rem,5vw,4.5rem); }
+.home-pathway-copy h2 { max-width: 720px; margin-bottom: 1.25rem; font-size: clamp(2.4rem,4vw,4.4rem); }
 .home-pathway-copy > p:not(.eyebrow) { max-width: 470px; font-size: 1.05rem; }
 .home-pathways article:nth-child(2) .home-pathway-copy { background: var(--deep); color: var(--white); }
 .home-pathways article:nth-child(2) h2 { color: var(--white); }
@@ -73,15 +76,13 @@
   .home-featured-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
   .home-featured-card:first-child { grid-column: 1/-1; }
   .home-featured-card:first-child .home-featured-image { aspect-ratio: 16/10; }
-  .home-pathways article { min-height: 540px; }
-  .home-pathway-copy { padding: clamp(3rem,6vw,5rem); }
+  .home-pathways article { min-height: 420px; }
+  .home-pathway-copy { padding: clamp(2.25rem,4vw,3.5rem); }
 }
 
 @media(max-width:620px){
-  .home-beach-opening { height: 175svh; }
   .home-beach-image { object-position: 43% center; }
-  .home-beach-hero,.home-beach-belief { min-height: 92svh; }
-  .home-beach-hero h1 { font-size: clamp(4rem,21vw,6.3rem); }
+  .home-beach-hero h1 { font-size: clamp(2.4rem,10vw,3.4rem); }
   .home-beach-belief h2 { font-size: clamp(2.9rem,14vw,4.5rem); }
   .home-scroll-cue { display: none; }
   .home-featured-heading { display: block; }
@@ -89,11 +90,11 @@
   .home-featured-grid { grid-template-columns: 1fr; gap: 4rem; }
   .home-featured-card:first-child { grid-column: auto; }
   .home-featured-card:first-child .home-featured-image,.home-featured-image { aspect-ratio: 4/5; }
-  .home-gathering { min-height: 110svh; }
+  .home-gathering { min-height: 70svh; }
   .home-gathering h2 { font-size: clamp(3.8rem,18vw,6rem); }
   .home-pathways article { grid-template-columns: 1fr; }
-  .home-pathway-image { min-height: 82vw; }
-  .home-pathway-copy { min-height: 480px; padding: 4rem 1.25rem; }
+  .home-pathway-image { min-height: 60vw; }
+  .home-pathway-copy { min-height: 0; padding: 2.5rem 1.25rem; }
   .home-pathways article:nth-child(2) .home-pathway-copy { grid-row: 2; }
   .home-pathways article:nth-child(2) .home-pathway-image { grid-row: 1; }
 }
@@ -108,11 +109,11 @@
 
 /* Lyra beside her stage (pages/index.astro, Ray 2026-12-09): her card holds the call when it opens
    (talk-to-lucy.js docks the panel over it), the stage beside it is what she shows. */
-.home-lyra { padding: clamp(4rem,7vw,7rem) clamp(1.25rem,5vw,5.5rem); background: var(--deep); color: var(--white); }
+.home-lyra { padding: 0 clamp(1.25rem,5vw,5.5rem) clamp(2.5rem,4vw,3.5rem); color: var(--white); }
 .home-lyra-inner { display: grid; grid-template-columns: minmax(300px,380px) 1fr; gap: clamp(1.25rem,3vw,2.5rem); max-width: 1320px; margin: 0 auto; align-items: stretch; }
-.lyra-card { position: relative; display: flex; flex-direction: column; min-height: 640px; border-radius: 22px; overflow: hidden; background: #0f2a25; box-shadow: 0 20px 60px rgba(0,0,0,.35); }
+.lyra-card { position: relative; display: flex; flex-direction: column; min-height: 540px; border-radius: 22px; overflow: hidden; background: #0f2a25; box-shadow: 0 20px 60px rgba(0,0,0,.35); }
 .lyra-card.is-talking > .lyra-face, .lyra-card.is-talking > .lyra-words { visibility: hidden; }
-.lyra-face { position: relative; aspect-ratio: 1; overflow: hidden; background: #0b4741; }
+.lyra-face { position: relative; aspect-ratio: 5/4; overflow: hidden; background: #0b4741; }
 .lyra-face img, .lyra-face video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .lyra-online { position: absolute; top: 14px; left: 14px; display: flex; align-items: center; gap: 7px; padding: 5px 12px; border-radius: 999px; background: rgba(0,0,0,.55); font-size: .8rem; font-weight: 700; }
 .lyra-online i { width: 8px; height: 8px; border-radius: 50%; background: #7ef0c3; box-shadow: 0 0 0 3px rgba(126,240,195,.25); }
