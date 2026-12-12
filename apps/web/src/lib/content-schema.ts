@@ -337,6 +337,17 @@ const pageLayout = group({
   added: z.record(sectionId, addedBlock),
   // How each section comes into view (lib/motion.ts); sections not listed use their default.
   motion: z.record(sectionId, z.enum(motionEffects)).optional(),
+  // The section styles Stoin's editor and Lucy set (the starter's, 2026-12-09/10), accepted so an
+  // owner's choice never breaks the build (2026-12-12: Dan's photo width stopped every SRP
+  // publish). This site doesn't draw them yet.
+  align: z.record(sectionId, z.enum(["left", "center", "right"])).optional(),
+  column: z.record(sectionId, z.enum(["left", "right"])).optional(),
+  headingColor: z.record(sectionId, z.string().regex(/^#[0-9a-f]{6}$/i)).optional(),
+  wordsColor: z.record(sectionId, z.string().regex(/^#[0-9a-f]{6}$/i)).optional(),
+  photoWidth: z.record(sectionId, z.number().int().min(20).max(75)).optional(),
+  titleColor: z.record(sectionId, z.string().regex(/^#[0-9a-f]{6}$/i)).optional(),
+  labelSize: z.record(sectionId, z.number().int().min(10).max(160)).optional(),
+  labelColor: z.record(sectionId, z.string().regex(/^#[0-9a-f]{6}$/i)).optional(),
 });
 
 // Utopia Homes' wording the owner or Lucy can change. Facts code reads (names, guests, parking, pets,
