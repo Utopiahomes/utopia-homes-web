@@ -117,6 +117,14 @@ export const blockCatalog = [
     fields: [{ name: "title", kind: "text" }, { name: "body", kind: "text", optional: true }, { name: "button", kind: "text" }, { name: "link", kind: "link" }],
     sample: { type: "booking", title: "Book a time", body: "Pick a time that works for you.", button: "See open times", link: "https://cal.com/" },
   },
+  // A map (2026-12-12, Ray: "Build it" for forms/map/video in the walkthrough): the address on a
+  // map from Google's free embed (no key) and a Get directions button. The address is plain text.
+  {
+    type: "map",
+    label: "Map",
+    fields: [{ name: "title", kind: "text" }, { name: "address", kind: "text" }, { name: "body", kind: "text", optional: true }, { name: "button", kind: "text" }],
+    sample: { type: "map", title: "Find us", address: "Wildwood, NJ", body: "Steps from the beach and the boardwalk.", button: "Get directions" },
+  },
   {
     type: "icons",
     label: "Icon grid",
@@ -305,6 +313,7 @@ const addedBlock = z.discriminatedUnion("type", [
   group({ type: z.literal("contact"), title: text, body: optionalText, button: text, success: text, items: rows({ label: text, kind: z.enum(formFieldKinds), required: z.enum(["yes", "no"]), options: optionalText }, 20).optional() }),
   group({ type: z.literal("booking"), title: text, body: optionalText, button: text, link }),
   group({ type: z.literal("video"), video, title: text, body: optionalText }),
+  group({ type: z.literal("map"), title: text, address: text, body: optionalText, button: text }),
   group({ type: z.literal("icons"), title: optionalText, body: optionalText, items: rows({ icon, title: text, body: optionalText }, 12) }),
   group({ type: z.literal("steps"), title: text, body: optionalText, items: rows({ title: text, body: optionalText }, 12) }),
   group({ type: z.literal("checklist"), title: text, body: optionalText, items: rows({ text }, 16) }),

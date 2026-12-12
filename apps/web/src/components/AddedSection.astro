@@ -11,6 +11,7 @@ import.meta.glob("../films/*/film.css", { eager: true });
 import { stripMarkers } from "../../editor/markers.mjs";
 import { iconPath } from "../lib/icons";
 import { videoEmbed } from "../lib/video";
+import { mapEmbed, mapLink } from "../lib/map";
 
 interface Props {
   block: AddedBlock;
@@ -125,6 +126,21 @@ const filmOrder = (id: string) => {
             : <p class="video-empty">Paste a YouTube, Vimeo or Loom link in the Sections tab, or ask Lucy.</p>}
         </div>
       )}
+    </div>
+  </section>
+)}
+{block.type === "map" && (
+  <section class="section" {...root}>
+    <div class="shell-narrow">
+      <div class="section-heading">
+        <h2 {...k("title")}>{block.title}</h2>
+        {block.body && <p {...k("body")}>{block.body}</p>}
+      </div>
+      <div class="map-frame">
+        <iframe src={mapEmbed(stripMarkers(block.address))} title={`Map of ${stripMarkers(block.address)}`} loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+      </div>
+      <p class="map-address" {...k("address")}>{block.address}</p>
+      <a class="button" href={mapLink(stripMarkers(block.address))} target="_blank" rel="noopener"><span {...k("button")}>{block.button}</span></a>
     </div>
   </section>
 )}
