@@ -17,7 +17,7 @@ type Transport = {
     replyTo?: string;
     subject: string;
     text: string;
-  }): Promise<{ messageId?: string }>;
+  }): Promise<{ messageId?: string; response?: string; accepted?: unknown[]; rejected?: unknown[] }>;
   close?(): void;
 };
 
@@ -61,6 +61,16 @@ export function createSmtpProvider(options: SmtpProviderOptions = {}): EmailProv
 
       try {
         const result = await transport.sendMail(bcc ? { ...message, bcc } : message);
+        // Why (Ray, 2026-12-14: notifications logged as "sent" never arrived, while the same mail
+        // sent by hand did): what the mail server said, as counts and its queue line only.
+        console.log("SMTP answer", JSON.stringify({
+          accepted: result.accepted?.length ?? null,
+          rejected: result.rejected?.length ?? null,
+          copy: Boolean(bcc),
+          response: String(result.response ?? "").slice(0, 120),
+          fromDomain: message.from.split("@").pop()?.replace(">", ""),
+          toDomain: message.to.split("@").pop(),
+        }));
         return { id: result.messageId };
       } catch (error) {
         throw new Error(sanitizedSmtpError(error));
