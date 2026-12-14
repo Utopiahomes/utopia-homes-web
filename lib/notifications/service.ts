@@ -40,6 +40,9 @@ export function createNotificationService(options: NotificationServiceOptions) {
   }
 
   async function fail(item: ClaimedNotification, error: string, recipient: string) {
+    // Why (Ray, 2026-12-14: a contact form went through and no notification came): a failed
+    // send was written only to the outbox, which nobody watches, so it was invisible in the logs.
+    console.error("Notification not sent", JSON.stringify({ id: item.id, kind: item.submission.kind, error }));
     try {
       const status = await options.store.markFailed(item.id, item.leaseToken, error, recipient, maxAttempts);
       return { id: item.id, status: status ?? "ignored" as NotificationStatus | "ignored" };
@@ -53,9 +56,14 @@ export function createNotificationService(options: NotificationServiceOptions) {
     async enqueueAndAttempt(submission: Submission) {
       try {
         await options.store.ensure(submission);
-        if (!notificationSendingEnabled(env)) return { id: submission.id, status: "pending" as const };
+        if (!notificationSendingEnabled(env)) {
+          console.error("Notification sending is off", JSON.stringify({ id: submission.id, ...sendingSettings(env) }));
+          return { id: submission.id, status: "pending" as const };
+        }
         const item = await options.store.claimById(submission.id, leaseSeconds);
-        return item ? deliverClaimed(item) : { id: submission.id, status: "ignored" as const };
+        const result = item ? await deliverClaimed(item) : { id: submission.id, status: "ignored" as const };
+        console.log("Notification attempt", JSON.stringify({ id: submission.id, kind: submission.kind, status: result.status }));
+        return result;
       } catch (error) {
         console.error("Notification enqueue or immediate delivery failed", safeError(error));
         return { id: submission.id, status: "failed" as const };
@@ -78,6 +86,16 @@ export function createNotificationService(options: NotificationServiceOptions) {
 }
 
 export function notificationIdempotencyKey(notificationId: string) { return `submission-notification/${notificationId}`; }
+
+/** Which sending settings are present, as booleans only (never the values). */
+export function sendingSettings(env: NodeJS.ProcessEnv = process.env) {
+  return {
+    enabled: env.NOTIFICATION_EMAIL_ENABLED !== "false",
+    provider: env.EMAIL_PROVIDER?.trim().toLowerCase() || "unset",
+    configured: emailProviderConfigured(env),
+    recipient: Boolean(env.LEAD_NOTIFICATION_EMAIL?.trim()),
+  };
+}
 
 export function notificationSendingEnabled(env: NodeJS.ProcessEnv = process.env) {
   return env.NOTIFICATION_EMAIL_ENABLED !== "false" && emailProviderConfigured(env) && Boolean(env.LEAD_NOTIFICATION_EMAIL?.trim());
