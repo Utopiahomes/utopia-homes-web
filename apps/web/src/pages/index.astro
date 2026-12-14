@@ -3,6 +3,7 @@
 // can be moved, hidden or given motion in the owner's editor (layout.json).
 import BaseLayout from "../layouts/BaseLayout.astro";
 import Sections from "../components/Sections.astro";
+import HomeSlideNav from "../components/HomeSlideNav.astro";
 import { HomeBeachOpening } from "@/components/HomeBeachOpening";
 import { cms } from "@/lib/cms";
 import { listOf, stayFacts } from "@/lib/stay-facts";
@@ -55,18 +56,21 @@ const edit = import.meta.env.PUBLIC_EDIT_MODE === "1";
 <Fragment slot="highlights">
   <section class="home-slider" aria-labelledby="home-gathering-title">
     <ul class="home-slider-track">
-      <li class="home-gathering">
+      <li class="home-gathering" id="home-slide-1">
         <img class="next-fill" src={gatheringImage.src} alt={gatheringImage.alt} loading="lazy" decoding="async" />
         <div class="home-gathering-wash"></div>
         <div><p class="eyebrow eyebrow-light">{words.gathering.eyebrow}</p><h2 id="home-gathering-title">{words.gathering.titleLine1}<br /><em>{words.gathering.titleLine2}</em></h2></div>
+        <HomeSlideNav index={1} total={3} words={words.slider} />
       </li>
-      <li class="home-pathway">
+      <li class="home-pathway" id="home-slide-2">
         <div class="home-pathway-image"><img class="next-fill" src={ownersProperty.heroImage.src} alt={ownersProperty.heroImage.alt} loading="lazy" decoding="async" /></div>
         <div class="home-pathway-copy"><p class="eyebrow">{words.owners.eyebrow}</p><h2>{words.owners.title}</h2><p>{words.owners.text}</p><a class="text-link" href="/list-your-home">{words.owners.link} <span aria-hidden="true">→</span></a></div>
+        <HomeSlideNav index={2} total={3} words={words.slider} />
       </li>
-      <li class="home-pathway home-pathway-dark">
+      <li class="home-pathway home-pathway-dark" id="home-slide-3">
         <div class="home-pathway-copy"><p class="eyebrow">{words.design.eyebrow}</p><h2>{words.design.title}</h2><a class="text-link" href="/design">{words.design.link} <span aria-hidden="true">→</span></a></div>
         <div class="home-pathway-image"><img class="next-fill" src={interiorsImage.src} alt={interiorsImage.alt} loading="lazy" decoding="async" /></div>
+        <HomeSlideNav index={3} total={3} words={words.slider} />
       </li>
     </ul>
   </section>

@@ -20,6 +20,12 @@
     "titleLine1": "Built for getting",
     "titleLine2": "people together."
   },
+  "slider": {
+    "label": "Highlights",
+    "previous": "Previous slide",
+    "next": "Next slide",
+    "dot": "Go to slide"
+  },
   "owners": {
     "eyebrow": "For owners",
     "title": "Own a vacation home?",

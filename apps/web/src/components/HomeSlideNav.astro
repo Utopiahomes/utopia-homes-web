@@ -1,0 +1,14 @@
+---
+// Arrows and dots for one slide of the home slider; plain links to the slide ids, so no script.
+const { index, total, words } = Astro.props as { index: number; total: number; words: { label: string; previous: string; next: string; dot: string } };
+const slide = (n: number) => `#home-slide-${((n - 1 + total) % total) + 1}`;
+---
+<nav class="home-slider-nav" aria-label={words.label}>
+  <a class="home-slider-arrow" href={slide(index - 1)} aria-label={words.previous}><span aria-hidden="true">←</span></a>
+  <ol class="home-slider-dots">
+    {Array.from({ length: total }, (_, i) => (
+      <li><a href={slide(i + 1)} aria-label={`${words.dot} ${i + 1}`} aria-current={i + 1 === index ? "true" : undefined}></a></li>
+    ))}
+  </ol>
+  <a class="home-slider-arrow" href={slide(index + 1)} aria-label={words.next}><span aria-hidden="true">→</span></a>
+</nav>

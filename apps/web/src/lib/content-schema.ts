@@ -406,6 +406,12 @@ export const contentSchemas = {
       titleLine1: text,
       titleLine2: text,
     }),
+    slider: group({
+      label: text,
+      previous: text,
+      next: text,
+      dot: text,
+    }),
     owners: group({
       eyebrow: text,
       title: text,
