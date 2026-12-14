@@ -746,3 +746,152 @@
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);
   else start();
 })();
+
+// Pointing (Stoin walkthrough, 2026-12-14). In the walkthrough the owner clicks parts of the page to
+// point at them ("make these one slider", "put my photo here") instead of typing over the wording;
+// Stoin's walk page turns this on with {type: "mode", mode: "point"}. Links still go to their page.
+(function () {
+  "use strict";
+
+  var script = document.currentScript;
+  var parentOrigin = (script && script.getAttribute("data-parent")) || "https://app.stoin.ai";
+  var pointing = false;
+  var PARTS = "[data-stoin-section], section, header, footer, nav, figure, aside, article, img";
+
+  var sheet = new CSSStyleSheet();
+  sheet.replaceSync(
+    "[data-stoin-pointing] [data-stoin-part-hover]{outline:2px dashed rgba(37,99,235,.7)!important;outline-offset:-2px!important;cursor:pointer!important}" +
+      "[data-stoin-pointing] [data-stoin-key]:hover{outline:none!important;cursor:pointer!important}" +
+      "[data-stoin-pointed]{outline:3px solid #2563eb!important;outline-offset:-3px!important;box-shadow:inset 0 0 0 9999px rgba(37,99,235,.06)!important}",
+  );
+  document.adoptedStyleSheets = document.adoptedStyleSheets.concat(sheet);
+
+  function send(type, fields) {
+    if (window.parent === window) return;
+    try {
+      window.parent.postMessage(Object.assign({ stoin: "edit", type: type }, fields), parentOrigin);
+    } catch (error) {
+      // The page keeps working when nobody is listening.
+    }
+  }
+
+  function partOf(target) {
+    var part = target.closest(PARTS);
+    // A part as big as the page isn't a part: the nearest block with words in it instead.
+    if (!part || part === document.body || part.tagName === "MAIN") {
+      part = target.closest("div, p, li, ul, h1, h2, h3, h4") || target;
+    }
+    return part;
+  }
+
+  function keyOf(element) {
+    var section = element.getAttribute("data-stoin-section");
+    if (section) return "section:" + section;
+    var steps = [];
+    for (var node = element; node && node !== document.body; node = node.parentElement) {
+      var index = 1;
+      for (var sibling = node.previousElementSibling; sibling; sibling = sibling.previousElementSibling) {
+        if (sibling.tagName === node.tagName) index += 1;
+      }
+      steps.unshift(node.tagName.toLowerCase() + ":" + index);
+    }
+    return steps.join(">").slice(0, 200);
+  }
+
+  function find(key) {
+    if (key.indexOf("section:") === 0) {
+      return document.querySelector('[data-stoin-section="' + CSS.escape(key.slice(8)) + '"]');
+    }
+    var node = document.body;
+    var steps = key.split(">");
+    for (var i = 0; i < steps.length && node; i += 1) {
+      var pair = steps[i].split(":");
+      var count = 0;
+      var next = null;
+      for (var child = node.firstElementChild; child; child = child.nextElementSibling) {
+        if (child.tagName.toLowerCase() === pair[0]) {
+          count += 1;
+          if (count === Number(pair[1])) {
+            next = child;
+            break;
+          }
+        }
+      }
+      node = next;
+    }
+    return node;
+  }
+
+  function words(text) {
+    return (text || "").replace(/\s+/g, " ").trim();
+  }
+
+  function labelOf(element) {
+    if (element.tagName === "IMG") return "Photo: " + words(element.getAttribute("alt") || "no description").slice(0, 100);
+    var heading = element.querySelector("h1, h2, h3, h4");
+    var text = words(heading ? heading.textContent : "") || words(element.getAttribute("aria-label"));
+    if (!text) {
+      var image = element.querySelector("img[alt]");
+      text = image ? "Photo: " + words(image.getAttribute("alt")) : words(element.innerText || element.textContent).slice(0, 60);
+    }
+    return text.slice(0, 120);
+  }
+
+  var hovered = null;
+  document.addEventListener(
+    "mouseover",
+    function (event) {
+      if (!pointing || !(event.target instanceof Element)) return;
+      var part = partOf(event.target);
+      if (part === hovered) return;
+      if (hovered) hovered.removeAttribute("data-stoin-part-hover");
+      hovered = part;
+      if (part) part.setAttribute("data-stoin-part-hover", "");
+    },
+    true,
+  );
+
+  // Before the page script's own click (window capture runs first): links are left to it.
+  window.addEventListener(
+    "click",
+    function (event) {
+      if (!pointing) return;
+      var target = event.target instanceof Element ? event.target : event.target && event.target.parentElement;
+      if (!target || target.closest("a[href]")) return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      var part = partOf(target);
+      if (!part) return;
+      var on = !part.hasAttribute("data-stoin-pointed");
+      if (on) part.setAttribute("data-stoin-pointed", "");
+      else part.removeAttribute("data-stoin-pointed");
+      send("point", {
+        path: location.pathname,
+        key: keyOf(part),
+        label: labelOf(part),
+        text: words(part.innerText || part.textContent).slice(0, 300),
+        on: on,
+      });
+    },
+    true,
+  );
+
+  window.addEventListener("message", function (event) {
+    if (event.origin !== parentOrigin || event.source !== window.parent) return;
+    var message = event.data;
+    if (!message || typeof message !== "object" || message.stoin !== "edit") return;
+    if (message.type === "mode") {
+      pointing = message.mode === "point";
+      if (pointing) document.documentElement.setAttribute("data-stoin-pointing", "");
+      else document.documentElement.removeAttribute("data-stoin-pointing");
+    } else if (message.type === "pointed" && Array.isArray(message.keys)) {
+      document.querySelectorAll("[data-stoin-pointed]").forEach(function (element) {
+        element.removeAttribute("data-stoin-pointed");
+      });
+      message.keys.forEach(function (key) {
+        var element = typeof key === "string" ? find(key) : null;
+        if (element) element.setAttribute("data-stoin-pointed", "");
+      });
+    }
+  });
+})();
