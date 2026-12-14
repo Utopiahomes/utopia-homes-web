@@ -9,10 +9,10 @@ import type { FormKind } from "@/lib/forms/schemas";
 
 const enabledEnv = {
   ...process.env,
-  EMAIL_PROVIDER: "proton",
-  PROTON_SMTP_USER: "ray@utopiahomes.com",
-  PROTON_SMTP_TOKEN: "test-token",
-  PROTON_SMTP_FROM: "Utopia Homes <ray@utopiahomes.com>",
+  EMAIL_PROVIDER: "smtp",
+  SMTP_USER: "lucy@stoin.ai",
+  SMTP_TOKEN: "test-token",
+  SMTP_FROM: "Lyra at Utopia Homes <lyra@utopiahomes.com>",
   LEAD_NOTIFICATION_EMAIL: "ray@utopiahomes.com",
   SEND_CONFIRMATION_EMAILS: "false",
 };

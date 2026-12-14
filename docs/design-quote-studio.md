@@ -11,7 +11,7 @@ The shared eight-step Quote Studio, server-side pricing engine, generated quote 
 3. The browser displays the server response; it never computes or alters pricing.
 4. `POST /api/design/quotes/acknowledge` accepts the quote ID, raw token, customer contact information, and affirmative acknowledgment.
 5. The server hashes and matches the token, atomically changes a generated quote to acknowledged, and reuses the existing design-lead notification workflow.
-6. A customer estimate email is attempted only when `DESIGN_QUOTE_EMAILS_ENABLED=true`; the active Proton sender address supplies the From/Reply-To identity. Use `ray@utopiahomes.com` for the current configuration.
+6. A customer estimate email is attempted only when `DESIGN_QUOTE_EMAILS_ENABLED=true`; the active sender address (`SMTP_FROM`) supplies the From/Reply-To identity. Use `ray@utopiahomes.com` for the current configuration.
 7. Calendar scheduling renders as a disabled “Coming soon” option. A scheduler URL is returned only after successful acknowledgment and only when both `DESIGN_SCHEDULER_ENABLED=true` and `DESIGN_SCHEDULER_URL` are configured.
 
 ## Retention and model-improvement consent
@@ -30,7 +30,7 @@ Use a Calendly event link after acknowledgment, initially as an external link ra
 - Apply `supabase/migrations/20260827010000_create_design_quotes.sql` to the intended non-production database first.
 - Set `DESIGN_QUOTE_STORE=supabase` and configure the existing server-only Supabase values.
 - Keep Playwright isolated with memory stores and notifications disabled.
-- Confirm the production Proton From address is `ray@utopiahomes.com`, then enable quote emails.
+- Confirm the production From address (`SMTP_FROM`), then enable quote emails.
 - Calendar integration is deferred and is not a V1 launch blocker. When approved later, create the event type and supported calendar bridge, then set `DESIGN_SCHEDULER_ENABLED=true` and `DESIGN_SCHEDULER_URL`.
 - Select and integrate private upload storage and address autocomplete.
 - Add authenticated opaque-token quote reopening before emailing reopen links.

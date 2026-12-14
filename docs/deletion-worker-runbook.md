@@ -68,5 +68,5 @@ No record identifiers or customer information were returned. Real deletion remai
 - Supabase Storage objects and derivatives: no Quote Studio uploads exist yet; adapter is intentionally `not_connected`.
 - Search/vector indexes and AI prompt stores: not connected.
 - CRM or third-party lead processors: not connected.
-- Proton mailbox copies of delivered notifications: cannot be recalled by this application.
+- Mailbox copies of delivered notifications: cannot be recalled by this application.
 - CDN copies: no customer uploads are currently published; future storage adapter must implement invalidation.

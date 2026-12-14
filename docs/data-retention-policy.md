@@ -31,7 +31,7 @@ The learning record never contains a quote/customer identifier, name, email, pho
 
 The relational adapter deletes the quote, its linked design submission, and the submission notification outbox row via database foreign keys. Interfaces exist for original objects, thumbnails/transforms, OCR, image analysis, generated summaries, AI prompts/responses, search/vector indexes, caches/CDN, CRM, and later third-party processors. A connected adapter must report success before the database record and receipt are finalized. Orphans are failures, never silent successes.
 
-Currently, quote uploads, search/vector stores, a CRM, and third-party lead processors are not connected. Proton notification emails already delivered to a mailbox cannot be recalled automatically; mailbox retention must be managed separately.
+Currently, quote uploads, search/vector stores, a CRM, and third-party lead processors are not connected. Notification emails already delivered to a mailbox cannot be recalled automatically; mailbox retention must be managed separately.
 
 ## Deletion evidence and restoration
 

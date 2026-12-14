@@ -4,8 +4,8 @@ import type { EmailProvider } from "./types.js";
 
 // Mail goes out over SMTP, Fastmail by default. Why (Ray, 2026-12-14): Stoin's mail moved from
 // Proton to Fastmail on 12-11, but this site still sent its lead, contact and design-quote emails
-// through smtp.protonmail.ch (the host was fixed in code). The old PROTON_SMTP_* names still work,
-// so a deploy that runs before the settings change keeps sending.
+// through smtp.protonmail.ch (the host was fixed in code). The Proton tokens and settings were
+// removed the same day.
 const DEFAULT_HOST = "smtp.fastmail.com";
 const DEFAULT_PORT = 587;
 
@@ -27,7 +27,7 @@ type SmtpProviderOptions = {
 };
 
 export function smtpSetting(env: NodeJS.ProcessEnv, name: "USER" | "TOKEN" | "FROM" | "HOST" | "PORT") {
-  return (env[`SMTP_${name}`] ?? env[`PROTON_SMTP_${name}`])?.trim() || undefined;
+  return env[`SMTP_${name}`]?.trim() || undefined;
 }
 
 export function createSmtpProvider(options: SmtpProviderOptions = {}): EmailProvider {

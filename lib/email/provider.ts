@@ -2,12 +2,12 @@ import { createSmtpProvider, smtpSetting } from "./smtp.js";
 import { createResendProvider } from "./resend.js";
 import type { EmailProvider } from "./types.js";
 
-// "proton" is the old name for "smtp" (Fastmail since 2026-12-14) and still works.
+// SMTP through Fastmail since 2026-12-14 (Proton before; its names were removed the same day).
 export type EmailProviderName = "smtp" | "resend" | "disabled";
 
 export function selectedEmailProvider(env: NodeJS.ProcessEnv = process.env): EmailProviderName {
   const value = env.EMAIL_PROVIDER?.trim().toLowerCase();
-  if (value === "smtp" || value === "proton") return "smtp";
+  if (value === "smtp") return "smtp";
   if (value === "resend") return value;
   return "disabled";
 }

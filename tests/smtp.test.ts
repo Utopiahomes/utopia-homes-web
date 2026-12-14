@@ -51,19 +51,12 @@ describe("SMTP provider (Fastmail)", () => {
     expect(sendMail.mock.calls[1][0].bcc).toBeUndefined();
   });
 
-  it("still reads the old Proton setting names, and 'proton' means SMTP", () => {
-    const old = {
-      ...process.env,
-      EMAIL_PROVIDER: "proton",
-      PROTON_SMTP_USER: "u@x.example",
-      PROTON_SMTP_TOKEN: "t",
-      PROTON_SMTP_FROM: "U <u@x.example>",
-    };
-    expect(selectedEmailProvider(old)).toBe("smtp");
-    expect(emailProviderConfigured(old)).toBe(true);
-    expect(emailFromAddress(old)).toBe("U <u@x.example>");
-    // The new names win when both are set.
-    expect(emailFromAddress({ ...old, EMAIL_PROVIDER: "smtp", SMTP_FROM: "New <n@x.example>" })).toBe("New <n@x.example>");
+  it("needs SMTP settings to count as configured", () => {
+    const set = { ...process.env, EMAIL_PROVIDER: "smtp", SMTP_USER: "u@x.example", SMTP_TOKEN: "t", SMTP_FROM: "U <u@x.example>" };
+    expect(selectedEmailProvider(set)).toBe("smtp");
+    expect(emailProviderConfigured(set)).toBe(true);
+    expect(emailFromAddress(set)).toBe("U <u@x.example>");
+    expect(selectedEmailProvider({ ...set, EMAIL_PROVIDER: "proton" })).toBe("disabled");
   });
 
   it("sanitizes bad-credential failures", async () => {
@@ -87,7 +80,7 @@ describe("SMTP provider (Fastmail)", () => {
 
   it("skips safely when the SMTP credentials are absent", async () => {
     const createTransport = vi.fn();
-    const provider = createSmtpProvider({ env: { ...process.env, SMTP_USER: "", SMTP_TOKEN: "", PROTON_SMTP_USER: "", PROTON_SMTP_TOKEN: "" }, createTransport });
+    const provider = createSmtpProvider({ env: { ...process.env, SMTP_USER: "", SMTP_TOKEN: "" }, createTransport });
 
     await expect(provider.send(message)).resolves.toEqual({ skipped: true });
     expect(createTransport).not.toHaveBeenCalled();
