@@ -184,7 +184,7 @@ export function UtopiaDesignPage({
               See Our Work
             </Link>
             {/* Ray, 2026-12-14: anyone who wants to talk (owners, guests, design) books 30 minutes with us and Lyra; Stoin turns each booking into a meeting at app.stoin.ai/meet/utopia. */}
-            <a className="design-text-link" href="https://cal.com/stoin/utopia">
+            <a className="design-text-link" href="https://cal.com/stoin/utopia-homes-call">
               Book a call
             </a>
           </div>
