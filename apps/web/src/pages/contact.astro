@@ -18,7 +18,8 @@ const form = { kind: "contact", title: "How can we help?", submitLabel: "Send yo
   </PageHero>
 </Fragment>
 <Fragment slot="form">
-  <p class="contact-phone">Prefer to talk? Call <a href={`tel:${siteContent.phone}`}>{siteContent.phoneLabel}</a>, any time.</p>
+  {/* Ray, 2026-12-14: anyone who wants to talk (owners, guests, design) books 30 minutes with us and Lyra; Stoin turns each booking into a meeting at app.stoin.ai/meet/utopia. */}
+  <p class="contact-phone">Prefer to talk? Call <a href={`tel:${siteContent.phone}`}>{siteContent.phoneLabel}</a>, any time, or <a href="https://cal.com/stoin/utopia">book a 30-minute call</a>.</p>
   <section class="form-section">{edit ? <LeadForm {...form} /> : <LeadForm {...form} client:load />}</section>
 </Fragment>
 </Sections>
