@@ -36,6 +36,8 @@ export interface ToolContext {
 export interface ToolResult {
   text: string;
   data?: Record<string, unknown>;
+  // The answer handed the person a booking or checkout link (counted for the owner).
+  bookingLink?: boolean;
 }
 
 export interface SiteTool {
@@ -47,6 +49,31 @@ export interface SiteTool {
 }
 
 export class ToolInputError extends Error {}
+
+// ---- Counting, for the owner -------------------------------------------------------------------
+// Ray, 2026-12-16: the app is included with the site, not metered; Stoin counts each tool call and
+// shows the owner what it did ("showing the data for what we provide ... helps the win"), with a
+// fair-use limit per site so a scraper can't run up costs. Only the tool's name is sent, never
+// what was asked. Stoin knows the site by the address it is served from. Any failure counts as
+// allowed: a hiccup at Stoin never stops the site's app.
+const stoinApi = (process.env.PUBLIC_STOIN_API_URL ?? "https://utopia-studio-api.onrender.com").replace(/\/$/, "");
+const COUNT_WAIT_MS = 1500;
+
+async function countLookup(origin: string, tool: string, extra: Record<string, unknown> = {}): Promise<boolean> {
+  try {
+    const response = await fetch(`${stoinApi}/api/studio/site/assistant-lookup`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "X-Site-Origin": origin },
+      body: JSON.stringify({ tool, ...extra }),
+      signal: AbortSignal.timeout(COUNT_WAIT_MS),
+    });
+    if (!response.ok) return true;
+    const answer = (await response.json()) as { allowed?: boolean };
+    return answer.allowed !== false;
+  } catch {
+    return true;
+  }
+}
 
 /** "Utopia Homes'" and "AK Development's". */
 export const possessive = (name: string) => (/s$/i.test(name) ? `${name}'` : `${name}'s`);
@@ -278,7 +305,14 @@ async function handle(message: Message, tools: SiteTool[], context: () => Promis
       if (!tool) return failure(id, -32602, `Unknown tool: ${String(params.name)}`);
       const args = params.arguments && typeof params.arguments === "object" ? (params.arguments as Record<string, unknown>) : {};
       try {
-        const result = await tool.run(args, await context());
+        const where = await context();
+        const counted = countLookup(where.origin, tool.name);
+        const result = await tool.run(args, where);
+        if (!(await counted)) {
+          const text = "This website's app has had more lookups than usual today. Try again tomorrow, or send the person to the website.";
+          return { jsonrpc: "2.0", id, result: { content: [{ type: "text", text }], isError: true } };
+        }
+        if (result.bookingLink) await countLookup(where.origin, tool.name, { booking_link: true, lookup: false });
         return { jsonrpc: "2.0", id, result: { content: [{ type: "text", text: result.text }], ...(result.data ? { structuredContent: result.data } : {}) } };
       } catch (error) {
         if (!(error instanceof ToolInputError)) console.error(`mcp tool ${tool.name} failed`, error);

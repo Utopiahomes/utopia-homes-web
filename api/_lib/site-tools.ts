@@ -110,7 +110,8 @@ export const extraTools: SiteTool[] = [
         !live ? `This tool can't see the live price or whether these dates are free right now. The home's page shows both, with the dates already filled in: ${page}` : `The home's page, with these dates filled in: ${page}`,
         checkout && !(live && !live.ok) ? `To book directly, this opens Utopia Homes' checkout with the dates and guests filled in (the guest pays there): ${checkout}` : "",
       ];
-      return { text: lines.filter(Boolean).join("\n"), data };
+      // A checkout link handed out is counted for the owner (mcp.ts countLookup, Ray 2026-12-16).
+      return { text: lines.filter(Boolean).join("\n"), data, bookingLink: Boolean(data.checkout_link) };
     },
   },
 ];
