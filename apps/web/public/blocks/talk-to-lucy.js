@@ -13,7 +13,14 @@
    under the element named by data-below (the site's header).
    Ray, 2026-11-18 (later): at the top right her face was far too small (40px), and she is the thing
    Stoin sells: 104px on a wide screen, the 76px bottom size below 1200px so she stays clear of
-   centred headlines, 56px on a phone. */
+   centred headlines, 56px on a phone.
+   Ray, 2026-12-18 ("Update the box on all six sites too ... There has to be a way around that"):
+   documents and pictures the site links to open beside the conversation (a PDF at the page the
+   synth names; Word, Excel and PowerPoint from the PDF copy Stoin keeps, which a browser can show
+   where it would download the file itself; pictures from the site), with a note to open one on a
+   phone; the frame gets its address before it joins the page (the "took you to" note was lost);
+   a fresh frame after a document; and a site that refuses frames goes to the page for real. Kept
+   in step with app.stoin.ai/embed/talk.js (the one-line install's copy). */
 (function () {
   "use strict";
   var host = document.querySelector('[data-stoin-block="talk-to-lucy"]');
@@ -288,7 +295,7 @@
   // page we're on stays, and the new page shows over it in a frame of this same site; the panel
   // stays on top, the address bar follows, Back works, and their own clicks in there keep the
   // call too. Fable's review, same day: one way that works on every site, with no per-page setup.
-  var shell = null, chip = null, homeUrl = "", homeTitle = "", wasDocked = false;
+  var shell = null, chip = null, homeUrl = "", homeTitle = "", wasDocked = false, shellWanted = "";
   var PATH = /^\/[A-Za-z0-9\/_.~-]{0,200}$/;
 
   function synthName() {
@@ -334,6 +341,7 @@
     if (!shell) return;
     shell.remove();
     shell = null;
+    shellDoc = false;
     if (chip) chip.remove();
     chip = null;
     document.documentElement.classList.remove("st-shelled");
@@ -344,8 +352,25 @@
   }
 
   function shellLoaded() {
+    if (shellDoc) return;
     var inner;
-    try { inner = shell.contentWindow; inner.location.href; } catch (error) { return; }
+    try { inner = shell.contentWindow; inner.location.href; } catch (error) {
+      // The site refused to show its own page in a frame (some WordPress security settings do):
+      // go there for real; this tab remembers the call and the panel rejoins it on that page.
+      // Checked again a moment later: a document's late load (Stoin's copy, another origin) can
+      // land just after a page move started, and the page then loads fine.
+      var asked = shellWanted;
+      if (asked) {
+        setTimeout(function () {
+          if (!shell || shellWanted !== asked) return;
+          try { shell.contentWindow.location.href; return; } catch (stillRefused) { /* refused */ }
+          shellWanted = "";
+          location.assign(asked);
+        }, 2500);
+      }
+      return;
+    }
+    shellWanted = "";
     var path = inner.location.pathname + inner.location.search + inner.location.hash;
     if (path !== location.pathname + location.search + location.hash) history.replaceState({ stoinShell: path }, "", path);
     document.title = inner.document.title;
@@ -443,8 +468,56 @@
     if (!panel || !PATH.test(path) || path.indexOf("//") === 0) return;
     var to = new URL(path, location.origin);
     if (to.origin !== location.origin) return;
+    if (DOC.test(to.pathname)) return openDocument(to.pathname, section);
     bySynth = true;
     goTo(to, section);
+  }
+
+  // Ray, 2026-12-18 ("Can it also open documents and other files ... Yes, build it"): a document
+  // the site links to opens beside the conversation at the page the synth named ("page 3: ...").
+  // A PDF comes from the site itself; Word, Excel and PowerPoint from the PDF copy Stoin keeps
+  // (backend site_documents.py). On a phone the panel fills the screen, so a note offers to open
+  // it in its own tab (a tab the synth opened by itself would be blocked).
+  // A picture on the site (a menu or a flyer the synth read; backend site_images.py) opens the
+  // same way, from the site itself.
+  var DOC = /\.(pdf|docx?|xlsx?|pptx?|jpe?g|png|webp)$/i, shellDoc = false;
+  function docUrl(path) {
+    return /\.(pdf|jpe?g|png|webp)$/i.test(path) ? location.origin + path
+      : app + "/api/studio/public/site-doc/" + encodeURIComponent(site) + "?path=" + encodeURIComponent(path);
+  }
+  function openDocument(path, section) {
+    var page = /\.(jpe?g|png|webp)$/i.test(path) ? null : /^page (\d{1,4})\b/i.exec(section || "");
+    var url = docUrl(path) + (page ? "#page=" + page[1] : "");
+    var name = decodeURIComponent(path.split("/").pop()).replace(DOC, "").replace(/[-_]+/g, " ");
+    if (isPhone()) {
+      if (!chip) { chip = el("div", "st-chip"); chip.setAttribute("role", "status"); document.body.appendChild(chip); }
+      chip.textContent = "";
+      chip.appendChild(el("span", "", name));
+      var see = el("a", "", "Open");
+      see.href = url; see.target = "_blank"; see.rel = "noopener";
+      see.style.cssText = "background:#fff;color:#0f5e57;border-radius:999px;padding:5px 12px;font:600 13px system-ui,sans-serif;text-decoration:none";
+      see.addEventListener("click", function () { if (chip) { chip.remove(); chip = null; } });
+      chip.appendChild(see);
+      return;
+    }
+    if (!shell) {
+      homeUrl = location.href;
+      homeTitle = document.title;
+      float();
+      shell = el("iframe", "st-shell");
+      shell.title = name;
+      shell.src = url;
+      shell.addEventListener("load", shellLoaded);
+      document.body.appendChild(shell);
+      document.documentElement.classList.add("st-shelled");
+    } else {
+      try { shell.contentWindow.location.replace(url); } catch (error) { shell.src = url; }
+    }
+    shellDoc = true;
+    shellWanted = "";
+    showChip(name);
+    // Back closes it, as it does a page the synth showed.
+    history.pushState({ stoinShell: "document" }, "", location.href);
   }
 
   // A page of this site shown in the frame, the call staying on top: the synth's moves, and since
@@ -467,20 +540,30 @@
       return;
     }
     wanted = section || "";
+    shellWanted = rel;
+    // After a document (Stoin's copy is another origin), a fresh frame: the old one's late load
+    // and a move made through the other origin's window both went wrong (found on WordPress).
+    var keepHome = !!shell;
+    if (shell && shellDoc) { shell.remove(); shell = null; }
+    shellDoc = false;
     var fresh = !shell;
     if (!shell) {
-      homeUrl = location.href;
-      homeTitle = document.title;
-      float();
+      if (!keepHome) {
+        homeUrl = location.href;
+        homeTitle = document.title;
+        float();
+      }
       shell = el("iframe", "st-shell");
       shell.title = "Page " + synthName() + " is showing";
+      // Its address before it joins the page: a frame added without one loads a blank page
+      // first, and that load used up the "took you to" note (found testing on WordPress).
+      shell.src = rel;
       shell.addEventListener("load", shellLoaded);
       document.body.appendChild(shell);
       document.documentElement.classList.add("st-shelled");
     }
     // A later move replaces the frame's page, so Back is one step per move (Fable's review).
-    if (fresh) shell.src = rel;
-    else { try { shell.contentWindow.location.replace(rel); } catch (error) { shell.src = rel; } }
+    if (!fresh) { try { shell.contentWindow.location.replace(rel); } catch (error) { shell.src = rel; } }
     history.pushState({ stoinShell: rel }, "", rel);
   }
 
@@ -507,6 +590,13 @@
       return;
     }
     if (MUST_LEAVE.test(to.pathname)) return;
+    if (DOC.test(to.pathname)) {
+      // Office files download (that doesn't leave the page); a phone has its own viewer. A site's
+      // own lightbox handles its picture links first (event.defaultPrevented, above).
+      if (/\.(docx?|xlsx?|pptx?)$/i.test(to.pathname) || isPhone()) return;
+      event.preventDefault();
+      return openDocument(to.pathname, "");
+    }
     if (to.pathname === location.pathname && to.search === location.search && to.hash) return; // a part of this page
     event.preventDefault();
     goTo(to, "");
