@@ -783,6 +783,18 @@
     var frame = document.querySelector(".st-panel iframe");
     if (event.origin !== new URL(app).origin || !frame || event.source !== frame.contentWindow) return;
     var data = event.data || {};
+    if (data.type === "stoin:synth-as" && typeof data.name === "string" && /^[A-Z][A-Za-z' .-]{0,23}$/.test(data.name)) {
+      // The synth became another of Stoin's synths (the secret switch phrase, 2026-12-18): the
+      // box's title and the minimized pill say who is talking now.
+      label = "Talk with " + data.name;
+      button.setAttribute("aria-label", label);
+      if (panel) {
+        panel.setAttribute("aria-label", label);
+        var heading = panel.querySelector(".st-bar > span");
+        if (heading) heading.textContent = panel.classList.contains("st-min") ? data.name + " is still on the call" : label;
+      }
+      return;
+    }
     if (data.type !== "stoin:stage" || data.v !== 1) return;
     collapse();
     var section = typeof data.section === "string" ? data.section.slice(0, 120) : "";
