@@ -160,6 +160,31 @@
   document.body.appendChild(button);
   var panel = null;
 
+  // Ray, 2026-12-18: "the box reading its synth from Stoin". The site's synth and look are its
+  // settings at Stoin, which the owner picks on Your synth; the tag's data-* are only what shows
+  // until Stoin answers. A resting synth (no credit, the month's limit, or paused) takes its button
+  // away (backend demo_api site-status, as embed/talk.js does).
+  if (site && window.fetch) {
+    fetch(app + "/api/studio/demo-rooms/site-status?site=" + encodeURIComponent(site))
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (answer) {
+        if (!answer) return;
+        if (answer.open === false && !panel) { button.hidden = true; return; }
+        var name = String(answer.synth || "");
+        if (/^[A-Z][A-Za-z' .-]{0,23}$/.test(name) && name !== label.replace(/^Talk with /, "")) {
+          label = "Talk with " + name;
+          button.setAttribute("aria-label", label);
+          if (words.firstChild) words.firstChild.textContent = label;
+        }
+        if (answer.key) synthKey = String(answer.key);
+        var clip = String(answer.clip || ""), shot = String(answer.still || "");
+        var ours = function (url) { try { return new URL(url).origin === new URL(app).origin; } catch (error) { return false; } };
+        if (ours(clip) && clip !== face) { face = clip; if (moving) moving.src = clip; }
+        if (ours(shot) && shot !== still) { still = shot; picture.src = shot; }
+      })
+      .catch(function () {});
+  }
+
   function place() {
     var bar = below ? document.querySelector(below) : null;
     var top = bar ? Math.max(0, bar.getBoundingClientRect().bottom) + 10 : 96;
