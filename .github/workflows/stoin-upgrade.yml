@@ -1,0 +1,92 @@
+# Stoin upgrades (Ray, 2026-12-21): package and security updates, prepared here on GitHub's
+# machines, where none of Stoin's production keys are. Stoin's site runner starts this, reads the
+# branch it leaves, and releases it stage by stage through Stoin's release door (Utopia Homes
+# first, then stoin.ai, then customers' sites after a person presses Go). Nothing here publishes.
+#
+# It builds the site as it is, updates the lockfile (only versions out for 7 days, unless an
+# urgent security fix; never outside the version ranges package.json allows), runs the site's own
+# checks, builds again and compares every page's words and links. The branch stoin-upgrade/<name>
+# says what moved and which pages would look different.
+name: Stoin upgrade
+run-name: Stoin upgrade ${{ inputs.name }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      name:
+        description: Upgrade name (like astro-7-5)
+        required: true
+      packages:
+        description: Package names, or "all" for every update the version ranges allow
+        required: true
+        default: all
+      fresh:
+        description: Allow versions newer than 7 days (urgent security fixes only)
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: stoin-upgrade
+  cancel-in-progress: false
+
+jobs:
+  upgrade:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      NAME: ${{ inputs.name }}
+      PACKAGES: ${{ inputs.packages }}
+      FRESH: ${{ inputs.fresh }}
+    steps:
+      - name: Check the inputs
+        run: |
+          echo "$NAME" | grep -Eq '^[a-z0-9][a-z0-9.-]{2,60}$' || { echo "bad name"; exit 1; }
+          echo "$PACKAGES" | grep -Eq '^(all|[@a-z0-9][@a-z0-9/._ -]{0,400})$' || { echo "bad packages"; exit 1; }
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - name: Build the site as it is
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm build
+          node .github/stoin-upgrade/compare.mjs snapshot apps/web/dist "$RUNNER_TEMP/before.json"
+          cp pnpm-lock.yaml "$RUNNER_TEMP/before-lock.yaml"
+      - name: Update the lockfile
+        run: |
+          cp pnpm-workspace.yaml "$RUNNER_TEMP/workspace.yaml"
+          if [ "$FRESH" != "true" ]; then printf '\nminimumReleaseAge: 10080\n' >> pnpm-workspace.yaml; fi
+          if [ "$PACKAGES" = "all" ]; then pnpm -r update --no-save; else pnpm -r update --no-save $PACKAGES; fi
+          cp "$RUNNER_TEMP/workspace.yaml" pnpm-workspace.yaml
+          if git diff --quiet -- pnpm-lock.yaml; then echo "NOTHING=1" >> "$GITHUB_ENV"; echo "Everything is already current."; fi
+          others=$(git diff --name-only | grep -v '^pnpm-lock.yaml$' || true)
+          if [ -n "$others" ]; then echo "only the lockfile may change, not: $others"; exit 1; fi
+      - name: Check the updated site
+        if: env.NOTHING != '1'
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm security:scan
+          pnpm check
+          pnpm build
+          pnpm static:check
+          node .github/stoin-upgrade/compare.mjs snapshot apps/web/dist "$RUNNER_TEMP/after.json"
+      - name: Push the upgrade branch
+        if: env.NOTHING != '1'
+        run: |
+          visible=$(node .github/stoin-upgrade/compare.mjs diff "$RUNNER_TEMP/before.json" "$RUNNER_TEMP/after.json")
+          moved=$(node .github/stoin-upgrade/compare.mjs versions "$RUNNER_TEMP/before-lock.yaml" pnpm-lock.yaml)
+          count=$(printf '%s\n' "$visible" | grep -cv '^none$' || true)
+          shown=$( [ "$count" = "0" ] && echo none || printf '%s\n' "$visible" | head -20 | paste -sd ';' - )
+          git config user.name "Stoin site runner"
+          git config user.email "site-runner@stoin.ai"
+          git add pnpm-lock.yaml
+          printf 'Stoin upgrade: %s\n\n%s\n\nPages that look different: %s\n\nStoin-Upgrade: %s\nStoin-Visible: %s\n' \
+            "$NAME" "$moved" "$shown" "$NAME" "$shown" > "$RUNNER_TEMP/message.txt"
+          git commit --quiet -F "$RUNNER_TEMP/message.txt"
+          git push --quiet --force origin "HEAD:refs/heads/stoin-upgrade/$NAME"
+          cat "$RUNNER_TEMP/message.txt" >> "$GITHUB_STEP_SUMMARY"
