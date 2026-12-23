@@ -16,6 +16,10 @@ for (const path of Object.keys(jsonFiles)) {
   if (!(name in contentSchemas)) fail(`${name}.json`, "This file name is not recognized. Use one of the files listed in the README.");
 }
 
+const hidden: string[] = JSON.parse(jsonFiles["../site-content/hidden.json"] ?? '{"keys":[]}').keys ?? [];
+const sized: string[] = Object.keys(JSON.parse(jsonFiles["../site-content/text-sizes.json"] ?? '{"sizes":{}}').sizes ?? {});
+const tagged = [...hidden, ...sized];
+
 function load<Name extends ContentFile>(name: Name): z.infer<(typeof contentSchemas)[Name]> {
   const file = `${name}.json`;
   const raw = jsonFiles[`../site-content/${file}`];
@@ -34,9 +38,15 @@ function load<Name extends ContentFile>(name: Name): z.infer<(typeof contentSche
     fail(file, `Keep every key and change only the wording:\n${problems.join("\n")}`);
   }
   // The edit build tags wording so the owner can click it.
-  const editable = import.meta.env.PUBLIC_EDIT_MODE === "1" && name !== "layout" && name !== "lists";
-  return (editable ? markContent(name, result.data) : result.data) as z.infer<(typeof contentSchemas)[Name]>;
+  const editable = import.meta.env.PUBLIC_EDIT_MODE === "1" && name !== "layout" && name !== "lists" && name !== "hidden" && name !== "text-sizes";
+  // The public build tags only what the owner took off or resized; editor/hidden.mjs does the rest.
+  const off = import.meta.env.PUBLIC_EDIT_MODE !== "1" && tagged.some((key) => key.startsWith(`${name}.`));
+  return (editable ? markContent(name, result.data) : off ? markContent(name, result.data, new Set(tagged)) : result.data) as z.infer<(typeof contentSchemas)[Name]>;
 }
+
+// Checked like the rest; a site without the file has nothing off.
+if ("../site-content/hidden.json" in jsonFiles) load("hidden");
+if ("../site-content/text-sizes.json" in jsonFiles) load("text-sizes");
 
 export const content = {
   site: load("site"),

@@ -9,6 +9,10 @@
 // - layout: {file: ".../layout.json", kind: "layout", page} a page's section order, hidden sections
 //   and added sections, as JSON text
 // - order: {file: ".../lists.json", kind: "order", list} the ids a list shows, in order, as JSON text
+// - hidden: {file: ".../hidden.json", kind: "hidden"} the lines and photos taken off the pages, as a
+//   JSON list of their keys (apps/web/editor/hidden.mjs)
+// - sizes: {file: ".../text-sizes.json", kind: "sizes"} wording made smaller or larger, as JSON
+//   {key: step}, -2 to 2
 // - new_article: {file: ".../thinking/<slug>.md", kind: "new_article"} a new post; previous is "" and
 //   value is the post as JSON {slug, title, subtitle, summary, type, published_at, tags, photo,
 //   blocks: [{kind: p|h2|h3|quote|li, text}]}. This file decides the article's front matter.
@@ -47,6 +51,8 @@ function resolveFile(file) {
     if (name === "private.json") throw new Error("private-area wording cannot be edited");
     if (name === "layout.json") return { fullPath, type: "layout" };
     if (name === "lists.json") return { fullPath, type: "lists" };
+    if (name === "hidden.json") return { fullPath, type: "hidden" };
+    if (name === "text-sizes.json") return { fullPath, type: "sizes" };
     if (name.endsWith(".json")) return { fullPath, type: "json" };
     if (legalFiles.has(name)) return { fullPath, type: "legal" };
   }
@@ -397,7 +403,7 @@ function checkEdit(edit, files) {
   const file = resolveFile(source.file);
   if (!files.has(file.fullPath)) {
     const text = readFileSync(file.fullPath, "utf8");
-    if (file.type === "json" || file.type === "layout" || file.type === "lists") JSON.parse(text);
+    if (file.type === "json" || file.type === "layout" || file.type === "lists" || file.type === "hidden" || file.type === "sizes") JSON.parse(text);
     files.set(file.fullPath, { file, text, changes: [], layout: null });
   }
   const entry = files.get(file.fullPath);
@@ -434,6 +440,38 @@ function checkEdit(edit, files) {
       throw new Error("the new order must list each item once");
     }
     entry.layout[source.list] = next;
+    entry.changes.push({ layout: true });
+    return;
+  }
+
+  if (file.type === "hidden") {
+    if (source.kind !== "hidden") throw new Error("this file holds what is taken off the pages");
+    entry.layout ??= JSON.parse(entry.text);
+    if (JSON.stringify(entry.layout.keys ?? []) !== edit.previous) throw new Error("what is taken off the pages has changed");
+    let next;
+    try {
+      next = JSON.parse(edit.value);
+    } catch {
+      throw new Error("the list is not valid JSON");
+    }
+    if (!Array.isArray(next) || next.length > 300 || next.some((key) => typeof key !== "string" || !/^[\w.-]{3,200}$/.test(key)) || new Set(next).size !== next.length) throw new Error("the list must name each line or photo once");
+    entry.layout.keys = next;
+    entry.changes.push({ layout: true });
+    return;
+  }
+
+  if (file.type === "sizes") {
+    if (source.kind !== "sizes") throw new Error("this file holds the wording's sizes");
+    entry.layout ??= JSON.parse(entry.text);
+    if (JSON.stringify(entry.layout.sizes ?? {}) !== edit.previous) throw new Error("the wording's sizes have changed");
+    let next;
+    try {
+      next = JSON.parse(edit.value);
+    } catch {
+      throw new Error("the sizes are not valid JSON");
+    }
+    if (!next || typeof next !== "object" || Array.isArray(next) || Object.entries(next).some(([key, step]) => !/^[\w.-]{3,200}$/.test(key) || ![-2, -1, 1, 2].includes(step))) throw new Error("a size is one or two steps smaller or larger");
+    entry.layout.sizes = next;
     entry.changes.push({ layout: true });
     return;
   }

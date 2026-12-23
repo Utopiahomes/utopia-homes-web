@@ -22,6 +22,10 @@ function siteUrl() {
   }
 }
 
+// Lines and photos the owner took off the pages. With nothing off, the build never loads this.
+const { hiddenKeys, stoinHidden, textSizes } = await import("./editor/hidden.mjs");
+const hiddenIntegrations = !editMode && (hiddenKeys().length || Object.keys(textSizes()).length) ? [stoinHidden()] : [];
+
 export default defineConfig({
   output: "static",
   ...(editMode ? { outDir: "./dist-edit" } : {}),
@@ -32,6 +36,7 @@ export default defineConfig({
     mdx(),
     react(),
     ...editIntegrations,
+    ...hiddenIntegrations,
   ],
   markdown: {
     syntaxHighlight: "prism",

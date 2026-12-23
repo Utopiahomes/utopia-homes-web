@@ -34,6 +34,9 @@
       "[data-stoin-key][data-stoin-highlight],[data-stoin-section][data-stoin-highlight]{outline:2px solid rgba(37,99,235,.75)!important;outline-offset:2px!important}" +
       "[data-stoin-key][data-stoin-selected],img[data-stoin-image][data-stoin-selected]{outline:2px solid #2563eb!important;outline-offset:2px!important}" +
       "[data-stoin-key][data-stoin-selected]{white-space:pre-wrap!important;cursor:text!important}" +
+      // Taken off the page (hidden.mjs): faded here so it can be put back; the website leaves it out.
+      "[data-stoin-key][data-stoin-off],img[data-stoin-image][data-stoin-off]{opacity:.35!important;outline:1px dashed #6b7280!important;outline-offset:1px!important}" +
+      "[data-stoin-key][data-stoin-off]{text-decoration:line-through!important}" +
       "[data-stoin-section][hidden]{display:none!important}" +
       "[data-stoin-list-item][hidden]{display:none!important}" +
       "[data-stoin-post] [data-stoin-key]:empty::before{content:attr(data-placeholder);opacity:.4}" +
@@ -685,6 +688,23 @@
     });
   }
 
+  // One wording's size, the same steps as hidden.mjs (sizeCss). On its span, so nothing around it moves.
+  var SIZES = { "-2": "0.7em", "-1": "0.84em", 1: "1.2em", 2: "1.45em" };
+  function applySizes(sizes) {
+    document.querySelectorAll(keySelector).forEach(function (element) {
+      var size = SIZES[sizes[element.getAttribute("data-stoin-key")]];
+      if (size) element.style.setProperty("font-size", size, "important");
+      else element.style.removeProperty("font-size");
+    });
+  }
+
+  function applyHidden(keys) {
+    var off = new Set(keys);
+    document.querySelectorAll(keySelector + "," + photoSelector).forEach(function (element) {
+      element.toggleAttribute("data-stoin-off", off.has(element.getAttribute("data-stoin-key") || element.getAttribute("data-stoin-image")));
+    });
+  }
+
   // ---- Messages from the editor ---------------------------------------------------------------
 
   window.addEventListener("message", function (event) {
@@ -705,6 +725,8 @@
       var layouts = message.layouts && typeof message.layouts === "object" ? message.layouts : {};
       if (outline) applyLayout(layouts[outline.page]);
       applyLists(message.lists && typeof message.lists === "object" ? message.lists : {});
+      applyHidden(Array.isArray(message.hidden) ? message.hidden : []);
+      applySizes(message.sizes && typeof message.sizes === "object" ? message.sizes : {});
       published.forEach(function (text, key) {
         if (key.indexOf("layout.") === 0) return;
         var edited = Object.prototype.hasOwnProperty.call(edits, key) && typeof edits[key] === "string";

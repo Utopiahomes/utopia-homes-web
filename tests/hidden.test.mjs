@@ -1,0 +1,57 @@
+// Taking any line or photo off a page (decision D16, 2026-12-23): an owner asked for thirteen days.
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { cutHidden } from "../apps/web/editor/hidden.mjs";
+import { mark, markContent, stripMarkers } from "../apps/web/editor/markers.mjs";
+import { sha256 } from "../apps/web/editor/transform-html.mjs";
+
+const cut = (html, ...keys) => cutHidden(html, keys).html;
+
+test("a line goes with the elements that held only it", () => {
+  assert.equal(cut(`<section><div class="top"><h2>${mark("a.t", "Growth")}</h2></div><p>Stays</p></section>`, "a.t"), "<section><p>Stays</p></section>");
+  assert.equal(cut(`<ul><li><svg><path d="M0"/></svg>${mark("a.one", "One")}</li><li>Two</li></ul>`, "a.one"), "<ul><li>Two</li></ul>");
+  assert.equal(cut(`<p><a class="button" href="/x">${mark("a.b", "Call us")}</a></p><p>x</p>`, "a.b"), "<p>x</p>");
+});
+
+test("what shares its block stays", () => {
+  assert.equal(cut(`<p><b>Rate</b> ${mark("a.v", "5%")}</p>`, "a.v"), "<p><b>Rate</b> </p>");
+  assert.equal(cut(`<a href="/"><img src="/images/logo.png" alt="">${mark("a.n", "Name")}</a>`, "a.n"), '<a href="/"><img src="/images/logo.png" alt=""></a>');
+  assert.equal(cut(`<div><svg></svg><p>${mark("a.p", "Words")}</p></div>`, "a.p"), "<div><svg></svg></div>");
+});
+
+test("a section and an empty place a script fills stay", () => {
+  assert.equal(cut(`<section class="photo-band"><h2>${mark("a.t", "Hi")}</h2></section>`, "a.t"), '<section class="photo-band"></section>');
+  assert.equal(cut(`<div><div data-map="x"></div><p>${mark("a.t", "Hi")}</p></div>`, "a.t"), '<div><div data-map="x"></div></div>');
+});
+
+test("a photo goes with its frame, and its caption with it", () => {
+  const photo = `<img class="wide" src="${mark("a.photo", "/images/x.webp")}" alt="${mark("a.alt", "Chart")}">`;
+  assert.equal(cut(`<div><div class="frame">${photo}</div><p>Text</p></div>`, "a.photo"), "<div><p>Text</p></div>");
+  assert.equal(cut(`<div><figure>${photo}<figcaption>Source</figcaption></figure><p>Text</p></div>`, "a.photo"), "<div><p>Text</p></div>");
+});
+
+test("the page's frame, titles and alt texts keep, and scripts get a correct hash", () => {
+  const body = JSON.stringify({ name: mark("a.t", "Growth") });
+  const page = cutHidden(`<html><head><title>${mark("a.t", "Growth")}</title><script type="application/ld+json">${body}</script></head><body><main><h1>${mark("a.t", "Growth")}</h1></main></body></html>`, ["a.t"]);
+  assert.equal(page.html, '<html><head><title>Growth</title><script type="application/ld+json">{"name":"Growth"}</script></head><body><main></main></body></html>');
+  assert.equal(page.hashes.get(sha256(body)), sha256(stripMarkers(body)));
+  assert.deepEqual([...page.cut], ["a.t"]);
+});
+
+test("everything else in the page is written back as it was", () => {
+  const html = `<!DOCTYPE html><div data-x='a > b' hidden><br><input value="1 < 2"><script>if (1 < 2) { "</div>" }</script><!-- note --></div> 3 < 4 `;
+  assert.equal(cut(html + `<p>${mark("a.t", "Off")}</p>`, "a.t"), html);
+});
+
+test("one wording gets smaller or larger, with its bold and links", () => {
+  const sizes = { "a.t": -1, "a.b": 2 };
+  assert.equal(cutHidden(`<p>${mark("a.t", "Small")} and ${mark("a.o", "own")}</p>`, [], sizes).html, '<p><span class="stoin-size-down1">Small</span> and own</p>');
+  assert.equal(cutHidden(`<p><span data-stoin-sized="a.b">Go <b>now</b></span></p>`, [], sizes).html, '<p><span class="stoin-size-up2">Go <b>now</b></span></p>');
+  assert.equal(cutHidden(`<div><p><span data-stoin-sized="a.b">Go <b>now</b></span></p><i>x</i></div>`, ["a.b"], sizes).html, "<div><i>x</i></div>");
+});
+
+test("the public build marks only what is off", () => {
+  const data = markContent("home", { hero: { title: "One", text: "Two" } }, new Set(["home.hero.text"]));
+  assert.equal(data.hero.title, "One");
+  assert.equal(data.hero.text, mark("home.hero.text", "Two"));
+});

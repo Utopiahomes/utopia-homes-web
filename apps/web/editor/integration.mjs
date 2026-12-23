@@ -3,6 +3,7 @@ import { mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { extname, join, relative, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { hiddenFile, hiddenKeys, sizesFile, textSizes } from "./hidden.mjs";
 import { itemKey, stripMarkers } from "./markers.mjs";
 import { stoinBlocks } from "./remark-blocks.mjs";
 import { decodeEntities, sha256, transformHtml } from "./transform-html.mjs";
@@ -25,7 +26,7 @@ const heldMarkdown = /\/site-content\/(?:privacy|terms)\.md$/;
 const reportFile = fileURLToPath(new URL("../dist-edit.report.json", import.meta.url));
 
 // Private-area wording never enters the manifest, and these pages never enter the edit deployment.
-const excludedContent = new Set(["private", "layout", "lists"]);
+const excludedContent = new Set(["private", "layout", "lists", "hidden", "text-sizes"]);
 // Utopia Homes has no held wording yet (its legal pages aren't editable).
 const heldContent = new Set([]);
 const removedPaths = ["blocks", "llms.txt", "lucy-knowledge"];
@@ -300,7 +301,7 @@ export async function finishEditBuild(dist) {
     const item = await blockItem(key, src, sources);
     if (item && !items.has(key)) items.set(key, item);
   }
-  const kindOf = ({ kinds }) => (kinds.has("link") ? "link" : kinds.has("color") ? "color" : kinds.has("choice") ? "choice" : kinds.has("order") ? "order" : kinds.has("layout") ? "layout" : kinds.has("image") ? "image" : kinds.has("text") ? "text" : kinds.has("attribute") ? "attribute" : "meta");
+  const kindOf = ({ kinds }) => (kinds.has("hidden") ? "hidden" : kinds.has("sizes") ? "sizes" : kinds.has("link") ? "link" : kinds.has("color") ? "color" : kinds.has("choice") ? "choice" : kinds.has("order") ? "order" : kinds.has("layout") ? "layout" : kinds.has("image") ? "image" : kinds.has("text") ? "text" : kinds.has("attribute") ? "attribute" : "meta");
   const savedLayout = JSON.parse(await readFile(join(contentDirectory, "layout.json"), "utf8"));
   let catalog = [];
   for (const { path, outline } of layouts) {
@@ -331,6 +332,11 @@ export async function finishEditBuild(dist) {
     });
     uses.set(key, { kinds: new Set(["order"]), pages: listPages });
   }
+  // What the owner took off the pages (hidden.mjs, 2026-12-23): one item for the whole site.
+  items.set("hidden", { key: "hidden", value: JSON.stringify(hiddenKeys()), class: "wording", source: { file: hiddenFile, kind: "hidden" } });
+  uses.set("hidden", { kinds: new Set(["hidden"]), pages: new Set(pages.map((page) => page.path)) });
+  items.set("sizes", { key: "sizes", value: JSON.stringify(textSizes()), class: "wording", source: { file: sizesFile, kind: "sizes" } });
+  uses.set("sizes", { kinds: new Set(["sizes"]), pages: new Set(pages.map((page) => page.path)) });
   // Where the synth's box sits (Ray, 2026-11-26: "make the location of the box editable"): a
   // setting with fixed options, on every page, in the editor's Page details tab.
   const position = items.get("site.talkPosition");

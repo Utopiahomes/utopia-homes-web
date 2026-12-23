@@ -371,6 +371,10 @@ export const pageSlug = z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "must be 
 const ownerPage = group({ slug: pageSlug, title: text, description: text, status: z.enum(["draft", "live", "removed"]), menu: z.enum(["yes", "no"]), moved: z.array(pageSlug).max(10).optional() });
 
 export const contentSchemas = {
+  // Lines and photos the owner took off the pages, by their key (editor/hidden.mjs, 2026-12-23).
+  "hidden": z.object({ keys: z.array(z.string().regex(/^[\w.-]{3,200}$/)).max(300) }).strict(),
+  // One wording smaller or larger, in steps (editor/hidden.mjs).
+  "text-sizes": z.object({ sizes: z.record(z.string().regex(/^[\w.-]{3,200}$/), z.union([z.literal(-2), z.literal(-1), z.literal(1), z.literal(2)])) }).strict(),
   "pages": group({ pages: z.array(ownerPage).max(40) }),
   "layout": z.record(z.string().regex(/^[\w-]+$/), pageLayout),
   // Ordered lists the owner or Lucy can reorder (none on this site yet; the editor reads the file).
