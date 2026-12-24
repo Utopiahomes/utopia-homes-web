@@ -2,6 +2,7 @@ import { readFile, readdir, writeFile } from "node:fs/promises";
 import { readdirSync, readFileSync } from "node:fs";
 import { extname, join, relative, sep } from "node:path";
 import { fileURLToPath } from "node:url";
+import { movedLinks, pointTag } from "./links.mjs";
 import { hasMarkers, splitMarked, stripMarkers } from "./markers.mjs";
 import { sha256 } from "./transform-html.mjs";
 
@@ -145,7 +146,7 @@ function dropEmpty(node) {
 const hasPicture = (node) => (media.has(node.name) && node.name !== "svg") || (node.children ?? []).some(hasPicture);
 
 /** One page without the hidden lines and photos. `hashes` maps changed inline scripts' old hashes. */
-export function cutHidden(html, keys, sizes = {}) {
+export function cutHidden(html, keys, sizes = {}, links = {}) {
   if (!hasMarkers(html) && !html.includes("data-stoin-sized")) return { html, hashes: new Map(), cut: new Set() };
   const wanted = new Set(keys);
   const hashes = new Map();
@@ -228,6 +229,14 @@ export function cutHidden(html, keys, sizes = {}) {
       cut.add(sized);
     }
     if (node.open) node.open = stripMarkers(node.open);
+    // A link whose words are one piece of wording goes where the owner sent it (links.mjs).
+    if (node.name === "a") {
+      const [key, ...others] = splitMarked(wordsIn(node)).parts.flatMap((part) => (part.key ? [part.key] : []));
+      if (key && !others.length && links[key]) {
+        node.open = pointTag(node.open, links[key]);
+        cut.add(key);
+      }
+    }
     for (const child of [...node.children]) walk(child);
   };
   walk(root);
@@ -246,7 +255,7 @@ async function filesIn(directory) {
 }
 
 /** Finishes the public build: cuts the hidden parts out of every page and every other marker. */
-export async function finishPublicBuild(dist, keys = hiddenKeys(), sizes = textSizes()) {
+export async function finishPublicBuild(dist, keys = hiddenKeys(), sizes = textSizes(), links = movedLinks()) {
   if (Object.keys(sizes).length) await writeFile(join(dist, "stoin-text.css"), `${sizesCss}\n`);
   const cut = new Set();
   for (const file of await filesIn(dist)) {
@@ -255,7 +264,7 @@ export async function finishPublicBuild(dist, keys = hiddenKeys(), sizes = textS
     if (!hasMarkers(original) && !original.includes("data-stoin-sized")) continue;
     let next = stripMarkers(original);
     if (extname(file) === ".html") {
-      const page = cutHidden(original, keys, sizes);
+      const page = cutHidden(original, keys, sizes, links);
       next = page.html;
       if (/class="stoin-size-/.test(next)) next = next.replace("</head>", '<link rel="stylesheet" href="/stoin-text.css"></head>');
       for (const [from, to] of page.hashes) next = next.replaceAll(from, to);
@@ -272,7 +281,7 @@ export function stoinHidden() {
     name: "stoin-hidden",
     hooks: {
       "astro:build:done": async ({ dir, logger }) => {
-        const keys = [...new Set([...hiddenKeys(), ...Object.keys(textSizes())])];
+        const keys = [...new Set([...hiddenKeys(), ...Object.keys(textSizes()), ...Object.keys(movedLinks())])];
         const cut = await finishPublicBuild(fileURLToPath(dir));
         logger.info(`${cut.size} of ${keys.length} hidden or resized parts were found on the pages.`);
         // On a page or section that isn't shown, or a template that drops the mark before drawing.

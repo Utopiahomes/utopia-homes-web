@@ -29,7 +29,7 @@ beforeEach(() => {
   mkdirSync(join(sandbox, "apps/web/src/content/thinking"), { recursive: true });
   cpSync(join(root, "scripts", "apply-site-edits.mjs"), join(sandbox, "scripts", "apply-site-edits.mjs"));
   cpSync(join(root, folder), join(sandbox, folder), { recursive: true });
-  for (const part of ["rows.mjs", "row-lists.mjs"]) cpSync(join(root, "apps/web/editor", part), join(sandbox, "apps/web/editor", part));
+  for (const part of ["rows.mjs", "row-lists.mjs", "links.mjs"]) cpSync(join(root, "apps/web/editor", part), join(sandbox, "apps/web/editor", part));
 });
 afterEach(() => rmSync(sandbox, { recursive: true, force: true }));
 

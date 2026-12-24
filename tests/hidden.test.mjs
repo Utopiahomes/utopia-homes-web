@@ -75,3 +75,10 @@ test("the public build marks only what is off", () => {
   assert.equal(data.hero.title, "One");
   assert.equal(data.hero.text, mark("home.hero.text", "Two"));
 });
+
+test("a button goes where the owner sent it, and only that one", () => {
+  const page = `<a class="b" href="/stays" target="_blank" rel="noopener"><span>${mark("home.a.link", "See homes")}</span> <i>→</i></a><a href="/x">${mark("home.b.link", "Other")}</a><a href="/y">${mark("home.a.link", "See")} ${mark("home.c", "both")}</a>`;
+  const { html } = cutHidden(page, [], {}, { "home.a.link": "/contact" });
+  assert.equal(html, '<a class="b" href="/contact"><span>See homes</span> <i>→</i></a><a href="/x">Other</a><a href="/y">See both</a>');
+  assert.match(cutHidden(page, [], {}, { "home.a.link": "https://cal.com/a?b=1&c=2" }).html, /href="https:\/\/cal\.com\/a\?b=1&amp;c=2" target="_blank" rel="noopener">/);
+});

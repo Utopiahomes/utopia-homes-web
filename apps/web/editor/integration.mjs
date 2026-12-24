@@ -5,6 +5,7 @@ import { fileURLToPath } from "node:url";
 
 import { hiddenFile, hiddenKeys, sizesFile, textSizes } from "./hidden.mjs";
 import { itemKey, stripMarkers } from "./markers.mjs";
+import { linkItem, linksFile, linksOn, movedLinks, pointLinks } from "./links.mjs";
 import { withSpareRows } from "./rows.mjs";
 import { stoinBlocks } from "./remark-blocks.mjs";
 import { decodeEntities, sha256, transformHtml } from "./transform-html.mjs";
@@ -27,7 +28,7 @@ const heldMarkdown = /\/site-content\/(?:privacy|terms)\.md$/;
 const reportFile = fileURLToPath(new URL("../dist-edit.report.json", import.meta.url));
 
 // Private-area wording never enters the manifest, and these pages never enter the edit deployment.
-const excludedContent = new Set(["private", "layout", "lists", "hidden", "text-sizes"]);
+const excludedContent = new Set(["private", "layout", "lists", "hidden", "text-sizes", "links"]);
 // Utopia Homes has no held wording yet (its legal pages aren't editable).
 const heldContent = new Set([]);
 const removedPaths = ["blocks", "llms.txt", "lucy-knowledge"];
@@ -234,6 +235,8 @@ export async function finishEditBuild(dist) {
   const lists = new Map();
   const linkTargets = new Set();
   const photoSpots = new Map();
+  const goes = new Map();
+  const moved = movedLinks();
 
   for (const path of removedPaths) await rm(join(dist, path), { recursive: true, force: true });
 
@@ -251,7 +254,7 @@ export async function finishEditBuild(dist) {
     const path = pagePath(name);
     // The editor's own pages (the new-post page) hold no site wording of their own.
     const redirect = original.includes('http-equiv="refresh"') || path.startsWith("/_stoin/");
-    const { html, hashes } = transformHtml(original, {
+    const { html: written, hashes } = transformHtml(original, {
       valueOf: (key) => items.get(key)?.value,
       onUse: (key, kind) => {
         if (redirect) return;
@@ -273,8 +276,17 @@ export async function finishEditBuild(dist) {
         uses.set(key, use);
       },
     });
+    const html = pointLinks(written, moved);
     await writeFile(file, redirect && !path.startsWith("/_stoin/") ? html : finishPage(html, hashes, bridgeTag));
     if (!redirect) {
+      // Where each button and link written in the page goes (links.mjs). Words on two links that go to
+      // different places name neither.
+      for (const [key, href, words] of linksOn(html)) {
+        const entry = goes.get(key) ?? { hrefs: new Set(), words, pages: new Set() };
+        entry.hrefs.add(decodeEntities(href));
+        entry.pages.add(path);
+        goes.set(key, entry);
+      }
       // Pages with sections the owner can move describe them in a template the bridge also reads.
       const outline = html.match(/<template data-stoin-layout="([^"]*)"/)?.[1];
       if (outline) layouts.push({ path, outline: JSON.parse(decodeEntities(outline)) });
@@ -335,6 +347,13 @@ export async function finishEditBuild(dist) {
       source: { file: `${contentFolder}/lists.json`, kind: "order", list },
     });
     uses.set(key, { kinds: new Set(["order"]), pages: listPages });
+  }
+  for (const [wording, { hrefs, words, pages: linkPages }] of goes) {
+    // Words on every page are the menu, the footer or a skip link, which have their own ways.
+    if (hrefs.size !== 1 || linkPages.size > 3 || !items.get(wording)) continue;
+    const key = linkItem(wording);
+    items.set(key, { key, value: [...hrefs][0], class: "wording", format: "link", label: `Where “${decodeEntities(words)}” goes`, source: { file: linksFile, kind: "goes", key: wording } });
+    uses.set(key, { kinds: new Set(["link"]), pages: linkPages });
   }
   // What the owner took off the pages (hidden.mjs, 2026-12-23): one item for the whole site.
   items.set("hidden", { key: "hidden", value: JSON.stringify(hiddenKeys()), class: "wording", source: { file: hiddenFile, kind: "hidden" } });

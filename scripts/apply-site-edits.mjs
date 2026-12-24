@@ -11,6 +11,8 @@
 // - order: {file: ".../lists.json", kind: "order", list} the ids a list shows, in order, as JSON text
 // - hidden: {file: ".../hidden.json", kind: "hidden"} the lines and photos taken off the pages, as a
 //   JSON list of their keys (apps/web/editor/hidden.mjs)
+// - goes: {file: ".../links.json", kind: "goes", key} where the button with those words goes
+//   (apps/web/editor/links.mjs)
 // - sizes: {file: ".../text-sizes.json", kind: "sizes"} wording made smaller or larger, as JSON
 //   {key: step}, -2 to 2
 // - new_article: {file: ".../thinking/<slug>.md", kind: "new_article"} a new post; previous is "" and
@@ -21,6 +23,7 @@ import { randomBytes } from "node:crypto";
 import { readdirSync, readFileSync, realpathSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { basename, dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { rowLists, writeSpareRows } from "../apps/web/editor/rows.mjs";
+import { address } from "../apps/web/editor/links.mjs";
 
 const root = resolve(import.meta.dirname, "..");
 const contentDirectory = join(root, "apps", "web", "src", "site-content");
@@ -54,6 +57,7 @@ function resolveFile(file) {
     if (name === "lists.json") return { fullPath, type: "lists" };
     if (name === "hidden.json") return { fullPath, type: "hidden" };
     if (name === "text-sizes.json") return { fullPath, type: "sizes" };
+    if (name === "links.json") return { fullPath, type: "links" };
     if (name.endsWith(".json")) return { fullPath, type: "json" };
     if (legalFiles.has(name)) return { fullPath, type: "legal" };
   }
@@ -404,7 +408,7 @@ function checkEdit(edit, files) {
   const file = resolveFile(source.file);
   if (!files.has(file.fullPath)) {
     const text = readFileSync(file.fullPath, "utf8");
-    if (file.type === "json" || file.type === "layout" || file.type === "lists" || file.type === "hidden" || file.type === "sizes") JSON.parse(text);
+    if (file.type === "json" || file.type === "layout" || file.type === "lists" || file.type === "hidden" || file.type === "sizes" || file.type === "links") JSON.parse(text);
     files.set(file.fullPath, { file, text, changes: [], layout: null });
   }
   const entry = files.get(file.fullPath);
@@ -460,6 +464,19 @@ function checkEdit(edit, files) {
     }
     if (!Array.isArray(next) || next.length > 300 || next.some((key) => typeof key !== "string" || !/^[\w.-]{3,200}$/.test(key)) || new Set(next).size !== next.length) throw new Error("the list must name each line or photo once");
     entry.layout.keys = next;
+    entry.changes.push({ layout: true });
+    return;
+  }
+
+  if (file.type === "links") {
+    if (source.kind !== "goes" || typeof source.key !== "string" || !/^[\w.-]{3,200}$/.test(source.key)) throw new Error("this file holds where the site's links go");
+    entry.layout ??= JSON.parse(entry.text);
+    // With no entry the link goes where the page says, which the editor sent as previous.
+    if (entry.layout.links[source.key] !== undefined && entry.layout.links[source.key] !== edit.previous) throw new Error("where this link goes has changed");
+    // Empty puts back the page's own address.
+    if (edit.value === "") delete entry.layout.links[source.key];
+    else if (typeof edit.value === "string" && address.test(edit.value)) entry.layout.links[source.key] = edit.value;
+    else throw new Error("a link must start with https:// or /");
     entry.changes.push({ layout: true });
     return;
   }

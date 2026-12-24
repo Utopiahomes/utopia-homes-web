@@ -19,7 +19,9 @@ for (const path of Object.keys(jsonFiles)) {
 
 const hidden: string[] = JSON.parse(jsonFiles["../site-content/hidden.json"] ?? '{"keys":[]}').keys ?? [];
 const sized: string[] = Object.keys(JSON.parse(jsonFiles["../site-content/text-sizes.json"] ?? '{"sizes":{}}').sizes ?? {});
-const tagged = [...hidden, ...sized];
+// Buttons and links the owner sent somewhere else (editor/links.mjs), by their words' key.
+const moved: string[] = Object.keys(JSON.parse(jsonFiles["../site-content/links.json"] ?? '{"links":{}}').links ?? {});
+const tagged = [...hidden, ...sized, ...moved];
 
 /** How many rows each list in editor/row-lists.mjs really has; the edit copy's spare rows come after. */
 export const rowCounts: Record<string, number> = {};
@@ -42,7 +44,7 @@ function load<Name extends ContentFile>(name: Name): z.infer<(typeof contentSche
     fail(file, `Keep every key and change only the wording:\n${problems.join("\n")}`);
   }
   // The edit build tags wording so the owner can click it.
-  const editable = import.meta.env.PUBLIC_EDIT_MODE === "1" && name !== "layout" && name !== "lists" && name !== "hidden" && name !== "text-sizes";
+  const editable = import.meta.env.PUBLIC_EDIT_MODE === "1" && name !== "layout" && name !== "lists" && name !== "hidden" && name !== "text-sizes" && name !== "links";
   // The public build tags only what the owner took off or resized; editor/hidden.mjs does the rest.
   const off = import.meta.env.PUBLIC_EDIT_MODE !== "1" && (tagged.some((key) => key.startsWith(`${name}.`)) || (name !== "layout" && raw.includes("\\n")));
   Object.assign(rowCounts, countRows(name, result.data));
@@ -52,6 +54,7 @@ function load<Name extends ContentFile>(name: Name): z.infer<(typeof contentSche
 // Checked like the rest; a site without the file has nothing off.
 if ("../site-content/hidden.json" in jsonFiles) load("hidden");
 if ("../site-content/text-sizes.json" in jsonFiles) load("text-sizes");
+if ("../site-content/links.json" in jsonFiles) load("links");
 
 export const content = {
   site: load("site"),

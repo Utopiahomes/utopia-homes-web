@@ -8,3 +8,7 @@ Ray, 2026-11-23: utopiahomes.com is editable from the Stoin owner editor (`app.s
 - `stays.json`: each house's own wording, by slug. Facts code reads (name, guests, parking, pets, Lodgify ids) stay in `content/properties.ts`.
 
 Keep every key; change only the wording. Publishing from the editor runs `scripts/apply-site-edits.mjs`, which changes only these files. The private edit copy (Vercel project `utopia-homes-edit`, `SITE_EDIT_MODE=1`) marks each string so the owner can click it (`lib/edit/`, `editor/`, `app/stoin-edit/`).
+
+`links.json` holds where a button or link written in a page goes, when the owner changed it in the
+editor (`editor/links.mjs`). `lists.json` also holds which rows of the lists in `editor/row-lists.mjs`
+show, and in what order; a row taken out keeps its words in its own file.
