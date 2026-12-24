@@ -1,0 +1,36 @@
+{
+  "hero": {
+    "eyebrow": "About Utopia",
+    "intro": "Utopia Homes is Ray and Meghan DeLuca: owners who host, design, and care for every home themselves.",
+    "titleLine1": "Two owners.",
+    "titleLine2": "One way of hosting."
+  },
+  "ray": {
+    "eyebrow": "Owner",
+    "photo": "/images/shamrock/exterior-main.webp",
+    "photoAlt": "The colorful exterior of the former Shamrock Hotel in Wildwood",
+    "businesses": [
+      "Utopia Homes",
+      "Utopia Workspaces",
+      "Stoin (AI consulting)"
+    ],
+    "link": "Read Ray’s story"
+  },
+  "meghan": {
+    "eyebrow": "Owner",
+    "photo": "/images/about/meghan/crest-luxury-loft.webp",
+    "photoAlt": "A living room Meghan styled, with a tufted navy sofa and a gallery wall",
+    "businesses": [
+      "Utopia Homes",
+      "Utopia Design"
+    ],
+    "link": "Read Meghan’s story"
+  },
+  "statement": {
+    "mark": "R / M",
+    "title": "We do not just operate vacation homes.",
+    "titleEmphasis": "We own them.",
+    "text": "That shapes everything: caring for each property, earning each guest’s trust, and making the decisions that turn an ordinary stay into one people remember.",
+    "link": "Meet our homes"
+  }
+}

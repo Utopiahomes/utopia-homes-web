@@ -432,6 +432,30 @@ export const contentSchemas = {
       photoAlt: text,
     }),
   }),
+  // The About pages and the owners' page (2026-12-24): their words were typed into the pages, so an owner
+  // couldn't change one of them.
+  "about": group({
+    hero: group({ eyebrow: text, intro: text, titleLine1: text, titleLine2: text }),
+    ray: group({ eyebrow: text, photo, photoAlt: text, businesses: list(text, 3), link: text }),
+    meghan: group({ eyebrow: text, photo, photoAlt: text, businesses: list(text, 2), link: text }),
+    statement: group({ mark: text, title: text, titleEmphasis: text, text, link: text }),
+  }),
+  "about-ray": group({
+    hero: group({ eyebrow: text, intro: text, titleLine1: text, titleLine2: text }),
+    banner: group({ photo, photoAlt: text }),
+    statement: group({ mark: text, title: text, titleEmphasis: text, paragraphs: list(text, 2), link: text }),
+    profile: group({ context: text, aside: text }),
+  }),
+  "list-your-home": group({
+    hero: group({ eyebrow: text, intro: text, titleLine1: text, titleLine2: text, button: text, photo, photoAlt: text }),
+    management: group({ title: text, designBefore: text, designLink: text, designAfter: text, callBefore: text, callLink: text, callAfter: text }),
+    proof: group({ eyebrow: text, titleLine1: text, titleLine2: text, text, facts: list(group({ title: text, text }), 3) }),
+    collection: group({ eyebrow: text, titleLine1: text, titleLine2: text }),
+    model: group({ photo, photoAlt: text, eyebrow: text, titleLine1: text, titleLine2: text, points: list(group({ title: text, text }), 4) }),
+    difference: group({ photo, photoAlt: text, insetPhoto: photo, insetPhotoAlt: text, beats: list(group({ eyebrow: text, title: text, text }), 2) }),
+    journey: group({ eyebrow: text, titleLine1: text, titleLine2: text, points: list(group({ title: text, text }), 3) }),
+    questions: group({ eyebrow: text, title: text }),
+  }),
   "house-page": group({
     story: group({
       eyebrow: text,

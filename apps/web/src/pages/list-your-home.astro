@@ -8,7 +8,11 @@ import { FAQList } from "@/components/FAQList";
 import { LeadForm } from "@/components/forms/LeadForm";
 import { ImmersiveScrollStory } from "@/components/ImmersiveScrollStory";
 import { cms } from "@/lib/cms";
+import { content } from "../lib/content";
 
+// The words and photos are in site-content/list-your-home.json, the owner's to change or take off (2026-12-24: they
+// were typed here, so nothing on this page could be edited).
+const words = content.listYourHome;
 const collectionOrder = ["buttercup-beauty", "central-ave-socialization", "the-shamrock"];
 const [faqs, properties, profile] = await Promise.all([cms.getFAQs("owners"), cms.getProperties(), cms.getBusinessProfile()]);
 const collection = collectionOrder.map((slug) => properties.find((property) => property.slug === slug)).filter((property) => property !== undefined);
@@ -25,57 +29,54 @@ const sectionIds = ["hero", "management", "proof", "collection", "model", "diffe
 >
 <Sections page="list-your-home" sections={sectionIds}>
 <Fragment slot="hero">
-  <PageHero eyebrow="For Wildwood homeowners" intro="Utopia combines local ownership, sophisticated vacation-rental management, distinctive marketing, and hands-on property stewardship—so your home performs without consuming your time." image={properties.find((property) => property.slug === "the-shamrock")?.heroImage} action={{ href: "#owner-conversation", label: "Talk to us about your home" }}>
-    <Fragment slot="title">Your home should earn more<br /><em>without becoming another job.</em></Fragment>
+  <PageHero eyebrow={words.hero.eyebrow} intro={words.hero.intro} image={{ src: words.hero.photo, alt: words.hero.photoAlt }} action={{ href: "#owner-conversation", label: words.hero.button }}>
+    <Fragment slot="title">{words.hero.titleLine1}<br /><em>{words.hero.titleLine2}</em></Fragment>
   </PageHero>
 </Fragment>
 <Fragment slot="management">
   {/* Ray, 2026-11-18: owners asking who manages rentals in Wildwood never found Utopia, so the page now says it plainly. */}
   <section class="plain-answer" aria-labelledby="owner-management-title">
     <p class="eyebrow">{profile.management.name}</p>
-    <h2 id="owner-management-title">Utopia Homes manages vacation rentals in the Wildwoods.</h2>
+    <h2 id="owner-management-title">{words.management.title}</h2>
     <p>{profile.management.summary}</p>
     <ul>{profile.management.includes.map((item) => <li>{item}</li>)}</ul>
-    <p>Need the home furnished or redesigned first? <a href={profile.design.path}>Utopia Design</a> designs and furnishes vacation rentals.</p>
+    <p>{words.management.designBefore} <a href={profile.design.path}>{words.management.designLink}</a> {words.management.designAfter}</p>
     {/* Ray, 2026-12-14: anyone who wants to talk (owners, guests, design) books 30 minutes with us and Lyra; Stoin turns each booking into a meeting at app.stoin.ai/meet/utopia. */}
-    <p>Want to talk it through first? <a href="https://cal.com/stoin/utopia-homes-call">Book a 30-minute call</a> with us.</p>
+    <p>{words.management.callBefore} <a href="https://cal.com/stoin/utopia-homes-call">{words.management.callLink}</a> {words.management.callAfter}</p>
   </section>
 </Fragment>
 <Fragment slot="proof">
   <section class="owner-proof">
-    <p class="eyebrow">The owner’s perspective</p>
-    <h2>We manage homes like yours<br /><em>because we own homes like yours.</em></h2>
-    <div><p>Utopia was built by a Wildwood property owner with nearly 15 years of hosting experience and thousands of guest stays behind him. We understand the return you want—and the work you should not have to carry to earn it.</p><dl><div><dt>Nearly</dt><dd>15 years hosting</dd></div><div><dt>Thousands</dt><dd>of guest stays</dd></div><div><dt>Local</dt><dd>owner experience</dd></div></dl></div>
+    <p class="eyebrow">{words.proof.eyebrow}</p>
+    <h2>{words.proof.titleLine1}<br /><em>{words.proof.titleLine2}</em></h2>
+    <div><p>{words.proof.text}</p><dl>{words.proof.facts.map((fact) => <div><dt>{fact.title}</dt><dd>{fact.text}</dd></div>)}</dl></div>
   </section>
 </Fragment>
 <Fragment slot="collection">
   <section class="owner-collection" aria-labelledby="owner-collection-title">
-    <div class="owner-collection-heading"><p class="eyebrow eyebrow-light">Homes we know firsthand</p><h2 id="owner-collection-title">Built at the Shore.<br />Proven in the stay.</h2></div>
+    <div class="owner-collection-heading"><p class="eyebrow eyebrow-light">{words.collection.eyebrow}</p><h2 id="owner-collection-title">{words.collection.titleLine1}<br />{words.collection.titleLine2}</h2></div>
     <div class="owner-property-strip">{collection.map((property, index) => <figure class={`owner-property owner-property-${index + 1}`}><img class="next-fill" src={property.heroImage.src} alt={property.heroImage.alt} loading="lazy" decoding="async" /><figcaption><span>0{index + 1}</span>{property.name}<small>{property.city}, {property.state}</small></figcaption></figure>)}</div>
   </section>
 </Fragment>
 <Fragment slot="model">
   <section class="owner-value" aria-labelledby="owner-model-title">
-    <div class="owner-value-image"><img class="next-fill" src="/images/central-ave/29.webp" alt="Oversized living room at Central Ave Socialization prepared for a large group" loading="lazy" decoding="async" /></div>
-    <div class="owner-value-copy"><p class="eyebrow">The Utopia model</p><h2 id="owner-model-title">Four outcomes.<br /><em>One accountable partner.</em></h2><ol><li><span>01</span><div><h3>Earn more</h3><p>Pricing, distribution, direct marketing, and positioning designed to create demand beyond the summer peak.</p></div></li><li><span>02</span><div><h3>Operate beautifully</h3><p>Guest communication, cleaning, maintenance, and issue resolution handled with an owner’s standards.</p></div></li><li><span>03</span><div><h3>Have someone local</h3><p>Property oversight, trusted contractors, escalation, and an owner relationship grounded in Wildwood.</p></div></li><li><span>04</span><div><h3>Make the property better</h3><p>Utopia Design brings furnishing, amenities, positioning, and photography together to help the home stand apart.</p></div></li></ol></div>
+    <div class="owner-value-image"><img class="next-fill" src={words.model.photo} alt={words.model.photoAlt} width="900" height="900" loading="lazy" decoding="async" /></div>
+    <div class="owner-value-copy"><p class="eyebrow">{words.model.eyebrow}</p><h2 id="owner-model-title">{words.model.titleLine1}<br /><em>{words.model.titleLine2}</em></h2><ol>{words.model.points.map((point, index) => <li><span>{String(index + 1).padStart(2, "0")}</span><div><h3>{point.title}</h3><p>{point.text}</p></div></li>)}</ol></div>
   </section>
 </Fragment>
 <Fragment slot="difference">
   <ImmersiveScrollStory
     className="owner-difference-story"
-    image={{ src: "/images/buttercup/29.webp", alt: "Generous living space at Buttercup Beauty" }}
-    secondaryImage={{ src: "/images/shamrock/gallery/02.webp", alt: "The restored green facade of The Shamrock" }}
+    image={{ src: words.difference.photo, alt: words.difference.photoAlt }}
+    secondaryImage={{ src: words.difference.insetPhoto, alt: words.difference.insetPhotoAlt }}
     label="How Utopia combines local stewardship and professional operating support"
-    beats={[
-      { eyebrow: "The difference", heading: "Local when it matters.", body: "You get a local Utopia relationship with people who understand Wildwood, your home, and the moments that require judgment—not a distant call center following a script." },
-      { eyebrow: "Built to perform", heading: "Scaled where it helps.", body: "Professional operating infrastructure handles routine reservations, guest communication, and property operations efficiently. When owner-level attention is needed, Utopia is there." },
-    ]}
+    beats={words.difference.beats.map((beat) => ({ eyebrow: beat.eyebrow, heading: beat.title, body: beat.text }))}
   />
 </Fragment>
 <Fragment slot="journey">
   <section class="owner-journey">
-    <p class="eyebrow eyebrow-light">Start with what already exists</p><h2>Send the link.<br /><em>We’ll do the homework.</em></h2>
-    <ol><li><span>01</span><div><h3>Tell us about your home</h3><p>Share the listing and your goals. We learn how the property is performing today without asking you to re-enter facts we can discover.</p></div></li><li><span>02</span><div><h3>We build the plan</h3><p>We evaluate positioning, revenue opportunity, operations, guest experience, and the improvements that could matter most.</p></div></li><li><span>03</span><div><h3>We take it from there</h3><p>Once we are aligned, Utopia coordinates the transition and gets your home ready to welcome guests.</p></div></li></ol>
+    <p class="eyebrow eyebrow-light">{words.journey.eyebrow}</p><h2>{words.journey.titleLine1}<br /><em>{words.journey.titleLine2}</em></h2>
+    <ol>{words.journey.points.map((point, index) => <li><span>{String(index + 1).padStart(2, "0")}</span><div><h3>{point.title}</h3><p>{point.text}</p></div></li>)}</ol>
   </section>
 </Fragment>
 <Fragment slot="form">
@@ -83,7 +84,7 @@ const sectionIds = ["hero", "management", "proof", "collection", "model", "diffe
 </Fragment>
 {faqs.length > 0 && (
   <Fragment slot="questions">
-    <section class="faq-section"><p class="eyebrow">Owner questions</p><h2>Good things to know.</h2><FAQList items={faqs} /></section>
+    <section class="faq-section"><p class="eyebrow">{words.questions.eyebrow}</p><h2>{words.questions.title}</h2><FAQList items={faqs} /></section>
   </Fragment>
 )}
 </Sections>

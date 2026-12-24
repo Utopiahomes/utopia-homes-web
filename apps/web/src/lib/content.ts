@@ -54,6 +54,9 @@ export const content = {
   pages: load("pages"),
   lists: load("lists"),
   home: load("home"),
+  about: load("about"),
+  aboutRay: load("about-ray"),
+  listYourHome: load("list-your-home"),
   housePage: load("house-page"),
   stays: load("stays"),
 };

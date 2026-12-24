@@ -1,0 +1,111 @@
+{
+  "hero": {
+    "eyebrow": "For Wildwood homeowners",
+    "intro": "Utopia combines local ownership, sophisticated vacation-rental management, distinctive marketing, and hands-on property stewardship—so your home performs without consuming your time.",
+    "titleLine1": "Your home should earn more",
+    "titleLine2": "without becoming another job.",
+    "button": "Talk to us about your home",
+    "photo": "/images/shamrock/gallery/01.webp",
+    "photoAlt": "Historic Shamrock exterior before the hotel structure was preserved and moved"
+  },
+  "management": {
+    "title": "Utopia Homes manages vacation rentals in the Wildwoods.",
+    "designBefore": "Need the home furnished or redesigned first?",
+    "designLink": "Utopia Design",
+    "designAfter": "designs and furnishes vacation rentals.",
+    "callBefore": "Want to talk it through first?",
+    "callLink": "Book a 30-minute call",
+    "callAfter": "with us."
+  },
+  "proof": {
+    "eyebrow": "The owner’s perspective",
+    "titleLine1": "We manage homes like yours",
+    "titleLine2": "because we own homes like yours.",
+    "text": "Utopia was built by a Wildwood property owner with nearly 15 years of hosting experience and thousands of guest stays behind him. We understand the return you want—and the work you should not have to carry to earn it.",
+    "facts": [
+      {
+        "title": "Nearly",
+        "text": "15 years hosting"
+      },
+      {
+        "title": "Thousands",
+        "text": "of guest stays"
+      },
+      {
+        "title": "Local",
+        "text": "owner experience"
+      }
+    ]
+  },
+  "collection": {
+    "eyebrow": "Homes we know firsthand",
+    "titleLine1": "Built at the Shore.",
+    "titleLine2": "Proven in the stay."
+  },
+  "model": {
+    "photo": "/images/central-ave/29.webp",
+    "photoAlt": "Oversized living room at Central Ave Socialization prepared for a large group",
+    "eyebrow": "The Utopia model",
+    "titleLine1": "Four outcomes.",
+    "titleLine2": "One accountable partner.",
+    "points": [
+      {
+        "title": "Earn more",
+        "text": "Pricing, distribution, direct marketing, and positioning designed to create demand beyond the summer peak."
+      },
+      {
+        "title": "Operate beautifully",
+        "text": "Guest communication, cleaning, maintenance, and issue resolution handled with an owner’s standards."
+      },
+      {
+        "title": "Have someone local",
+        "text": "Property oversight, trusted contractors, escalation, and an owner relationship grounded in Wildwood."
+      },
+      {
+        "title": "Make the property better",
+        "text": "Utopia Design brings furnishing, amenities, positioning, and photography together to help the home stand apart."
+      }
+    ]
+  },
+  "difference": {
+    "photo": "/images/buttercup/29.webp",
+    "photoAlt": "Generous living space at Buttercup Beauty",
+    "insetPhoto": "/images/shamrock/gallery/02.webp",
+    "insetPhotoAlt": "The restored green facade of The Shamrock",
+    "beats": [
+      {
+        "eyebrow": "The difference",
+        "title": "Local when it matters.",
+        "text": "You get a local Utopia relationship with people who understand Wildwood, your home, and the moments that require judgment—not a distant call center following a script."
+      },
+      {
+        "eyebrow": "Built to perform",
+        "title": "Scaled where it helps.",
+        "text": "Professional operating infrastructure handles routine reservations, guest communication, and property operations efficiently. When owner-level attention is needed, Utopia is there."
+      }
+    ]
+  },
+  "journey": {
+    "eyebrow": "Start with what already exists",
+    "titleLine1": "Send the link.",
+    "titleLine2": "We’ll do the homework.",
+    "points": [
+      {
+        "title": "Tell us about your home",
+        "text": "Share the listing and your goals. We learn how the property is performing today without asking you to re-enter facts we can discover."
+      },
+      {
+        "title": "We build the plan",
+        "text": "We evaluate positioning, revenue opportunity, operations, guest experience, and the improvements that could matter most."
+      },
+      {
+        "title": "We take it from there",
+        "text": "Once we are aligned, Utopia coordinates the transition and gets your home ready to welcome guests."
+      }
+    ]
+  },
+  "questions": {
+    "eyebrow": "Owner questions",
+    "title": "Good things to know."
+  }
+}
