@@ -731,9 +731,14 @@
   var SIZES = { "-2": "0.7em", "-1": "0.84em", 1: "1.2em", 2: "1.45em" };
   function applySizes(sizes) {
     document.querySelectorAll(keySelector).forEach(function (element) {
-      var size = SIZES[sizes[element.getAttribute("data-stoin-key")]];
-      if (size) element.style.setProperty("font-size", size, "important");
-      else element.style.removeProperty("font-size");
+      var key = element.getAttribute("data-stoin-key");
+      var size = SIZES[sizes[key]];
+      element.style.removeProperty("font-size");
+      if (!size) return;
+      // An added section's key is on the heading itself, not on a span in it, so its step is taken from
+      // the heading's own size; as it stands, "em" would mean the text around it.
+      if (key.indexOf("layout.") === 0) size = parseFloat(getComputedStyle(element).fontSize) * parseFloat(size) + "px";
+      element.style.setProperty("font-size", size, "important");
     });
   }
 
