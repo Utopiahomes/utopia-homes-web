@@ -13,9 +13,12 @@ import { icons } from "../lib/icons";
 interface Props {
   page: keyof typeof content.layout;
   sections: string[];
+  // One layout for many pages (a page per house, per town): a section of it can't go to another page,
+  // which would have to pick one house, and hiding it here would hide it on them all.
+  repeats?: boolean;
 }
 
-const { page, sections } = Astro.props;
+const { page, sections, repeats = false } = Astro.props;
 const edit = import.meta.env.PUBLIC_EDIT_MODE === "1";
 const saved = content.layout[page];
 const added: Record<string, AddedBlock> = saved?.added ?? {};
@@ -35,7 +38,13 @@ if (pinned !== undefined && order[0] !== pinned) order.splice(order.indexOf(pinn
 hidden.delete(pinned);
 
 const html: Record<string, string> = {};
-for (const id of sections) if (edit || !hidden.has(id)) html[id] = await Astro.slots.render(id);
+// The sections of this page that another page shows (editor/placed.mjs), even when hidden here.
+const lent = new Set(
+  Object.values(content.layout)
+    .flatMap((other) => Object.values((other?.added ?? {}) as Record<string, AddedBlock>))
+    .flatMap((block) => (block.type === "placed" && block.page === page && sections.includes(block.section) ? [block.section] : [])),
+);
+for (const id of sections) if (edit || !hidden.has(id) || lent.has(id)) html[id] = await Astro.slots.render(id);
 
 // How each section comes into view (lib/motion.ts): the owner's choice, or the section's default.
 const chosenMotion: Record<string, Motion> = saved?.motion ?? {};
@@ -69,6 +78,7 @@ const anchorsOf = (markup: string) => [...markup.matchAll(/\sid="([^"]+)"/g)].ma
 const outline = edit
   ? JSON.stringify({
       page,
+      places: !repeats,
       default: { order: sections, hidden: [], added: {} },
       sections: sections.map((id) => ({ id, label: labelOf(html[id] ?? "", id), pinned: id === pinned, anchors: anchorsOf(html[id] ?? ""), motion: writtenMotion[id] })),
       blocks: catalog,
@@ -79,14 +89,20 @@ const samples: Record<string, AddedBlock> = Object.fromEntries(catalog.map((entr
 
 {order.map((id) => {
   if (id in html) {
+    if (!edit && hidden.has(id)) return null;
     if (!edit) return <Fragment set:html={tagRoot(html[id], `data-motion="${motionOf(id)}"`)} />;
     return <Fragment set:html={tagRoot(html[id], `data-stoin-section="${id}" data-motion="${motionOf(id)}"${hidden.has(id) ? " hidden" : ""}`)} />;
   }
   const block = added[id];
   if (!block || (hidden.has(id) && !edit)) return null;
+  if (block.type === "placed") {
+    const tags = edit ? { "data-stoin-section": id, "data-stoin-added": "", "data-stoin-type": "placed", hidden: hidden.has(id) } : {};
+    return <stoin-placed data-stoin-placed={`${block.page}/${block.section}`} data-motion={motionOf(id)} {...tags}></stoin-placed>;
+  }
   if (!edit) return <AddedSection block={block} root={{ "data-motion": motionOf(id) }} />;
   return <AddedSection block={block} keyPrefix={`layout.${page}.added.${id}`} root={{ "data-stoin-section": id, "data-stoin-added": "", "data-motion": motionOf(id), hidden: hidden.has(id) }} />;
 })}
+{[...lent].map((id) => <Fragment set:html={`<!--stoin-lend ${page}/${id}-->${html[id]}<!--/stoin-lend-->`} />)}
 {edit && <template data-stoin-icons={JSON.stringify(icons)}></template>}
 {edit && (
   <template data-stoin-layout={outline}>

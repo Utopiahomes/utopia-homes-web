@@ -615,7 +615,46 @@
     if (frame.getAttribute("src") !== embed) frame.setAttribute("src", embed);
   }
 
+  // A section written on another page (placed.mjs), as it looks there. The published ones are in the
+  // page already; one placed in the draft is read from its own page of this editing copy.
+  var placedMarkup = {};
+  var lastApply = null;
+  function placedSection(id, block) {
+    var from = block.page + "/" + block.section;
+    var existing = document.querySelector('[data-stoin-added][data-stoin-section="' + CSS.escape(id) + '"]');
+    if (existing && existing.getAttribute("data-stoin-placed") === from) return existing;
+    if (existing) existing.remove();
+    if (!(from in placedMarkup)) {
+      placedMarkup[from] = null;
+      fetch("/_stoin/manifest.json")
+        .then(function (response) { return response.json(); })
+        .then(function (manifest) {
+          var item = manifest.items.find(function (entry) { return entry.key === "layout." + block.page; });
+          return fetch(item.pages[0]);
+        })
+        .then(function (response) { return response.text(); })
+        .then(function (html) {
+          var page = new DOMParser().parseFromString(html, "text/html");
+          page.querySelectorAll('link[rel="stylesheet"]').forEach(function (link) {
+            var href = link.getAttribute("href");
+            if (!document.querySelector('link[rel="stylesheet"][href="' + CSS.escape(href) + '"]')) document.head.appendChild(document.importNode(link));
+          });
+          placedMarkup[from] = page.querySelector('[data-stoin-section="' + CSS.escape(block.section) + '"]:not([data-stoin-added])');
+          if (placedMarkup[from] && lastApply) receive(lastApply);
+        })
+        .catch(function () { delete placedMarkup[from]; });
+    }
+    if (!placedMarkup[from]) return null;
+    var section = document.importNode(placedMarkup[from], true);
+    section.setAttribute("data-stoin-section", id);
+    section.setAttribute("data-stoin-added", "");
+    section.setAttribute("data-stoin-type", "placed");
+    section.setAttribute("data-stoin-placed", from);
+    return section;
+  }
+
   function addedSection(id, block) {
+    if (block.type === "placed") return placedSection(id, block);
     var existing = document.querySelector('[data-stoin-added][data-stoin-section="' + CSS.escape(id) + '"]');
     if (existing && existing.getAttribute("data-stoin-type") === block.type) return existing;
     if (existing) existing.remove();
@@ -642,7 +681,7 @@
       if (!section && added[id] && typeof added[id] === "object") {
         section = addedSection(id, added[id]);
         if (section) {
-          fillAdded(section, page, id, added[id]);
+          if (added[id].type !== "placed") fillAdded(section, page, id, added[id]);
           remember(section);
         }
       }
@@ -707,10 +746,12 @@
 
   // ---- Messages from the editor ---------------------------------------------------------------
 
-  window.addEventListener("message", function (event) {
+  window.addEventListener("message", receive);
+  function receive(event) {
     if (event.origin !== parentOrigin || event.source !== window.parent) return;
     var message = event.data;
     if (!message || typeof message !== "object" || message.stoin !== "edit") return;
+    if (message.type === "apply") lastApply = event;
 
     if (message.type === "post") {
       if (!postRoot || !message.post || typeof message.post !== "object") return;
@@ -759,7 +800,7 @@
       selected = null;
       clearHighlight();
     }
-  });
+  }
 
   window.addEventListener("pageshow", function (event) {
     if (event.persisted) announce();

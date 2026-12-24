@@ -25,6 +25,10 @@ function siteUrl() {
 // Lines and photos the owner took off the pages. With nothing off, the build never loads this.
 const { hiddenKeys, stoinHidden, textSizes } = await import("./editor/hidden.mjs");
 const hiddenIntegrations = !editMode && (hiddenKeys().length || Object.keys(textSizes()).length) ? [stoinHidden()] : [];
+// Sections shown on another page than the one they are written on (editor/placed.mjs, 2026-12-23), put
+// there before the other two steps read the pages.
+const { placedSections, stoinPlaced } = await import("./editor/placed.mjs");
+const placedIntegrations = placedSections().length ? [stoinPlaced()] : [];
 // lib/edit/wording.ts marks those lines only when this build will take the marks out again.
 if (hiddenIntegrations.length) process.env.STOIN_HIDDEN_BUILD = "1";
 
@@ -37,6 +41,7 @@ export default defineConfig({
   integrations: [
     mdx(),
     react(),
+    ...placedIntegrations,
     ...editIntegrations,
     ...hiddenIntegrations,
   ],

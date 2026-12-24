@@ -37,7 +37,7 @@ const viewEvent = { name: "property_view", properties: { propertyId: property.id
 <article class="property-page">
 <script type="application/ld+json" is:inline set:html={structuredData} />
 {!edit && <AnalyticsView event={viewEvent} client:load />}
-<Sections page="house" sections={["hero", "gallery", "details", "reviews", "photos", "guides"]}>
+<Sections page="house" repeats sections={["hero", "gallery", "details", "reviews", "photos", "guides"]}>
 <Fragment slot="hero">
   <header class="property-hero">
     <div class="property-kicker"><p class="eyebrow">Utopia stay · {property.city}, {property.state}</p><span>{property.propertyType}</span></div>

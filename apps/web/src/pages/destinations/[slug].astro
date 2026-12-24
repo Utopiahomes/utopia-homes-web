@@ -20,7 +20,7 @@ const properties = allProperties.filter((property) => property.destinationId ===
 ---
 
 <BaseLayout title={destination.seoTitle.replace(" | Utopia Homes", "")} description={destination.seoDescription} path={`/destinations/${destination.slug}`} image={destination.heroImage}>
-<Sections page="destination" sections={["hero", "season", "intro", "highlights", "story", "homes", "guides"]}>
+<Sections page="destination" repeats sections={["hero", "season", "intro", "highlights", "story", "homes", "guides"]}>
 <Fragment slot="hero">
   <PageHero eyebrow={`${destination.city}, ${destination.state}`} intro={destination.longDescription} image={destination.heroImage}>Wildwood energy.<br /><em>Cape May rhythm.</em></PageHero>
 </Fragment>

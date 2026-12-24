@@ -328,6 +328,8 @@ const addedBlock = z.discriminatedUnion("type", [
   // A film (lib/films.ts, 2026-12-01): a drawn story played while the screen holds still. Its rows are
   // its lines, in order; a film with more lines than rows keeps its own words for the rest.
   group({ type: z.literal("film"), film: z.string().regex(/^[a-z][a-z0-9-]{1,40}$/, "must be a film's name"), sign: optionalText, items: rows({ title: text }, 8) }),
+  // A section written on another page, shown here as it is (editor/placed.mjs, 2026-12-23).
+  group({ type: z.literal("placed"), page: z.string().regex(/^[a-z][\w-]{0,79}$/, "must be a page's name"), section: sectionId }),
 ]);
 export type AddedBlock = z.infer<typeof addedBlock>;
 

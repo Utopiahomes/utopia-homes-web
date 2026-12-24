@@ -313,6 +313,8 @@ export async function finishEditBuild(dist) {
       class: "wording",
       format: "layout",
       default: outline.default,
+      // This build can show a section on another page as itself (placed.mjs).
+      places: outline.places === true,
       // A hidden section breaks links that point into it, so the editor warns first.
       sections: outline.sections.map(({ anchors, ...section }) => ({ ...section, linked: anchors.some((anchor) => linkTargets.has(anchor)) })),
       source: { file: `${contentFolder}/layout.json`, kind: "layout", page: outline.page },
@@ -390,7 +392,7 @@ export async function finishEditBuild(dist) {
       kind: kindOf(uses.get(item.key)),
       class: item.class,
       ...(item.format === "markdown" ? { format: item.format, marks: item.marks } : {}),
-      ...(item.format === "layout" ? { default: item.default, sections: item.sections } : {}),
+      ...(item.format === "layout" ? { default: item.default, sections: item.sections, places: item.places } : {}),
       ...(item.format === "choice" ? { label: item.label, options: item.options } : {}),
       ...(item.format === "link" || item.format === "color" ? { label: item.label } : {}),
       ...(item.format === "order" ? item.order : {}),
