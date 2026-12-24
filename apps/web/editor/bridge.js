@@ -715,17 +715,24 @@
       }
       var order = Array.isArray(lists[name]) ? lists[name] : publishedLists[name];
       var byId = new Map(items.map(function (item) { return [item.getAttribute("data-stoin-list-item"), item]; }));
+      // What follows the items stays after them (a line of small print in the same box).
+      var next = items.length ? items[items.length - 1].nextElementSibling : null;
       order.forEach(function (id) {
         var item = byId.get(id);
         if (!item) return;
         item.hidden = false;
-        container.appendChild(item);
+        container.insertBefore(item, next);
       });
       items.forEach(function (item) {
         if (order.indexOf(item.getAttribute("data-stoin-list-item")) === -1) {
           item.hidden = true;
-          container.appendChild(item);
+          container.insertBefore(item, next);
         }
+      });
+      // Rows numbered by their place (lib/rows.ts).
+      order.forEach(function (id, index) {
+        var number = byId.get(id) && byId.get(id).querySelector("[data-stoin-row-number]");
+        if (number) number.textContent = (index < 9 ? "0" : "") + (index + 1);
       });
     });
   }

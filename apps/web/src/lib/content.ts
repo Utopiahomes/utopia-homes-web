@@ -1,5 +1,6 @@
 import type { z } from "astro/zod";
 import { markContent } from "../../editor/markers.mjs";
+import { countRows, withSpareRows } from "../../editor/rows.mjs";
 import { contentSchemas, type ContentFile } from "./content-schema";
 
 // Loads every wording file in src/site-content and stops the build with a plain message when one is wrong.
@@ -19,6 +20,9 @@ for (const path of Object.keys(jsonFiles)) {
 const hidden: string[] = JSON.parse(jsonFiles["../site-content/hidden.json"] ?? '{"keys":[]}').keys ?? [];
 const sized: string[] = Object.keys(JSON.parse(jsonFiles["../site-content/text-sizes.json"] ?? '{"sizes":{}}').sizes ?? {});
 const tagged = [...hidden, ...sized];
+
+/** How many rows each list in editor/row-lists.mjs really has; the edit copy's spare rows come after. */
+export const rowCounts: Record<string, number> = {};
 
 function load<Name extends ContentFile>(name: Name): z.infer<(typeof contentSchemas)[Name]> {
   const file = `${name}.json`;
@@ -41,7 +45,8 @@ function load<Name extends ContentFile>(name: Name): z.infer<(typeof contentSche
   const editable = import.meta.env.PUBLIC_EDIT_MODE === "1" && name !== "layout" && name !== "lists" && name !== "hidden" && name !== "text-sizes";
   // The public build tags only what the owner took off or resized; editor/hidden.mjs does the rest.
   const off = import.meta.env.PUBLIC_EDIT_MODE !== "1" && (tagged.some((key) => key.startsWith(`${name}.`)) || (name !== "layout" && raw.includes("\\n")));
-  return (editable ? markContent(name, result.data) : off ? markContent(name, result.data, new Set(tagged)) : result.data) as z.infer<(typeof contentSchemas)[Name]>;
+  Object.assign(rowCounts, countRows(name, result.data));
+  return (editable ? markContent(name, withSpareRows(name, result.data)) : off ? markContent(name, result.data, new Set(tagged)) : result.data) as z.infer<(typeof contentSchemas)[Name]>;
 }
 
 // Checked like the rest; a site without the file has nothing off.

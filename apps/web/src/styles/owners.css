@@ -5,7 +5,8 @@
 .owner-proof > div > p { max-width: 560px; font-size: 1.08rem; }
 .owner-proof dl { display: grid; grid-template-columns: repeat(3,1fr); margin: 0; border-top: 1px solid var(--line); }
 .owner-proof dl div { padding: 1.5rem 1rem 0 0; border-right: 1px solid var(--line); }
-.owner-proof dl div:last-child { border-right: 0; padding-left: 1rem; }
+/* By place, not the last one: the owner can add rows (editor/rows.mjs), and they wrap. */
+.owner-proof dl div:nth-child(3n) { border-right: 0; padding-left: 1rem; }
 .owner-proof dt { color: var(--clay); font-family: var(--font-display),Georgia,serif; font-size: clamp(1.8rem,3vw,3rem); }
 .owner-proof dd { margin: .6rem 0 0; color: var(--sage); font-size: .62rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
 
@@ -37,7 +38,8 @@
 .owner-journey > h2 em { color: #38d06f; }
 .owner-journey > ol { display: grid; grid-template-columns: repeat(3,1fr); margin: clamp(4rem,7vw,7rem) 0 0; padding: 0; list-style: none; border-top: 1px solid rgba(255,255,255,.25); }
 .owner-journey > ol > li { min-height: 330px; padding: 2rem; border-right: 1px solid rgba(255,255,255,.18); }
-.owner-journey > ol > li:last-child { border-right: 0; }
+.owner-journey > ol > li:nth-child(3n) { border-right: 0; }
+.owner-journey > ol > li:nth-child(n+4) { border-top: 1px solid rgba(255,255,255,.18); }
 .owner-journey li > span { color: #38d06f; font-size: .62rem; font-weight: 800; }
 .owner-journey h3 { margin: 5rem 0 1.25rem; }
 .owner-journey li p { color: rgba(255,255,255,.65); }
@@ -53,13 +55,14 @@
   .owner-property,.owner-property-1,.owner-property-3 { height: 75vw; }
   .owner-value-image { min-height: 70vw; }
   .owner-journey > ol { grid-template-columns: 1fr; }
+  .owner-journey > ol > li:nth-child(n+4) { border-top: 0; }
   .owner-journey > ol > li { min-height: auto; border-right: 0; border-bottom: 1px solid rgba(255,255,255,.18); }
   .owner-journey h3 { margin-top: 2.5rem; }
 }
 
 @media(max-width:620px){
   .owner-proof dl { grid-template-columns: 1fr; }
-  .owner-proof dl div,.owner-proof dl div:last-child { padding: 1.25rem 0; border-right: 0; border-bottom: 1px solid var(--line); }
+  .owner-proof dl div,.owner-proof dl div:nth-child(3n) { padding: 1.25rem 0; border-right: 0; border-bottom: 1px solid var(--line); }
   .owner-property,.owner-property-1,.owner-property-3 { height: 110vw; }
   .owner-property figcaption { right: 1.25rem; bottom: 1.25rem; left: 1.25rem; }
 }

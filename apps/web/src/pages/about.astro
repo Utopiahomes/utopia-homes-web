@@ -5,14 +5,15 @@ import Sections from "../components/Sections.astro";
 import PageHero from "../components/pages/PageHero.astro";
 import { leadershipProfiles } from "@/content";
 import { content } from "../lib/content";
+import { rowsAttributes, rowsMeta, shownRows, type RowList } from "../lib/rows";
 
 // The words and photos are in site-content/about.json, the owner's to change or take off (2026-12-24: they
 // were typed here, so nothing on this page could be edited).
 const words = content.about;
-const people = [
-  { id: "leadership-ray", href: "/about/ray", words: words.ray },
-  { id: "leadership-meghan", href: "/about/meghan", words: words.meghan },
-].map((person) => ({ ...person, profile: leadershipProfiles.find((p) => p.id === person.id)! }));
+const people: { id: string; href: string; list: RowList; words: typeof words.ray }[] = [
+  { id: "leadership-ray", list: "businesses-ray", href: "/about/ray", words: words.ray },
+  { id: "leadership-meghan", list: "businesses-meghan", href: "/about/meghan", words: words.meghan },
+];
 ---
 
 <BaseLayout title="About Utopia" description="Meet Ray and Meghan DeLuca, the owners behind Utopia Homes." path="/about">
@@ -24,15 +25,16 @@ const people = [
 </Fragment>
 <Fragment slot="owners">
   <section class="about-people" aria-label="The owners">
-    {people.map(({ href, words, profile }) => (
+    {people.map(({ id, href, list, words }) => (
       <a href={href} class="about-person-card">
         <div class="about-person-image">
           <img class="next-fill" src={words.photo} alt={words.photoAlt} width="720" height="540" loading="lazy" decoding="async" />
         </div>
         <div class="about-person-copy">
           <p class="eyebrow">{words.eyebrow}</p>
-          <h2>{profile.name}</h2>
-          <ul>{words.businesses.map((b) => <li>{b}</li>)}</ul>
+          <h2>{leadershipProfiles.find((p) => p.id === id)!.name}</h2>
+          {rowsMeta(list, words.businesses) && <template data-stoin-list-meta={rowsMeta(list, words.businesses)}></template>}
+          <ul {...rowsAttributes(list)}>{shownRows(list, words.businesses).map(({ row, attributes }) => <li {...attributes}>{row}</li>)}</ul>
           <span class="text-link">{words.link} <span aria-hidden="true">→</span></span>
         </div>
       </a>

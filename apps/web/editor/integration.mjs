@@ -5,6 +5,7 @@ import { fileURLToPath } from "node:url";
 
 import { hiddenFile, hiddenKeys, sizesFile, textSizes } from "./hidden.mjs";
 import { itemKey, stripMarkers } from "./markers.mjs";
+import { withSpareRows } from "./rows.mjs";
 import { stoinBlocks } from "./remark-blocks.mjs";
 import { decodeEntities, sha256, transformHtml } from "./transform-html.mjs";
 
@@ -101,7 +102,7 @@ export async function readContentItems(directory = contentDirectory) {
         for (const [name, item] of Object.entries(value)) walk(item, [...pointer, name]);
       }
     };
-    walk(JSON.parse(await readFile(join(directory, fileName), "utf8")), []);
+    walk(withSpareRows(file, JSON.parse(await readFile(join(directory, fileName), "utf8"))), []);
   }
   if (directory === contentDirectory) for (const item of await readArticleItems()) items.set(item.key, item);
   return items;
@@ -322,14 +323,15 @@ export async function finishEditBuild(dist) {
     uses.set(key, { kinds: new Set(["layout"]), pages: new Set([path]) });
   }
   const savedLists = JSON.parse(await readFile(join(contentDirectory, "lists.json"), "utf8"));
-  for (const [list, { label, min, max, choices, pages: listPages }] of lists) {
+  for (const [list, { label, min, max, rows, choices, default: shownByDefault, pages: listPages }] of lists) {
     const key = `list.${list}`;
     items.set(key, {
       key,
-      value: JSON.stringify(savedLists[list] ?? []),
+      // A list with no entry yet (rows.mjs) shows its default.
+      value: JSON.stringify(savedLists[list] ?? shownByDefault ?? []),
       class: "wording",
       format: "order",
-      order: { label, min, max, choices },
+      order: { label, min, max, choices, ...(rows ? { rows } : {}) },
       source: { file: `${contentFolder}/lists.json`, kind: "order", list },
     });
     uses.set(key, { kinds: new Set(["order"]), pages: listPages });

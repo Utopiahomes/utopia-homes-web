@@ -20,6 +20,7 @@
 import { randomBytes } from "node:crypto";
 import { readdirSync, readFileSync, realpathSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { basename, dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
+import { rowLists, writeSpareRows } from "../apps/web/editor/rows.mjs";
 
 const root = resolve(import.meta.dirname, "..");
 const contentDirectory = join(root, "apps", "web", "src", "site-content");
@@ -428,7 +429,10 @@ function checkEdit(edit, files) {
   if (file.type === "lists") {
     if (source.kind !== "order" || typeof source.list !== "string" || !/^[\w-]+$/.test(source.list)) throw new Error("an order edit names one list");
     entry.layout ??= JSON.parse(entry.text);
-    if (JSON.stringify(entry.layout[source.list] ?? []) !== edit.previous) throw new Error("the published order has changed");
+    // A list written in the site's code has no entry until its first change: the editor then sent
+    // every row as previous (editor/rows.mjs). Any other missing list is an empty one.
+    const fresh = rowLists[source.list] && (entry.layout[source.list] === undefined || entry.started?.has(source.list));
+    if (!fresh && JSON.stringify(entry.layout[source.list] ?? []) !== edit.previous) throw new Error("the published order has changed");
     let next;
     try {
       next = JSON.parse(edit.value);
@@ -503,6 +507,31 @@ function writeAll(contents) {
   }
 }
 
+/** The spare rows these edits use, written into the wording files (editor/rows.mjs). */
+function addRows(edits, files) {
+  const read = new Map();
+  const started = new Set();
+  const grown = writeSpareRows(
+    edits.filter((edit) => edit && typeof edit === "object"),
+    (name) => {
+      if (!read.has(name)) read.set(name, JSON.parse(readFileSync(join(contentDirectory, `${name}.json`), "utf8")));
+      return read.get(name);
+    },
+    (name, ids) => {
+      const saved = jsonEntry(files, listsFile);
+      if (saved[name] !== undefined) return;
+      saved[name] = ids;
+      started.add(name);
+      files.get(resolveFile(listsFile).fullPath).started = started;
+    },
+  );
+  for (const name of grown) {
+    const file = resolveFile(`apps/web/src/site-content/${name}.json`);
+    const original = readFileSync(file.fullPath, "utf8");
+    files.set(file.fullPath, { file, original, text: `${JSON.stringify(read.get(name), null, 2)}\n`, changes: [], layout: null });
+  }
+}
+
 async function main() {
   let input = "";
   for await (const chunk of process.stdin) input += chunk;
@@ -519,6 +548,12 @@ async function main() {
 
   const files = new Map();
   const failed = [];
+  // New rows of a list written in the site's code go in the file first, so their wording has a place.
+  try {
+    addRows(edits, files);
+  } catch (error) {
+    return finish({ ok: false, failed: [{ index: null, reason: error.message }] }, 1);
+  }
   edits.forEach((edit, index) => {
     try {
       checkEdit(edit, files);
@@ -528,7 +563,7 @@ async function main() {
   });
   if (failed.length > 0) return finish({ ok: false, failed }, 1);
 
-  const contents = [...files].map(([path, entry]) => [path, applyChanges(entry)]).filter(([path, text]) => text !== files.get(path).text);
+  const contents = [...files].map(([path, entry]) => [path, applyChanges(entry)]).filter(([path, text]) => text !== (files.get(path).original ?? files.get(path).text));
   try {
     writeAll(contents);
   } catch (error) {

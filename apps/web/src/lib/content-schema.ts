@@ -46,6 +46,10 @@ export const storyMoves = ["still", "sideways"] as const;
 const list = <Item extends z.ZodType>(item: Item, length: number) =>
   z.array(item).length(length, `must keep exactly ${length} items`);
 
+// Rows the owner adds to, takes out and reorders (editor/row-lists.mjs names each such list). A row
+// taken out stays in the file, so this is how many are kept, not how many show.
+const ownRows = <Item extends z.ZodType>(item: Item) => z.array(item).min(1, "must keep at least one row").max(40, "must have up to 40 rows");
+
 // Sections the owner can add in the editor. Stoin's editor reads this list from the edit copy, so the
 // catalog lives here with the site: fields are text, photo or link.
 export const blockCatalog = [
@@ -436,8 +440,8 @@ export const contentSchemas = {
   // couldn't change one of them.
   "about": group({
     hero: group({ eyebrow: text, intro: text, titleLine1: text, titleLine2: text }),
-    ray: group({ eyebrow: text, photo, photoAlt: text, businesses: list(text, 3), link: text }),
-    meghan: group({ eyebrow: text, photo, photoAlt: text, businesses: list(text, 2), link: text }),
+    ray: group({ eyebrow: text, photo, photoAlt: text, businesses: ownRows(text), link: text }),
+    meghan: group({ eyebrow: text, photo, photoAlt: text, businesses: ownRows(text), link: text }),
     statement: group({ mark: text, title: text, titleEmphasis: text, text, link: text }),
   }),
   "about-ray": group({
@@ -448,14 +452,14 @@ export const contentSchemas = {
   }),
   "about-meghan": group({
     hero: group({ eyebrow: text, intro: text, titleLine1: text, titleLine2: text, photo, photoAlt: text }),
-    stats: group({ items: list(group({ value: text, label: text }), 4), source: text }),
+    stats: group({ items: ownRows(group({ value: text, label: text })), source: text }),
     callout: group({ text }),
     chapters: list(group({
       years: text, place: text, title: text, paragraphs: z.array(text).min(1).max(4), guestsSaid: text, reviews: text,
       images: z.array(group({ photo, photoAlt: text })).min(1).max(4),
     }), 4),
     today: group({ eyebrow: text, title: text, text }),
-    beyond: group({ eyebrow: text, title: text, text, stats: list(group({ value: text, label: text }), 2) }),
+    beyond: group({ eyebrow: text, title: text, text, stats: ownRows(group({ value: text, label: text })) }),
     statement: group({ mark: text, title: text, titleEmphasis: text, text, link: text }),
   }),
   "contact": group({
@@ -469,11 +473,11 @@ export const contentSchemas = {
   "list-your-home": group({
     hero: group({ eyebrow: text, intro: text, titleLine1: text, titleLine2: text, button: text, photo, photoAlt: text }),
     management: group({ title: text, designBefore: text, designLink: text, designAfter: text, callBefore: text, callLink: text, callAfter: text }),
-    proof: group({ eyebrow: text, titleLine1: text, titleLine2: text, text, facts: list(group({ title: text, text }), 3) }),
+    proof: group({ eyebrow: text, titleLine1: text, titleLine2: text, text, facts: ownRows(group({ title: text, text })) }),
     collection: group({ eyebrow: text, titleLine1: text, titleLine2: text }),
-    model: group({ photo, photoAlt: text, eyebrow: text, titleLine1: text, titleLine2: text, points: list(group({ title: text, text }), 4) }),
+    model: group({ photo, photoAlt: text, eyebrow: text, titleLine1: text, titleLine2: text, points: ownRows(group({ title: text, text })) }),
     difference: group({ photo, photoAlt: text, insetPhoto: photo, insetPhotoAlt: text, beats: list(group({ eyebrow: text, title: text, text }), 2) }),
-    journey: group({ eyebrow: text, titleLine1: text, titleLine2: text, points: list(group({ title: text, text }), 3) }),
+    journey: group({ eyebrow: text, titleLine1: text, titleLine2: text, points: ownRows(group({ title: text, text })) }),
     questions: group({ eyebrow: text, title: text }),
   }),
   "house-page": group({

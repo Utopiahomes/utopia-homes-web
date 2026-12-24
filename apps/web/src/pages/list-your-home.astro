@@ -9,6 +9,7 @@ import { LeadForm } from "@/components/forms/LeadForm";
 import { ImmersiveScrollStory } from "@/components/ImmersiveScrollStory";
 import { cms } from "@/lib/cms";
 import { content } from "../lib/content";
+import { rowsAttributes, rowsMeta, shownRows } from "../lib/rows";
 
 // The words and photos are in site-content/list-your-home.json, the owner's to change or take off (2026-12-24: they
 // were typed here, so nothing on this page could be edited).
@@ -49,7 +50,7 @@ const sectionIds = ["hero", "management", "proof", "collection", "model", "diffe
   <section class="owner-proof">
     <p class="eyebrow">{words.proof.eyebrow}</p>
     <h2>{words.proof.titleLine1}<br /><em>{words.proof.titleLine2}</em></h2>
-    <div><p>{words.proof.text}</p><dl>{words.proof.facts.map((fact) => <div><dt>{fact.title}</dt><dd>{fact.text}</dd></div>)}</dl></div>
+    <div><p>{words.proof.text}</p>{rowsMeta("facts-proof", words.proof.facts) && <template data-stoin-list-meta={rowsMeta("facts-proof", words.proof.facts)}></template>}<dl {...rowsAttributes("facts-proof")}>{shownRows("facts-proof", words.proof.facts).map(({ row: fact, attributes }) => <div {...attributes}><dt>{fact.title}</dt><dd>{fact.text}</dd></div>)}</dl></div>
   </section>
 </Fragment>
 <Fragment slot="collection">
@@ -61,7 +62,7 @@ const sectionIds = ["hero", "management", "proof", "collection", "model", "diffe
 <Fragment slot="model">
   <section class="owner-value" aria-labelledby="owner-model-title">
     <div class="owner-value-image"><img class="next-fill" src={words.model.photo} alt={words.model.photoAlt} width="900" height="900" loading="lazy" decoding="async" /></div>
-    <div class="owner-value-copy"><p class="eyebrow">{words.model.eyebrow}</p><h2 id="owner-model-title">{words.model.titleLine1}<br /><em>{words.model.titleLine2}</em></h2><ol>{words.model.points.map((point, index) => <li><span>{String(index + 1).padStart(2, "0")}</span><div><h3>{point.title}</h3><p>{point.text}</p></div></li>)}</ol></div>
+    <div class="owner-value-copy"><p class="eyebrow">{words.model.eyebrow}</p><h2 id="owner-model-title">{words.model.titleLine1}<br /><em>{words.model.titleLine2}</em></h2>{rowsMeta("points-model", words.model.points) && <template data-stoin-list-meta={rowsMeta("points-model", words.model.points)}></template>}<ol {...rowsAttributes("points-model")}>{shownRows("points-model", words.model.points).map(({ row: point, number, attributes }) => <li {...attributes}><span data-stoin-row-number={edit ? "" : undefined}>{number}</span><div><h3>{point.title}</h3><p>{point.text}</p></div></li>)}</ol></div>
   </section>
 </Fragment>
 <Fragment slot="difference">
@@ -76,7 +77,7 @@ const sectionIds = ["hero", "management", "proof", "collection", "model", "diffe
 <Fragment slot="journey">
   <section class="owner-journey">
     <p class="eyebrow eyebrow-light">{words.journey.eyebrow}</p><h2>{words.journey.titleLine1}<br /><em>{words.journey.titleLine2}</em></h2>
-    <ol>{words.journey.points.map((point, index) => <li><span>{String(index + 1).padStart(2, "0")}</span><div><h3>{point.title}</h3><p>{point.text}</p></div></li>)}</ol>
+    {rowsMeta("points-journey", words.journey.points) && <template data-stoin-list-meta={rowsMeta("points-journey", words.journey.points)}></template>}<ol {...rowsAttributes("points-journey")}>{shownRows("points-journey", words.journey.points).map(({ row: point, number, attributes }) => <li {...attributes}><span data-stoin-row-number={edit ? "" : undefined}>{number}</span><div><h3>{point.title}</h3><p>{point.text}</p></div></li>)}</ol>
   </section>
 </Fragment>
 <Fragment slot="form">

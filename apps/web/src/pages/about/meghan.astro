@@ -5,6 +5,7 @@ import Sections from "../../components/Sections.astro";
 import PageHero from "../../components/pages/PageHero.astro";
 import { properties } from "@/content";
 import { content } from "../../lib/content";
+import { rowsAttributes, rowsMeta, shownRows } from "../../lib/rows";
 
 // The words and photos are in site-content/about-meghan.json, the owner's to change or take off
 // (2026-12-24). The facts came from Meghan's own Airbnb host record (export of 2026-09-24): listing titles,
@@ -28,11 +29,12 @@ const heroImage = { src: words.hero.photo, alt: words.hero.photoAlt };
   </PageHero>
 </Fragment>
 <Fragment slot="stats">
-  <section class="meghan-stats" aria-label="Meghan’s hosting in numbers">
-    {words.stats.items.map((s) => (
-      <div><strong>{s.value}</strong><span>{s.label}</span></div>
+  <section class="meghan-stats" aria-label="Meghan’s hosting in numbers" {...rowsAttributes("items-stats")}>
+    {shownRows("items-stats", words.stats.items).map(({ row: s, attributes }) => (
+      <div {...attributes}><strong>{s.value}</strong><span>{s.label}</span></div>
     ))}
     <p class="meghan-stats-source">{words.stats.source}</p>
+    {rowsMeta("items-stats", words.stats.items) && <template data-stoin-list-meta={rowsMeta("items-stats", words.stats.items)}></template>}
   </section>
 </Fragment>
 <Fragment slot="callout">
@@ -95,9 +97,10 @@ const heroImage = { src: words.hero.photo, alt: words.hero.photoAlt };
       <h2>{words.beyond.title}</h2>
       <p>{words.beyond.text}</p>
     </div>
-    <div class="meghan-beyond-stats">
-      {words.beyond.stats.map((s) => (
-        <div><strong>{s.value}</strong><span>{s.label}</span></div>
+    {rowsMeta("stats-beyond", words.beyond.stats) && <template data-stoin-list-meta={rowsMeta("stats-beyond", words.beyond.stats)}></template>}
+    <div class="meghan-beyond-stats" {...rowsAttributes("stats-beyond")}>
+      {shownRows("stats-beyond", words.beyond.stats).map(({ row: s, attributes }) => (
+        <div {...attributes}><strong>{s.value}</strong><span>{s.label}</span></div>
       ))}
     </div>
   </section>
