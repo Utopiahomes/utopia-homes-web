@@ -25,6 +25,8 @@ function siteUrl() {
 // Lines and photos the owner took off the pages. With nothing off, the build never loads this.
 const { hiddenKeys, stoinHidden, textSizes } = await import("./editor/hidden.mjs");
 const hiddenIntegrations = !editMode && (hiddenKeys().length || Object.keys(textSizes()).length) ? [stoinHidden()] : [];
+// lib/edit/wording.ts marks those lines only when this build will take the marks out again.
+if (hiddenIntegrations.length) process.env.STOIN_HIDDEN_BUILD = "1";
 
 export default defineConfig({
   output: "static",

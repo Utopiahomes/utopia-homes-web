@@ -50,6 +50,11 @@ test("one wording gets smaller or larger, with its bold and links", () => {
   assert.equal(cutHidden(`<div><p><span data-stoin-sized="a.b">Go <b>now</b></span></p><i>x</i></div>`, ["a.b"], sizes).html, "<div><i>x</i></div>");
 });
 
+test("words React draws again in the browser are left to its component", () => {
+  const island = `<astro-island props="${mark("a.t", "Hi")}"><h1>${mark("a.t", "Hi")}</h1></astro-island>`;
+  assert.equal(cut(`<div>${island}<p>${mark("a.p", "Off")}</p></div>`, "a.t", "a.p"), '<div><astro-island props="Hi"><h1>Hi</h1></astro-island></div>');
+});
+
 test("the public build marks only what is off", () => {
   const data = markContent("home", { hero: { title: "One", text: "Two" } }, new Set(["home.hero.text"]));
   assert.equal(data.hero.title, "One");

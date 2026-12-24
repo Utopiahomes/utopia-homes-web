@@ -162,6 +162,23 @@ export function cutHidden(html, keys, sizes = {}) {
       node.comment = stripMarkers(node.comment);
       return;
     }
+    // React draws an island again in the browser from its own copy of the words, so a line cut here
+    // would come back. Its component leaves the line out itself (lib/edit/wording.ts isOff); here
+    // only the marks go. A line hidden there is listed as "not drawn" in the build log, which is true.
+    if (node.name === "astro-island") {
+      const strip = (inner) => {
+        if (inner.text !== undefined) {
+          for (const part of splitMarked(inner.text).parts) if (part.key && sizes[part.key]) cut.add(part.key);
+          inner.text = stripMarkers(inner.text);
+        }
+        if (inner.comment !== undefined) inner.comment = stripMarkers(inner.comment);
+        if (inner.raw !== undefined) inner.raw = stripMarkers(inner.raw);
+        if (inner.open) inner.open = stripMarkers(inner.open);
+        for (const child of inner.children ?? []) strip(child);
+      };
+      strip(node);
+      return;
+    }
     if (node.raw !== undefined && hasMarkers(node.raw)) {
       const clean = stripMarkers(node.raw);
       if (node.name === "script" || node.name === "style") hashes.set(sha256(node.raw), sha256(clean));

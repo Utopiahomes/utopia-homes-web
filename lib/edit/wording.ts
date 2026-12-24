@@ -1,5 +1,7 @@
 import home from "../../apps/web/src/site-content/home.json" with { type: "json" };
 import housePage from "../../apps/web/src/site-content/house-page.json" with { type: "json" };
+import hiddenFile from "../../apps/web/src/site-content/hidden.json" with { type: "json" };
+import sizesFile from "../../apps/web/src/site-content/text-sizes.json" with { type: "json" };
 import stays from "../../apps/web/src/site-content/stays.json" with { type: "json" };
 import { markContent } from "./markers.js";
 
@@ -18,7 +20,26 @@ export const wordingFiles = {
   stays: { data: stays, file: "content/site-content/stays.json" },
 } as const;
 
-const marked = <T,>(name: string, data: T): T => (editMode ? markContent(name, data) : data);
+const hidden: string[] = hiddenFile.keys;
+const sizes: Record<string, number> = sizesFile.sizes;
+// What the owner took off the pages or resized (Stoin decision D16, 2026-12-23) is marked in the public
+// build too, so apps/web/editor/hidden.mjs can cut it out of the finished pages. Most of this site's
+// wording comes through here, not lib/content.ts, so without it 33 of 59 lines stayed on the page.
+// Only in that build (astro.config.mjs sets the name): the API functions and the browser read these
+// files too, and nothing would take the marks out again there.
+const tagged = new Set([...hidden, ...Object.keys(sizes)]);
+const publicMarks = !editMode && tagged.size > 0 && typeof window === "undefined" && process.env.STOIN_HIDDEN_BUILD === "1";
+
+const marked = <T,>(name: string, data: T): T => (editMode ? markContent(name, data) : publicMarks ? markContent(name, data, tagged) : data);
+
+/** For a part React draws again in the browser: cutting its HTML isn't enough, so it leaves the line
+ * out itself. In the editing copy everything is drawn, and the editor fades what is off. */
+export const isOff = (key: string) => !editMode && hidden.includes(key);
+/** The size class of a resized line (hidden.mjs writes its CSS), or undefined. */
+export const sizeClassOf = (key: string) => {
+  const step = editMode ? 0 : (sizes[key] ?? 0);
+  return step ? `stoin-size-${step < 0 ? "down" : "up"}${Math.abs(step)}` : undefined;
+};
 
 export const wording = {
   home: marked("home", home),
