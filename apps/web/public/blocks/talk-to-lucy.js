@@ -35,6 +35,10 @@
   var site = host.getAttribute("data-site") || "";
   var topRight = host.getAttribute("data-position") === "top-right";
   var below = host.getAttribute("data-below") || "";
+  // A site owner asked on 15 Dec 2026 to resize the synth's box, and nothing could. data-size "small"
+  // or "large" sizes the button and the box it opens; a visitor can still drag the open box's corner.
+  // Set as properties, like the colours: the CSS text must stay the one the site allows.
+  var size = { small: { scale: "0.72", width: 400, height: 580 }, large: { scale: "1.2", width: 640, height: 900 } }[host.getAttribute("data-size")];
   var label = host.getAttribute("data-label") || "Talk with Lucy";
   var status = host.getAttribute("data-status") || "Online now";
   var face = host.getAttribute("data-face") || app + "/synths/lucy/idle-01.mp4";
@@ -135,6 +139,10 @@
   style.textContent = CSS;
   document.head.appendChild(style);
   var button = el("button", "st-btn");
+  if (size) {
+    button.style.scale = size.scale;
+    button.style.transformOrigin = topRight ? "top right" : "bottom right";
+  }
   button.type = "button";
   button.setAttribute("aria-label", label);
   var round = el("span", "st-face");
@@ -774,6 +782,10 @@
       panel.classList.add("st-phone");
       document.documentElement.classList.add("st-phone-on");
     } else if (topRight) panel.classList.add("st-top");
+    if (size && !panel.classList.contains("st-docked") && !isPhone()) {
+      panel.style.width = "min(" + size.width + "px, calc(100vw - 36px))";
+      panel.style.height = "min(" + size.height + "px, calc(100vh - 18px - " + (topRight ? "var(--st-top, 96px)" : "18px") + "))";
+    }
     document.documentElement.classList.add("st-talking");
     panel.setAttribute("role", "dialog");
     var title = !site && window.StoinSynth ? "Talk with " + window.StoinSynth.name : label;
@@ -801,6 +813,8 @@
       event.preventDefault();
       panel.classList.toggle("st-wide");
       wide.textContent = panel.classList.contains("st-wide") ? "Smaller" : "Bigger";
+      // The owner's own size (data-size) is set on the box, so it steps aside for "Bigger".
+      if (size && !panel.style.left) panel.style.width = panel.classList.contains("st-wide") ? "" : "min(" + size.width + "px, calc(100vw - 36px))";
     });
     var own = el("a", "st-own", "Own tab");
     own.href = talkUrl(true);

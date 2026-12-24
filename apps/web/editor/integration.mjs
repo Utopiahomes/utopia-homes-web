@@ -346,6 +346,14 @@ export async function finishEditBuild(dist) {
     position.options = [{ value: "top-right", label: "Top right" }, { value: "bottom-right", label: "Bottom right" }];
     uses.set("site.talkPosition", { kinds: new Set(["choice"]), pages: new Set(pages.map((page) => page.path)) });
   }
+  // How big the synth's box is (2026-12-24: an owner asked to resize it and nothing could).
+  const boxSize = items.get("site.talkSize");
+  if (boxSize) {
+    boxSize.format = "choice";
+    boxSize.label = "Size of the synth's box (the box shows on the website, not here)";
+    boxSize.options = [{ value: "small", label: "Small" }, { value: "standard", label: "Standard" }, { value: "large", label: "Large" }];
+    uses.set("site.talkSize", { kinds: new Set(["choice"]), pages: new Set(pages.map((page) => page.path)) });
+  }
   // A page the owner added (pages.json, 2026-11-27): whether it is live or a draft, and whether it
   // is in the menu, are settings with fixed options in Page details, on that page.
   for (const item of items.values()) {

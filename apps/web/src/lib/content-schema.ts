@@ -385,6 +385,8 @@ export const contentSchemas = {
     skipLink: text,
     // Where the synth's box sits (2026-11-26): editable in the editor's Page details tab.
     talkPosition: z.enum(["top-right", "bottom-right"]),
+    // How big it is (2026-12-24, an owner's ask). Optional: a site without it has the standard size.
+    talkSize: z.enum(["small", "standard", "large"]).optional(),
     talkLabel: text,
     talkStatus: text,
   }),
