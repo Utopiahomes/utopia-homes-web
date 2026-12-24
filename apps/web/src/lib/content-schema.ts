@@ -413,17 +413,23 @@ export const contentSchemas = {
       eyebrow: text,
       titleLine1: text,
       titleLine2: text,
+      photo,
+      photoAlt: text,
     }),
     owners: group({
       eyebrow: text,
       title: text,
       text: text,
       link: text,
+      photo,
+      photoAlt: text,
     }),
     design: group({
       eyebrow: text,
       title: text,
       link: text,
+      photo,
+      photoAlt: text,
     }),
   }),
   "house-page": group({

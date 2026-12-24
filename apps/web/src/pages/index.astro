@@ -12,11 +12,8 @@ const properties = await cms.getProperties();
 const homes = properties.map(stayFacts);
 const guests = homes.map((home) => home.guests);
 const description = `Book direct at large vacation homes for ${Math.min(...guests)} to ${Math.max(...guests)} guests in ${listOf(homes.map((home) => home.city))}, NJ. Dogs welcome. We also manage and design vacation rentals.`;
-const gatheringProperty = properties.find(({ slug }) => slug === "central-ave-socialization") ?? properties[0];
-const gatheringImage = gatheringProperty.gallery.find(({ category }) => category === "gathering") ?? gatheringProperty.heroImage;
-const interiorsProperty = properties.find(({ slug }) => slug === "the-shamrock") ?? properties[2] ?? properties[0];
-const interiorsImage = interiorsProperty.gallery.find(({ category }) => category === "details") ?? interiorsProperty.gallery[1] ?? interiorsProperty.heroImage;
-const ownersProperty = properties.find(({ slug }) => slug === "buttercup-beauty") ?? properties[0];
+// The photos below the homes are the owner's to change or take off (2026-12-24: they were picked here
+// from the homes' galleries, so "take the photo in this section off" had nothing to work on).
 const words = content.home;
 const edit = import.meta.env.PUBLIC_EDIT_MODE === "1";
 ---
@@ -52,7 +49,7 @@ const edit = import.meta.env.PUBLIC_EDIT_MODE === "1";
 </Fragment>
 <Fragment slot="gathering">
   <section class="home-gathering" aria-labelledby="home-gathering-title">
-    <img class="next-fill" src={gatheringImage.src} alt={gatheringImage.alt} loading="lazy" decoding="async" />
+    <img class="next-fill" src={words.gathering.photo} alt={words.gathering.photoAlt} width="1440" height="900" loading="lazy" decoding="async" />
     <div class="home-gathering-wash"></div>
     <div><p class="eyebrow eyebrow-light">{words.gathering.eyebrow}</p><h2 id="home-gathering-title">{words.gathering.titleLine1}<br /><em>{words.gathering.titleLine2}</em></h2></div>
   </section>
@@ -60,12 +57,12 @@ const edit = import.meta.env.PUBLIC_EDIT_MODE === "1";
 <Fragment slot="pathways">
   <section class="home-pathways" aria-label="Work with Utopia">
     <article>
-      <div class="home-pathway-image"><img class="next-fill" src={ownersProperty.heroImage.src} alt={ownersProperty.heroImage.alt} loading="lazy" decoding="async" /></div>
+      <div class="home-pathway-image"><img class="next-fill" src={words.owners.photo} alt={words.owners.photoAlt} width="720" height="600" loading="lazy" decoding="async" /></div>
       <div class="home-pathway-copy"><p class="eyebrow">{words.owners.eyebrow}</p><h2>{words.owners.title}</h2><p>{words.owners.text}</p><a class="text-link" href="/list-your-home">{words.owners.link} <span aria-hidden="true">→</span></a> <a class="text-link" href="https://cal.com/stoin/utopia-homes-call">Book a call <span aria-hidden="true">→</span></a></div>
     </article>
     <article>
       <div class="home-pathway-copy"><p class="eyebrow">{words.design.eyebrow}</p><h2>{words.design.title}</h2><a class="text-link" href="/design">{words.design.link} <span aria-hidden="true">→</span></a></div>
-      <div class="home-pathway-image"><img class="next-fill" src={interiorsImage.src} alt={interiorsImage.alt} loading="lazy" decoding="async" /></div>
+      <div class="home-pathway-image"><img class="next-fill" src={words.design.photo} alt={words.design.photoAlt} width="720" height="600" loading="lazy" decoding="async" /></div>
     </article>
   </section>
 </Fragment>

@@ -18,17 +18,23 @@
   "gathering": {
     "eyebrow": "The house is part of the trip",
     "titleLine1": "Built for getting",
-    "titleLine2": "people together."
+    "titleLine2": "people together.",
+    "photo": "/images/central-ave/29.webp",
+    "photoAlt": "Oversized sectional anchoring the main living room"
   },
   "owners": {
     "eyebrow": "For owners",
     "title": "Own a vacation home?",
     "text": "We can make it work harder without making it another job.",
-    "link": "Learn about Utopia management"
+    "link": "Learn about Utopia management",
+    "photo": "/images/buttercup/01.webp",
+    "photoAlt": "Front exterior and welcoming entrance of Buttercup Beauty"
   },
   "design": {
     "eyebrow": "Utopia Design",
     "title": "Homes with character perform differently.",
-    "link": "Explore Utopia Design"
+    "link": "Explore Utopia Design",
+    "photo": "/images/shamrock/gallery/11.webp",
+    "photoAlt": "Upper hallway connecting The Shamrock’s distinctive rooms"
   }
 }
