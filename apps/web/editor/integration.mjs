@@ -392,6 +392,8 @@ export async function finishEditBuild(dist) {
       kind: kindOf(uses.get(item.key)),
       class: item.class,
       ...(item.format === "markdown" ? { format: item.format, marks: item.marks } : {}),
+      // This build can also take a line of a section added in the editor off (content.ts marks it).
+      ...(item.key === "hidden" ? { added: true } : {}),
       ...(item.format === "layout" ? { default: item.default, sections: item.sections, places: item.places } : {}),
       ...(item.format === "choice" ? { label: item.label, options: item.options } : {}),
       ...(item.format === "link" || item.format === "color" ? { label: item.label } : {}),
