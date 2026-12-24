@@ -21,7 +21,7 @@ export const wordingFiles = {
 } as const;
 
 const hidden: string[] = hiddenFile.keys;
-const sizes: Record<string, number> = sizesFile.sizes;
+const sizes: Record<string, number | string> = sizesFile.sizes;
 // What the owner took off the pages or resized (Stoin decision D16, 2026-12-23) is marked in the public
 // build too, so apps/web/editor/hidden.mjs can cut it out of the finished pages. Most of this site's
 // wording comes through here, not lib/content.ts, so without it 33 of 59 lines stayed on the page.
@@ -35,10 +35,11 @@ const marked = <T,>(name: string, data: T): T => (editMode ? markContent(name, d
 /** For a part React draws again in the browser: cutting its HTML isn't enough, so it leaves the line
  * out itself. In the editing copy everything is drawn, and the editor fades what is off. */
 export const isOff = (key: string) => !editMode && hidden.includes(key);
-/** The size class of a resized line (hidden.mjs writes its CSS), or undefined. */
+/** The class of a resized or bold line (hidden.mjs writes its CSS, and has the same rule), or undefined. */
 export const sizeClassOf = (key: string) => {
-  const step = editMode ? 0 : (sizes[key] ?? 0);
-  return step ? `stoin-size-${step < 0 ? "down" : "up"}${Math.abs(step)}` : undefined;
+  const look = editMode ? 0 : (sizes[key] ?? 0);
+  const step = typeof look === "string" ? Number(look.slice(1)) || 0 : look;
+  return [step ? `stoin-size-${step < 0 ? "down" : "up"}${Math.abs(step)}` : "", typeof look === "string" ? "stoin-size-bold" : ""].filter(Boolean).join(" ") || undefined;
 };
 
 export const wording = {

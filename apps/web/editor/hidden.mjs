@@ -38,8 +38,14 @@ export function hiddenKeys(path = hiddenPath) {
 export const sizesFile = "apps/web/src/site-content/text-sizes.json";
 const sizesPath = fileURLToPath(new URL("../src/site-content/text-sizes.json", import.meta.url));
 const sizeCss = { "-2": ".7em", "-1": ".84em", 1: "1.2em", 2: "1.45em" };
-const sizeClass = (step) => `stoin-size-${step < 0 ? "down" : "up"}${Math.abs(step)}`;
-export const sizesCss = Object.entries(sizeCss).map(([step, size]) => `.${sizeClass(Number(step))}{font-size:${size}}`).join("\n");
+// Bold is in the same file (2026-12-24: asked for bold, the editor typed ** into the line, which the page
+// showed as typed): "b", or "b" and the size step after it ("b1"). "bolder", so a heading that is
+// already bold never gets lighter.
+export const sizeClass = (look) => {
+  const step = typeof look === "string" ? Number(look.slice(1)) || 0 : look;
+  return [step ? `stoin-size-${step < 0 ? "down" : "up"}${Math.abs(step)}` : "", typeof look === "string" ? "stoin-size-bold" : ""].filter(Boolean).join(" ");
+};
+export const sizesCss = [...Object.entries(sizeCss).map(([step, size]) => `.${sizeClass(Number(step))}{font-size:${size}}`), ".stoin-size-bold{font-weight:bolder}"].join("\n");
 
 export function textSizes(path = sizesPath) {
   let text;

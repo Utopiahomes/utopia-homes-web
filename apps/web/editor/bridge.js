@@ -732,8 +732,12 @@
   function applySizes(sizes) {
     document.querySelectorAll(keySelector).forEach(function (element) {
       var key = element.getAttribute("data-stoin-key");
-      var size = SIZES[sizes[key]];
+      // A bold line is "b", or "b" and its step ("b1").
+      var look = sizes[key], bold = typeof look === "string";
+      var size = SIZES[bold ? look.slice(1) : look];
       element.style.removeProperty("font-size");
+      element.style.removeProperty("font-weight");
+      if (bold) element.style.setProperty("font-weight", "bolder", "important");
       if (!size) return;
       // An added section's key is on the heading itself, not on a span in it, so its step is taken from
       // the heading's own size; as it stands, "em" would mean the text around it.

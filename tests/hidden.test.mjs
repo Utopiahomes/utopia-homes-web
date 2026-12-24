@@ -43,6 +43,12 @@ test("everything else in the page is written back as it was", () => {
   assert.equal(cut(html + `<p>${mark("a.t", "Off")}</p>`, "a.t"), html);
 });
 
+test("one wording gets bold, at its own size or another", () => {
+  const sizes = { "a.t": "b", "a.b": "b1" };
+  assert.equal(cutHidden(`<p>${mark("a.t", "Bold")} and ${mark("a.o", "own")}</p>`, [], sizes).html, '<p><span class="stoin-size-bold">Bold</span> and own</p>');
+  assert.equal(cutHidden(`<p>${mark("a.b", "Both")}</p>`, [], sizes).html, '<p><span class="stoin-size-up1 stoin-size-bold">Both</span></p>');
+});
+
 test("one wording gets smaller or larger, with its bold and links", () => {
   const sizes = { "a.t": -1, "a.b": 2 };
   assert.equal(cutHidden(`<p>${mark("a.t", "Small")} and ${mark("a.o", "own")}</p>`, [], sizes).html, '<p><span class="stoin-size-down1">Small</span> and own</p>');

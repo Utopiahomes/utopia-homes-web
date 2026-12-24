@@ -470,7 +470,7 @@ function checkEdit(edit, files) {
     } catch {
       throw new Error("the sizes are not valid JSON");
     }
-    if (!next || typeof next !== "object" || Array.isArray(next) || Object.entries(next).some(([key, step]) => !/^[\w.-]{3,200}$/.test(key) || ![-2, -1, 1, 2].includes(step))) throw new Error("a size is one or two steps smaller or larger");
+    if (!next || typeof next !== "object" || Array.isArray(next) || Object.entries(next).some(([key, step]) => !/^[\w.-]{3,200}$/.test(key) || (![-2, -1, 1, 2].includes(step) && !(typeof step === "string" && /^b(-?[12])?$/.test(step))))) throw new Error("a size is one or two steps smaller or larger, or bold");
     entry.layout.sizes = next;
     entry.changes.push({ layout: true });
     return;
