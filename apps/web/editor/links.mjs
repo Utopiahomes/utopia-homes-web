@@ -36,6 +36,10 @@ export function pointTag(tag, href) {
   return href.startsWith("https://") ? next.replace(/>$/, ' target="_blank" rel="noopener">') : next;
 }
 
+// Not a button an owner would send elsewhere: menu entries (they have their own list), an added page's
+// own name, "skip to content", and an email address, phone number or name that is its own link.
+const ownWay = /skipLink$|\.links\.|^pages\.pages\.|\.(?:email|phone|name|privacy|terms)$/;
+
 /** The links of a finished editing page: [wording key, address, words], for each <a> with one piece of
  * wording in it. What React draws again in the browser is left out: a change here wouldn't stay. */
 export function linksOn(html) {
@@ -44,7 +48,7 @@ export function linksOn(html) {
   for (const [, tag, inside] of plain.matchAll(/(<a\s(?:[^"'>]|"[^"]*"|'[^']*')*>)([\s\S]*?)<\/a>/g)) {
     const href = tag.match(/\shref\s*=\s*"([^"]*)"/)?.[1];
     const words = [...inside.matchAll(/data-stoin-key="([^"]+)"[^>]*>([^<]*)</g)];
-    if (href === undefined || words.length !== 1 || words[0][1].startsWith("SAMPLE") || words[0][1].startsWith("layout.")) continue;
+    if (href === undefined || words.length !== 1 || words[0][1].startsWith("SAMPLE") || words[0][1].startsWith("layout.") || ownWay.test(words[0][1])) continue;
     // A whole card that is a link, with its description inside: no one calls that a button.
     if (words[0][2].length > 60) continue;
     found.push([words[0][1], href, words[0][2].trim()]);

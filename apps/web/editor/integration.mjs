@@ -349,8 +349,7 @@ export async function finishEditBuild(dist) {
     uses.set(key, { kinds: new Set(["order"]), pages: listPages });
   }
   for (const [wording, { hrefs, words, pages: linkPages }] of goes) {
-    // Words on every page are the menu, the footer or a skip link, which have their own ways.
-    if (hrefs.size !== 1 || linkPages.size > 3 || !items.get(wording)) continue;
+    if (hrefs.size !== 1 || !items.get(wording)) continue;
     const key = linkItem(wording);
     items.set(key, { key, value: [...hrefs][0], class: "wording", format: "link", label: `Where “${decodeEntities(words)}” goes`, source: { file: linksFile, kind: "goes", key: wording } });
     uses.set(key, { kinds: new Set(["link"]), pages: linkPages });
