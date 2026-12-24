@@ -4,7 +4,10 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 import Sections from "../components/Sections.astro";
 import PageHero from "../components/pages/PageHero.astro";
 import { LeadForm } from "@/components/forms/LeadForm";
+import { content } from "../lib/content";
 
+// The words are in site-content/membership.json, the owner's to change or take off (2026-12-24).
+const words = content.membership;
 const edit = import.meta.env.PUBLIC_EDIT_MODE === "1";
 const form = { kind: "membership", title: "Stay close to what’s next.", submitLabel: "Join the launch list" } as const;
 ---
@@ -12,12 +15,12 @@ const form = { kind: "membership", title: "Stay close to what’s next.", submit
 <BaseLayout title="Membership" description="Join the launch list for Utopia Homes membership." path="/membership">
 <Sections page="membership" sections={["hero", "idea", "form"]}>
 <Fragment slot="hero">
-  <PageHero eyebrow="Coming together soon" intro="Utopia membership is taking shape around memorable stays, thoughtful perks, and a closer connection to the homes and people in our collection." tone="dark">
-    <Fragment slot="title">More reasons<br /><em>to return.</em></Fragment>
+  <PageHero eyebrow={words.hero.eyebrow} intro={words.hero.intro} tone="dark">
+    <Fragment slot="title">{words.hero.titleLine1}<br /><em>{words.hero.titleLine2}</em></Fragment>
   </PageHero>
 </Fragment>
 <Fragment slot="idea">
-  <section class="membership-manifesto"><div class="membership-orbit" aria-hidden="true">U</div><div><p class="eyebrow">The idea</p><h2>Hospitality should remember you.</h2><p>We are creating new reasons to return—from special stay opportunities and useful recommendations to recognition for the guests and owners who help Utopia grow.</p><p class="content-note">Membership is coming soon. Join the launch list and we’ll let you know when it opens.</p></div></section>
+  <section class="membership-manifesto"><div class="membership-orbit" aria-hidden="true">U</div><div><p class="eyebrow">{words.idea.eyebrow}</p><h2>{words.idea.title}</h2><p>{words.idea.text}</p><p class="content-note">{words.idea.note}</p></div></section>
 </Fragment>
 <Fragment slot="form">
   <section class="form-section">{edit ? <LeadForm {...form} /> : <LeadForm {...form} client:load />}</section>

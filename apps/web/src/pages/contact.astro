@@ -5,7 +5,10 @@ import Sections from "../components/Sections.astro";
 import PageHero from "../components/pages/PageHero.astro";
 import { LeadForm } from "@/components/forms/LeadForm";
 import { siteContent } from "@/content";
+import { content } from "../lib/content";
 
+// The words are in site-content/contact.json, the owner's to change or take off (2026-12-24).
+const words = content.contact;
 const edit = import.meta.env.PUBLIC_EDIT_MODE === "1";
 const form = { kind: "contact", title: "How can we help?", submitLabel: "Send your message" } as const;
 ---
@@ -13,13 +16,13 @@ const form = { kind: "contact", title: "How can we help?", submitLabel: "Send yo
 <BaseLayout title="Contact" description="Contact Utopia Homes about stays, property management, design, or general questions." path="/contact">
 <Sections page="contact" sections={["hero", "form"]}>
 <Fragment slot="hero">
-  <PageHero eyebrow="Say hello" intro="Guest question, standout home, design opportunity, or simply a good idea—we’d like to hear it." tone="dark">
-    <Fragment slot="title">Let’s make something<br /><em>memorable.</em></Fragment>
+  <PageHero eyebrow={words.hero.eyebrow} intro={words.hero.intro} tone="dark">
+    <Fragment slot="title">{words.hero.titleLine1}<br /><em>{words.hero.titleLine2}</em></Fragment>
   </PageHero>
 </Fragment>
 <Fragment slot="form">
   {/* Ray, 2026-12-14: anyone who wants to talk (owners, guests, design) books 30 minutes with us and Lyra; Stoin turns each booking into a meeting at app.stoin.ai/meet/utopia. */}
-  <p class="contact-phone">Prefer to talk? Call <a href={`tel:${siteContent.phone}`}>{siteContent.phoneLabel}</a>, any time, or <a href="https://cal.com/stoin/utopia-homes-call">book a 30-minute call</a>.</p>
+  <p class="contact-phone">{words.phone.before} <a href={`tel:${siteContent.phone}`}>{siteContent.phoneLabel}</a>, {words.phone.after} <a href="https://cal.com/stoin/utopia-homes-call">{words.phone.link}</a>.</p>
   <section class="form-section">{edit ? <LeadForm {...form} /> : <LeadForm {...form} client:load />}</section>
 </Fragment>
 </Sections>

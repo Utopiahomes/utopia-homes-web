@@ -1,0 +1,13 @@
+{
+  "hero": {
+    "eyebrow": "Say hello",
+    "intro": "Guest question, standout home, design opportunity, or simply a good idea—we’d like to hear it.",
+    "titleLine1": "Let’s make something",
+    "titleLine2": "memorable."
+  },
+  "phone": {
+    "before": "Prefer to talk? Call",
+    "after": "any time, or",
+    "link": "book a 30-minute call"
+  }
+}

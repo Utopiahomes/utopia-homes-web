@@ -1,0 +1,148 @@
+{
+  "hero": {
+    "eyebrow": "Owner · Utopia Homes · Utopia Design",
+    "intro": "Meghan has been welcoming guests to the Jersey Shore since 2014. Nearly 500 reviews later, guests mention the same two things again and again: a home that feels thoughtfully put together, and a host who answers right away.",
+    "titleLine1": "Meghan",
+    "titleLine2": "DeLuca",
+    "photo": "/images/about/meghan/crest-oasis.webp",
+    "photoAlt": "Our Oasis by the Sea, one of the Wildwood Crest condos Meghan styled and hosted"
+  },
+  "stats": {
+    "items": [
+      {
+        "value": "2014",
+        "label": "First guests welcomed"
+      },
+      {
+        "value": "17",
+        "label": "Airbnb listings hosted"
+      },
+      {
+        "value": "494",
+        "label": "Written guest reviews"
+      },
+      {
+        "value": "4.88",
+        "label": "Average guest rating"
+      }
+    ],
+    "source": "From Meghan’s Airbnb host record, September 2026."
+  },
+  "callout": {
+    "text": "Before Utopia Homes had a name, it was Meghan's hosting: one condo, then a whole building, then homes from the shore to the mountains."
+  },
+  "chapters": [
+    {
+      "years": "2014 – 2020",
+      "place": "North Wildwood",
+      "title": "It started with one condo.",
+      "paragraphs": [
+        "It began with a three-bedroom condo a block and a half from the beach, near the first of Morey's Piers, where families, friends, and their dogs were all welcome."
+      ],
+      "guestsSaid": "Guests remembered the responsiveness most. One family wrote that when the power went out, Meghan had someone at the door within fifteen minutes.",
+      "reviews": "83 guest reviews",
+      "images": [
+        {
+          "photo": "/images/about/meghan/north-wildwood-condo.webp",
+          "photoAlt": "Open living room and kitchen of the North Wildwood condo"
+        }
+      ]
+    },
+    {
+      "years": "2018 – 2020",
+      "place": "Wildwood Crest",
+      "title": "Nine units, nine personalities.",
+      "paragraphs": [
+        "Near the end of the Wildwood boardwalk, a nine-unit building became a collection: studios, lofts, and two- and three-bedroom condos, each styled with its own identity. Our Oasis by the Sea. Farmhouse Chic by the Shore. Luxury Loft by the Beach. Modern, Clean, and by the Beautiful Sea.",
+        "Meghan designed and decorated every unit, ran the building as a mini motel for several seasons, and then saw it through to its sale."
+      ],
+      "guestsSaid": "Across more than 200 reviews, the words repeat: stylish, thoughtfully decorated, the finishing touches.",
+      "reviews": "217 guest reviews",
+      "images": [
+        {
+          "photo": "/images/about/meghan/crest-oasis.webp",
+          "photoAlt": "Living room of Our Oasis by the Sea, with navy accents and a patterned rug"
+        },
+        {
+          "photo": "/images/about/meghan/crest-farmhouse-chic.webp",
+          "photoAlt": "Farmhouse Chic by the Shore living room with a charcoal sectional"
+        },
+        {
+          "photo": "/images/about/meghan/crest-luxury-loft.webp",
+          "photoAlt": "Luxury Loft by the Beach, with a tufted navy sofa and gallery wall"
+        },
+        {
+          "photo": "/images/about/meghan/crest-rooftop-deck.webp",
+          "photoAlt": "Sunny shared deck with red loungers above Wildwood Crest"
+        }
+      ]
+    },
+    {
+      "years": "2021 – 2026",
+      "place": "Arrowhead Lake, Pocono Mountains",
+      "title": "Up to the mountains.",
+      "paragraphs": [
+        "An all-season, five-bedroom home in the Arrowhead Lake community, made for big families: two levels of living space, a game room, a sunroom, a hot tub by the fire pit, and room for dogs of every size."
+      ],
+      "guestsSaid": "Guests called it cozy and said the small touches brought the whole house together, and that everyone felt at home right away.",
+      "reviews": "79 guest reviews",
+      "images": [
+        {
+          "photo": "/images/about/meghan/poconos-lake-house.webp",
+          "photoAlt": "The Arrowhead Lake house in the snow, framed by bare winter trees"
+        },
+        {
+          "photo": "/images/about/meghan/poconos-dining.webp",
+          "photoAlt": "Long farmhouse dining table beneath a pendant light"
+        }
+      ]
+    },
+    {
+      "years": "2023",
+      "place": "Lower Township",
+      "title": "A summer on the bay.",
+      "paragraphs": [
+        "An open, light-filled bayside house with a fenced yard for kids and dogs, a pool, a big hot tub, and a short walk to the water."
+      ],
+      "guestsSaid": "Guests described it as welcoming and warm, and loved the walk to the bay.",
+      "reviews": "14 guest reviews",
+      "images": [
+        {
+          "photo": "/images/about/meghan/bayside-living.webp",
+          "photoAlt": "Open living room of the bayside house, in soft neutrals with navy pillows"
+        },
+        {
+          "photo": "/images/about/meghan/bayside-beach.webp",
+          "photoAlt": "Quiet bay beach a short walk from the house"
+        }
+      ]
+    }
+  ],
+  "today": {
+    "eyebrow": "Today · The Utopia Homes collection",
+    "title": "In her words.",
+    "text": "Today Meghan designs and hosts the Utopia Homes collection: large-group homes where the design starts with how people actually spend time together."
+  },
+  "beyond": {
+    "eyebrow": "Beyond rentals",
+    "title": "Designing for the sale, too.",
+    "text": "Meghan has been the lead designer and decorator on five flips and twenty property sales, preparing each home to get the most value, whether it was headed for guests or for a buyer.",
+    "stats": [
+      {
+        "value": "5",
+        "label": "Flips designed"
+      },
+      {
+        "value": "20",
+        "label": "Property sales"
+      }
+    ]
+  },
+  "statement": {
+    "mark": "M / D",
+    "title": "Designing a home of your own?",
+    "titleEmphasis": "Work with Meghan.",
+    "text": "Utopia Design brings the same approach to vacation rentals and personal homes: spaces that photograph beautifully, work for real guests, and feel like home.",
+    "link": "Explore Utopia Design"
+  }
+}

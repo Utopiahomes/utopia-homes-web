@@ -446,6 +446,26 @@ export const contentSchemas = {
     statement: group({ mark: text, title: text, titleEmphasis: text, paragraphs: list(text, 2), link: text }),
     profile: group({ context: text, aside: text }),
   }),
+  "about-meghan": group({
+    hero: group({ eyebrow: text, intro: text, titleLine1: text, titleLine2: text, photo, photoAlt: text }),
+    stats: group({ items: list(group({ value: text, label: text }), 4), source: text }),
+    callout: group({ text }),
+    chapters: list(group({
+      years: text, place: text, title: text, paragraphs: z.array(text).min(1).max(4), guestsSaid: text, reviews: text,
+      images: z.array(group({ photo, photoAlt: text })).min(1).max(4),
+    }), 4),
+    today: group({ eyebrow: text, title: text, text }),
+    beyond: group({ eyebrow: text, title: text, text, stats: list(group({ value: text, label: text }), 2) }),
+    statement: group({ mark: text, title: text, titleEmphasis: text, text, link: text }),
+  }),
+  "contact": group({
+    hero: group({ eyebrow: text, intro: text, titleLine1: text, titleLine2: text }),
+    phone: group({ before: text, after: text, link: text }),
+  }),
+  "membership": group({
+    hero: group({ eyebrow: text, intro: text, titleLine1: text, titleLine2: text }),
+    idea: group({ eyebrow: text, title: text, text, note: text }),
+  }),
   "list-your-home": group({
     hero: group({ eyebrow: text, intro: text, titleLine1: text, titleLine2: text, button: text, photo, photoAlt: text }),
     management: group({ title: text, designBefore: text, designLink: text, designAfter: text, callBefore: text, callLink: text, callAfter: text }),
