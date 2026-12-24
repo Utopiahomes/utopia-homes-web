@@ -29,6 +29,7 @@
   var sheet = new CSSStyleSheet();
   sheet.replaceSync(
     "span[data-stoin-key]{all:unset!important}" +
+      "[data-stoin-key][data-stoin-lines]{white-space:pre-line!important}" +
       "[data-stoin-key]:hover,img[data-stoin-image]:hover{outline:1px solid rgba(37,99,235,.6)!important;outline-offset:1px!important;cursor:text!important}" +
       "img[data-stoin-image]:hover{cursor:pointer!important}" +
       "[data-stoin-key][data-stoin-highlight],[data-stoin-section][data-stoin-highlight]{outline:2px solid rgba(37,99,235,.75)!important;outline-offset:2px!important}" +
@@ -82,6 +83,8 @@
         md.render(element, nodes || [{ type: "text", value: value }]);
       } else {
         element.textContent = value;
+        // A line the owner broke in two shows so here too (hidden.mjs writes <br> on the website).
+        element.toggleAttribute("data-stoin-lines", value.indexOf("\n") !== -1);
       }
     });
   }

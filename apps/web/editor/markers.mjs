@@ -66,11 +66,12 @@ export function installStringGuards() {
 }
 
 /** Returns a copy of validated content with every string marked with its manifest key, or only the
- * strings whose key is in `only` (the public build marks what the owner took off, hidden.mjs). */
+ * strings whose key is in `only` (the public build marks what the owner took off, hidden.mjs) and those
+ * with a line break, which hidden.mjs draws (a section's own wording, "layout", has its own way). */
 export function markContent(file, data, only) {
   installStringGuards();
   const walk = (value, pointer) => {
-    if (typeof value === "string") return !only || only.has(itemKey(file, pointer)) ? mark(itemKey(file, pointer), value) : value;
+    if (typeof value === "string") return !only || only.has(itemKey(file, pointer)) || (file !== "layout" && value.includes("\n")) ? mark(itemKey(file, pointer), value) : value;
     if (Array.isArray(value)) return value.map((item, index) => walk(item, [...pointer, index]));
     if (value && typeof value === "object") {
       return Object.fromEntries(Object.entries(value).map(([name, item]) => [name, walk(item, [...pointer, name])]));

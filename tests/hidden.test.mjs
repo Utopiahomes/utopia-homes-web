@@ -43,6 +43,15 @@ test("everything else in the page is written back as it was", () => {
   assert.equal(cut(html + `<p>${mark("a.t", "Off")}</p>`, "a.t"), html);
 });
 
+test("a line the owner broke in two is drawn in two", () => {
+  assert.equal(cut(`<p>${mark("a.t", "One\nTwo")}</p><option>${mark("a.o", "A\nB")}</option>`), "<p>One<br>Two</p><option>A\nB</option>");
+  assert.equal(cutHidden(`<p>${mark("a.t", "One\nTwo")}</p>`, [], { "a.t": "b" }).html, '<p><span class="stoin-size-bold">One<br>Two</span></p>');
+  const data = markContent("home", { a: "One\nTwo", b: "Three" }, new Set());
+  assert.equal(data.b, "Three");
+  assert.notEqual(data.a, "One\nTwo");
+  assert.equal(markContent("layout", { a: "One\nTwo" }, new Set()).a, "One\nTwo");
+});
+
 test("one wording gets bold, at its own size or another", () => {
   const sizes = { "a.t": "b", "a.b": "b1" };
   assert.equal(cutHidden(`<p>${mark("a.t", "Bold")} and ${mark("a.o", "own")}</p>`, [], sizes).html, '<p><span class="stoin-size-bold">Bold</span> and own</p>');

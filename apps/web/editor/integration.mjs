@@ -394,8 +394,8 @@ export async function finishEditBuild(dist) {
       ...(item.format === "markdown" ? { format: item.format, marks: item.marks } : {}),
       // This build can also take a line of a section added in the editor off, or resize it (content.ts marks it).
       ...(item.key === "hidden" || item.key === "sizes" ? { added: true } : {}),
-      // One line can be bold too.
-      ...(item.key === "sizes" ? { bold: true } : {}),
+      // One line can be broken in two, or be bold too.
+      ...(item.key === "sizes" ? { lines: true, bold: true } : {}),
       ...(item.format === "layout" ? { default: item.default, sections: item.sections, places: item.places } : {}),
       ...(item.format === "choice" ? { label: item.label, options: item.options } : {}),
       ...(item.format === "link" || item.format === "color" ? { label: item.label } : {}),

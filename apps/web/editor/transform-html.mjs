@@ -85,7 +85,7 @@ export function transformHtml(html, { valueOf, onUse, onLost, onBlock = () => {}
         out.push(part.text);
       } else {
         onUse(part.key, "text");
-        out.push(`<span data-stoin-key="${part.key}">${part.text}</span>`);
+        out.push(`<span data-stoin-key="${part.key}"${part.text.includes("\n") ? " data-stoin-lines" : ""}>${part.text}</span>`);
       }
     }
   };

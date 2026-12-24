@@ -1,5 +1,5 @@
 import { readFile, readdir, writeFile } from "node:fs/promises";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { extname, join, relative, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { hasMarkers, splitMarked, stripMarkers } from "./markers.mjs";
@@ -46,6 +46,11 @@ export const sizeClass = (look) => {
   return [step ? `stoin-size-${step < 0 ? "down" : "up"}${Math.abs(step)}` : "", typeof look === "string" ? "stoin-size-bold" : ""].filter(Boolean).join(" ");
 };
 export const sizesCss = [...Object.entries(sizeCss).map(([step, size]) => `.${sizeClass(Number(step))}{font-size:${size}}`), ".stoin-size-bold{font-weight:bolder}"].join("\n");
+
+/** Whether any wording has a line break: lib/content.ts marks it, so this step must take the marks out. */
+export function brokenLines(folder = fileURLToPath(new URL("../src/site-content/", import.meta.url))) {
+  return readdirSync(folder).some((name) => name.endsWith(".json") && name !== "layout.json" && readFileSync(join(folder, name), "utf8").includes("\\n"));
+}
 
 export function textSizes(path = sizesPath) {
   let text;
@@ -158,9 +163,12 @@ export function cutHidden(html, keys, sizes = {}) {
           return "";
         }
         // A menu option can't hold another element, so it keeps its size.
-        if (!part.key || !sizes[part.key] || node.parent.name === "option") return part.text;
+        if (!part.key || node.parent.name === "option") return part.text;
+        // Where the owner broke the line (2026-12-24: "break this into two lines" did nothing).
+        const text = part.text.replace(/\n/g, "<br>");
+        if (!sizes[part.key]) return text;
         cut.add(part.key);
-        return `<span class="${sizeClass(sizes[part.key])}">${part.text}</span>`;
+        return `<span class="${sizeClass(sizes[part.key])}">${text}</span>`;
       }).join("");
       return;
     }

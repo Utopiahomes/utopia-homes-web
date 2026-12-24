@@ -1,12 +1,16 @@
+import { Fragment } from "react";
 import Image from "next/image";
 import { StaySearchForm } from "@/components/StaySearchForm";
 import { PierLights, ShoreNow } from "@/components/ShoreNow";
-import { isOff, sizeClassOf, wording } from "@/lib/edit/wording";
+import { editMode, isOff, sizeClassOf, wording } from "@/lib/edit/wording";
 
 /** One line of the opening's wording, at the size the owner gave it. */
 function Line({ name, children }: { name: string; children: string }) {
   const size = sizeClassOf(name);
-  return size ? <span className={size}>{children}</span> : <>{children}</>;
+  // Broken where the owner broke it; the editing copy keeps the line whole, with its marks.
+  const lines = editMode ? [children] : children.split("\n");
+  const words = lines.map((line, at) => <Fragment key={at}>{at > 0 && <br />}{line}</Fragment>);
+  return size ? <span className={size}>{words}</span> : <>{words}</>;
 }
 
 export function HomeBeachOpening() {

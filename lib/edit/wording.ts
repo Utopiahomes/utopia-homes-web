@@ -28,7 +28,9 @@ const sizes: Record<string, number | string> = sizesFile.sizes;
 // Only in that build (astro.config.mjs sets the name): the API functions and the browser read these
 // files too, and nothing would take the marks out again there.
 const tagged = new Set([...hidden, ...Object.keys(sizes)]);
-const publicMarks = !editMode && tagged.size > 0 && typeof window === "undefined" && process.env.STOIN_HIDDEN_BUILD === "1";
+// A line the owner broke in two is marked as well (markContent).
+const broken = JSON.stringify([home, housePage, stays]).includes("\\n");
+const publicMarks = !editMode && (tagged.size > 0 || broken) && typeof window === "undefined" && process.env.STOIN_HIDDEN_BUILD === "1";
 
 const marked = <T,>(name: string, data: T): T => (editMode ? markContent(name, data) : publicMarks ? markContent(name, data, tagged) : data);
 

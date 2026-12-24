@@ -40,7 +40,7 @@ function load<Name extends ContentFile>(name: Name): z.infer<(typeof contentSche
   // The edit build tags wording so the owner can click it.
   const editable = import.meta.env.PUBLIC_EDIT_MODE === "1" && name !== "layout" && name !== "lists" && name !== "hidden" && name !== "text-sizes";
   // The public build tags only what the owner took off or resized; editor/hidden.mjs does the rest.
-  const off = import.meta.env.PUBLIC_EDIT_MODE !== "1" && tagged.some((key) => key.startsWith(`${name}.`));
+  const off = import.meta.env.PUBLIC_EDIT_MODE !== "1" && (tagged.some((key) => key.startsWith(`${name}.`)) || (name !== "layout" && raw.includes("\\n")));
   return (editable ? markContent(name, result.data) : off ? markContent(name, result.data, new Set(tagged)) : result.data) as z.infer<(typeof contentSchemas)[Name]>;
 }
 
