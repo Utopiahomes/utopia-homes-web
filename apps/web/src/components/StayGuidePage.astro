@@ -29,7 +29,7 @@ const edit = import.meta.env.PUBLIC_EDIT_MODE === "1";
 <BaseLayout title={guide.seoTitle} description={guide.seoDescription} path={`/stays/${guide.slug}`} image={guide.heroImage}>
 <div class="guide-page">
 <script type="application/ld+json" is:inline set:html={jsonLdText(faqPageStructuredData(guide.faqs))} />
-<Sections page="guide" sections={["hero", "compare", "fit", "notes", "book", "faq", "guides"]}>
+<Sections page="guide" repeats sections={["hero", "compare", "fit", "notes", "book", "faq", "guides"]}>
 <Fragment slot="hero">
   <PageHero eyebrow={guide.eyebrow} intro={guide.answer} image={guide.heroImage}>{guide.title}<br /><em>{guide.titleEmphasis}</em></PageHero>
 </Fragment>
