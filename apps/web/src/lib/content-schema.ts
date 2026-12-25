@@ -21,6 +21,8 @@ const link = z
   .string({ error: (issue) => (issue.input === undefined ? "is missing" : "must be a link in quotes") })
   .regex(/^(?:\/(?!\/)[\w\-./#?=&]*|https:\/\/[^\s<>"]+|mailto:[^\s<>"]+)$/, "must start with /, https:// or mailto:");
 const optionalText = text.optional();
+// A social link in the footer; an empty one is hidden.
+const socialLink = z.union([z.literal(""), z.string().regex(/^https:\/\/[^\s<>"]+$/, "must start with https://")]);
 // A video: a YouTube, Vimeo or Loom link (lib/video.ts). Empty until the owner pastes one.
 const video = z
   .string()
@@ -463,6 +465,14 @@ export const contentSchemas = {
     today: group({ eyebrow: text, title: text, text }),
     beyond: group({ eyebrow: text, title: text, text, stats: ownRows(group({ value: text, label: text })) }),
     statement: group({ mark: text, title: text, titleEmphasis: text, text, link: text }),
+  }),
+  // The footer's words and social links. They were typed into the footer, so "change the line in the footer"
+  // and "add our Instagram link" went to the Stoin team, 2 of 2 each (2026-12-24).
+  "navigation": group({
+    footer: group({
+      eyebrow: text, titleLine1: text, titleLine2: text, brandLine1: text, brandLine2: text, phoneNote: text, copyright: text, socialAriaLabel: text,
+      social: group({ x: socialLink, facebook: socialLink, instagram: socialLink, linkedin: socialLink, youtube: socialLink, tiktok: socialLink }),
+    }),
   }),
   // Each page's title in the browser tab and in Google, and the line under it there. They were typed into
   // the pages, so "change the title that shows in Google" went to the Stoin team, 2 of 2 (2026-12-24).

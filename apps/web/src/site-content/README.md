@@ -4,6 +4,7 @@ Ray, 2026-11-23: utopiahomes.com is editable from the Stoin owner editor (`app.s
 
 - `home.json`: home page wording.
 - `about.json`, `about-ray.json`, `about-meghan.json`, `list-your-home.json`, `contact.json`, `membership.json`: those pages' wording and photos.
+- `navigation.json`: the footer's words and social links (an empty link is hidden).
 - `house-page.json`: wording shared by every house page.
 - `stays.json`: each house's own wording, by slug. Facts code reads (name, guests, parking, pets, Lodgify ids) stay in `content/properties.ts`.
 
