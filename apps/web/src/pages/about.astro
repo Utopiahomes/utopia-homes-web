@@ -16,7 +16,7 @@ const people: { id: string; href: string; list: RowList; words: typeof words.ray
 ];
 ---
 
-<BaseLayout title="About Utopia" description="Meet Ray and Meghan DeLuca, the owners behind Utopia Homes." path="/about">
+<BaseLayout title={content["search-results"].about.title} description={content["search-results"].about.description} path="/about">
 <Sections page="about" sections={["hero", "owners", "statement"]}>
 <Fragment slot="hero">
   <PageHero eyebrow={words.hero.eyebrow} intro={words.hero.intro} tone="light">

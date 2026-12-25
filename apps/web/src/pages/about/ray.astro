@@ -19,8 +19,8 @@ const still = import.meta.env.PUBLIC_EDIT_MODE === "1" || isOff("about-ray.banne
 ---
 
 <BaseLayout
-  title="About Ray DeLuca"
-  description="Meet Utopia Homes founder Ray DeLuca, a longtime Wildwood host, vacation-property owner, and steward of the former Shamrock Hotel."
+  title={content["search-results"]["about-ray"].title}
+  description={content["search-results"]["about-ray"].description}
   path="/about/ray"
   image={{ src: "/images/shamrock/gallery/02.webp", alt: "The restored green facade of The Shamrock" }}
 >

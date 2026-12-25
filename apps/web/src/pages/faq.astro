@@ -1,5 +1,6 @@
 ---
 // The FAQ page, from the Next.js app/faq/page.tsx (2026-11-25). Same questions, groups and FAQPage data.
+import { content } from "../lib/content";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import Sections from "../components/Sections.astro";
 import PageHero from "../components/pages/PageHero.astro";
@@ -22,8 +23,8 @@ const faqJson = jsonLdText(faqPageStructuredData(groups.flatMap((group) => group
 ---
 
 <BaseLayout
-  title="Frequently Asked Questions"
-  description="Answers about Utopia Homes in the Wildwoods, NJ: guest capacity, pools, dogs, parking, booking direct, vacation rental management, and design."
+  title={content["search-results"].faq.title}
+  description={content["search-results"].faq.description}
   path="/faq"
 >
 <div class="guide-page">

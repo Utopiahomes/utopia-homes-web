@@ -1,5 +1,6 @@
 ---
 // The Destinations page, from the Next.js app/destinations/page.tsx (2026-11-25).
+import { content } from "../../lib/content";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import Sections from "../../components/Sections.astro";
 import PageHero from "../../components/stays/PageHero.astro";
@@ -8,7 +9,7 @@ import { cms } from "@/lib/cms";
 const destinations = await cms.getDestinations();
 ---
 
-<BaseLayout title="Destinations" description="Find the places that give every Utopia stay its character." path="/destinations" image={{ src: "/images/shamrock/gallery/02.webp", alt: "The restored green facade of The Shamrock in Wildwood" }}>
+<BaseLayout title={content["search-results"].destinations.title} description={content["search-results"].destinations.description} path="/destinations" image={{ src: "/images/shamrock/gallery/02.webp", alt: "The restored green facade of The Shamrock in Wildwood" }}>
 <Sections page="destinations" sections={["hero", "places"]}>
 <Fragment slot="hero">
   <PageHero eyebrow="Go somewhere worth knowing" intro="Destination guides built around the homes, neighborhoods, and local details that make a trip memorable." tone="dark">Places with<br /><em>their own rhythm.</em></PageHero>

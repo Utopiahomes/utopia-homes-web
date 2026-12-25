@@ -464,6 +464,24 @@ export const contentSchemas = {
     beyond: group({ eyebrow: text, title: text, text, stats: ownRows(group({ value: text, label: text })) }),
     statement: group({ mark: text, title: text, titleEmphasis: text, text, link: text }),
   }),
+  // Each page's title in the browser tab and in Google, and the line under it there. They were typed into
+  // the pages, so "change the title that shows in Google" went to the Stoin team, 2 of 2 (2026-12-24).
+  "search-results": group({
+    "home": group({ title: text }),
+    "stays": group({ title: text, description: text }),
+    "destinations": group({ title: text, description: text }),
+    "about": group({ title: text, description: text }),
+    "about-ray": group({ title: text, description: text }),
+    "about-meghan": group({ title: text, description: text }),
+    "contact": group({ title: text, description: text }),
+    "design": group({ title: text, description: text }),
+    "design-quote": group({ title: text, description: text }),
+    "faq": group({ title: text, description: text }),
+    "list-your-home": group({ title: text, description: text }),
+    "membership": group({ title: text, description: text }),
+    "privacy": group({ title: text, description: text }),
+    "terms": group({ title: text, description: text }),
+  }),
   "contact": group({
     hero: group({ eyebrow: text, intro: text, titleLine1: text, titleLine2: text }),
     phone: group({ before: text, after: text, link: text }),

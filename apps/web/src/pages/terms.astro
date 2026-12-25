@@ -4,12 +4,13 @@
 // for basic terms without a lawyer. They stay deliberately plain. No arbitration clause, liability cap,
 // or "void in some states" wording, because New Jersey consumer-contract law penalizes overreaching
 // terms. Crawling stays allowed so search and answer engines can read the site.
+import { content } from "../lib/content";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import Sections from "../components/Sections.astro";
 import PageHero from "../components/pages/PageHero.astro";
 ---
 
-<BaseLayout title="Terms" description="The terms for using UtopiaHomes.com, booking a stay, and asking about Utopia Homes management and design services." path="/terms">
+<BaseLayout title={content["search-results"].terms.title} description={content["search-results"].terms.description} path="/terms">
 <Sections page="terms" sections={["hero", "terms"]}>
 <Fragment slot="hero">
   <PageHero eyebrow="Legal" intro="The plain rules for using UtopiaHomes.com and booking a stay with Utopia Homes.">

@@ -1,6 +1,7 @@
 ---
 // Utopia Design, from the Next.js app/design/page.tsx (2026-11-25). The page is one React part; it is
 // built for vacation rentals and switches to ?audience=personal in the browser (DesignAudience.tsx).
+import { content as words } from "../lib/content";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import { UtopiaDesignPage } from "@/components/design/UtopiaDesignPage";
 import { DesignPageFromAddress } from "../components/pages/DesignAudience";
@@ -11,8 +12,8 @@ const edit = import.meta.env.PUBLIC_EDIT_MODE === "1";
 ---
 
 <BaseLayout
-  title="Vacation Rental Design and Furnishing"
-  description="Utopia Design, a Utopia Homes company, designs and furnishes vacation rentals and designs personal homes, with a clear path to a preliminary estimate."
+  title={words["search-results"].design.title}
+  description={words["search-results"].design.description}
   path="/design"
   image={{ src: "/images/shamrock/gallery/20.webp", alt: "Finished open-plan living and dining room at The Shamrock" }}
 >

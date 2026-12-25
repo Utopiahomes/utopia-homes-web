@@ -18,7 +18,7 @@ const words = content.home;
 const edit = import.meta.env.PUBLIC_EDIT_MODE === "1";
 ---
 
-<BaseLayout title="Large-Group Vacation Rentals in the Wildwoods, NJ | Utopia Homes" absoluteTitle description={description} path="/">
+<BaseLayout title={content["search-results"].home.title} absoluteTitle description={description} path="/">
 <Sections page="home" sections={["opening", "featured", "gathering", "pathways"]}>
 <Fragment slot="opening">
   {edit ? <HomeBeachOpening /> : <HomeBeachOpening client:load />}

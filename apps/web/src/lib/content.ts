@@ -66,6 +66,7 @@ export const content = {
   aboutRay: load("about-ray"),
   aboutMeghan: load("about-meghan"),
   contact: load("contact"),
+  "search-results": load("search-results"),
   membership: load("membership"),
   listYourHome: load("list-your-home"),
   housePage: load("house-page"),

@@ -1,11 +1,12 @@
 ---
 // The privacy page, from the Next.js app/privacy/page.tsx (2026-11-25). Same wording.
+import { content } from "../lib/content";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import Sections from "../components/Sections.astro";
 import PageHero from "../components/pages/PageHero.astro";
 ---
 
-<BaseLayout title="Privacy" description="Utopia Homes privacy overview." path="/privacy">
+<BaseLayout title={content["search-results"].privacy.title} description={content["search-results"].privacy.description} path="/privacy">
 <Sections page="privacy" sections={["hero", "policy"]}>
 <Fragment slot="hero">
   <PageHero eyebrow="Legal" intro="How Utopia handles information shared through its website and Utopia Design.">

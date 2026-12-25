@@ -56,7 +56,8 @@ const edit = import.meta.env.PUBLIC_EDIT_MODE === "1";
 // The menu the owner edits (lib/menu.ts, 2026-11-27).
 const menu = menuLinks("menu").map(({ id, href, label, hidden }) => ({ id, href, label, hidden }));
 const menuListMeta = menuMeta("menu", "The site's menu");
-const pageTitle = stripMarkers(absoluteTitle ? title : `${title} | ${siteContent.name}`);
+const taggedTitle = absoluteTitle ? title : `${title} | ${siteContent.name}`;
+const pageTitle = stripMarkers(taggedTitle);
 const plainDescription = stripMarkers(description);
 const canonical = canonicalUrl(path);
 // Link previews can't reliably show AVIF, so those pages use the default photo (lib/page-metadata.ts).
@@ -89,8 +90,9 @@ const themeCss = theme ? `html:root{--forest:${stripMarkers(theme.main)};--clay:
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="generator" content={Astro.generator} />
-    <title>{pageTitle}</title>
-    <meta name="description" content={plainDescription} />
+    {/* The editing copy keeps the tags here, so its list of wording knows this page has them. */}
+    <title>{edit ? taggedTitle : pageTitle}</title>
+    <meta name="description" content={edit ? description : plainDescription} />
     <meta name="robots" content={shouldIndex ? "index,follow" : "noindex,nofollow,noarchive,nocache"} />
     {!noindex && <link rel="canonical" href={canonical} />}
     {verification?.google && <meta name="google-site-verification" content={verification.google} />}

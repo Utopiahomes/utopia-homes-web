@@ -13,7 +13,7 @@ const edit = import.meta.env.PUBLIC_EDIT_MODE === "1";
 const form = { kind: "contact", title: "How can we help?", submitLabel: "Send your message" } as const;
 ---
 
-<BaseLayout title="Contact" description="Contact Utopia Homes about stays, property management, design, or general questions." path="/contact">
+<BaseLayout title={content["search-results"].contact.title} description={content["search-results"].contact.description} path="/contact">
 <Sections page="contact" sections={["hero", "form"]}>
 <Fragment slot="hero">
   <PageHero eyebrow={words.hero.eyebrow} intro={words.hero.intro} tone="dark">

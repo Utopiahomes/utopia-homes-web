@@ -12,7 +12,7 @@ const edit = import.meta.env.PUBLIC_EDIT_MODE === "1";
 const form = { kind: "membership", title: "Stay close to what’s next.", submitLabel: "Join the launch list" } as const;
 ---
 
-<BaseLayout title="Membership" description="Join the launch list for Utopia Homes membership." path="/membership">
+<BaseLayout title={content["search-results"].membership.title} description={content["search-results"].membership.description} path="/membership">
 <Sections page="membership" sections={["hero", "idea", "form"]}>
 <Fragment slot="hero">
   <PageHero eyebrow={words.hero.eyebrow} intro={words.hero.intro} tone="dark">
