@@ -57,7 +57,7 @@ export function stayStructuredData(property: Property, origin: string): JsonLd {
  * none is approved for publication. People reach us through the contact page: the email in
  * site content isn't shown anywhere on the site, so this must not be the first place it appears.
  */
-export function organizationStructuredData(profile: BusinessProfile, properties: Property[], origin: string): JsonLd {
+export function organizationStructuredData(profile: BusinessProfile, properties: Property[], origin: string, phone: string = siteContent.phone): JsonLd {
   const towns = [...new Set(properties.map((property) => `${property.city}|${property.state}`))].map((town) => town.split("|"));
   const areaServed = [
     { "@type": "Place", name: profile.areaServedName },
@@ -79,8 +79,8 @@ export function organizationStructuredData(profile: BusinessProfile, properties:
     knowsAbout: [profile.management.name, profile.design.name],
     makesOffer: [offer(profile.management), offer(profile.design)],
     // Utopia's own number, answered by Lyra any time (Stoin phone_lines.py, Ray 2026-11-30).
-    telephone: siteContent.phone,
-    contactPoint: { "@type": "ContactPoint", contactType: "customer service", telephone: siteContent.phone, url: `${origin}/contact` },
+    telephone: phone,
+    contactPoint: { "@type": "ContactPoint", contactType: "customer service", telephone: phone, url: `${origin}/contact` },
     subjectOf: { "@type": "AboutPage", name: `About ${profile.name}`, url: `${origin}/about` },
   };
 }

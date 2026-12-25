@@ -21,6 +21,7 @@ const link = z
   .string({ error: (issue) => (issue.input === undefined ? "is missing" : "must be a link in quotes") })
   .regex(/^(?:\/(?!\/)[\w\-./#?=&]*|https:\/\/[^\s<>"]+|mailto:[^\s<>"]+)$/, "must start with /, https:// or mailto:");
 const optionalText = text.optional();
+const phoneNumber = text.regex(/^\+?[\d ().-]{7,24}$/, "must be a phone number");
 // A social link in the footer; an empty one is hidden.
 const socialLink = z.union([z.literal(""), z.string().regex(/^https:\/\/[^\s<>"]+$/, "must start with https://")]);
 // A video: a YouTube, Vimeo or Loom link (lib/video.ts). Empty until the owner pastes one.
@@ -470,7 +471,7 @@ export const contentSchemas = {
   // and "add our Instagram link" went to the Stoin team, 2 of 2 each (2026-12-24).
   "navigation": group({
     footer: group({
-      eyebrow: text, titleLine1: text, titleLine2: text, brandLine1: text, brandLine2: text, phoneNote: text, copyright: text, socialAriaLabel: text,
+      eyebrow: text, titleLine1: text, titleLine2: text, brandLine1: text, brandLine2: text, phone: phoneNumber, phoneNote: text, copyright: text, socialAriaLabel: text,
       social: group({ x: socialLink, facebook: socialLink, instagram: socialLink, linkedin: socialLink, youtube: socialLink, tiktok: socialLink }),
     }),
   }),
@@ -494,7 +495,7 @@ export const contentSchemas = {
   }),
   "contact": group({
     hero: group({ eyebrow: text, intro: text, titleLine1: text, titleLine2: text }),
-    phone: group({ before: text, after: text, link: text }),
+    phone: group({ before: text, phone: phoneNumber, after: text, link: text }),
   }),
   "membership": group({
     hero: group({ eyebrow: text, intro: text, titleLine1: text, titleLine2: text }),
