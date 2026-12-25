@@ -30,7 +30,7 @@ import SiteFooter from "../components/SiteFooter.astro";
 import { businessProfile, siteContent } from "@/content";
 import { cms } from "@/lib/cms";
 import { jsonLdText, organizationStructuredData } from "@/lib/structured-data";
-import { phoneNumber } from "../lib/phone";
+import { isOff, phoneNumber } from "../lib/phone";
 import type { ContentImage } from "@/types/content";
 import { setServerPathname } from "../next-shims/navigation";
 import { canonicalUrl, siteConfig } from "../lib/site";
@@ -38,6 +38,7 @@ import { analyticsFor } from "../lib/analytics";
 import { verificationFor } from "../lib/search-verification";
 import { content } from "../lib/content";
 import { menuLinks, menuMeta } from "../lib/menu";
+import { headerButtons } from "../lib/header-buttons";
 import { stripMarkers } from "../../editor/markers.mjs";
 
 interface Props {
@@ -55,7 +56,11 @@ const { title, description, path = Astro.url.pathname, image, absoluteTitle = fa
 setServerPathname(path);
 const edit = import.meta.env.PUBLIC_EDIT_MODE === "1";
 // The menu the owner edits (lib/menu.ts, 2026-11-27).
-const menu = menuLinks("menu").map(({ id, href, label, hidden }) => ({ id, href, label, hidden }));
+const menu = menuLinks("menu").map(({ id, href, label, hidden }) => ({ id, href, label: edit ? label : stripMarkers(label), hidden }))
+  // The browser draws the menu again, so a name the owner took off has to be left out here.
+  .filter((link) => !isOff(`navigation.header.links.${link.id}`));
+const notice = stripMarkers(content.site.notice) === "shown";
+const spacing = stripMarkers(content.site.spacing);
 const menuListMeta = menuMeta("menu", "The site's menu");
 const taggedTitle = absoluteTitle ? title : `${title} | ${siteContent.name}`;
 const pageTitle = stripMarkers(taggedTitle);
@@ -86,7 +91,7 @@ const themeCss = theme ? `html:root{--forest:${stripMarkers(theme.main)};--clay:
 ---
 
 <!doctype html>
-<html lang="en" data-edit={edit ? "" : undefined} data-scroll-behavior="smooth">
+<html lang="en" data-edit={edit ? "" : undefined} data-spacing={spacing === "standard" ? undefined : spacing} data-scroll-behavior="smooth">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -122,7 +127,8 @@ const themeCss = theme ? `html:root{--forest:${stripMarkers(theme.main)};--clay:
   <body>
     <a class="skip-link" href="#main-content">{content.site.skipLink}</a>
     <script type="application/ld+json" is:inline set:html={organizationJson} />
-    {edit ? <SiteHeader links={menu} edit listMeta={menuListMeta} /> : <SiteHeader links={menu} client:load />}
+    {(notice || edit) && <p class="site-notice" hidden={!notice}>{content.navigation.header.notice}</p>}
+    {edit ? <SiteHeader links={menu} edit listMeta={menuListMeta} buttons={headerButtons} /> : <SiteHeader links={menu} buttons={headerButtons} client:load />}
     <main id="main-content">
       <slot />
     </main>

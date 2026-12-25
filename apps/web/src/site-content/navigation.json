@@ -1,4 +1,16 @@
 {
+  "header": {
+    "button": "View stays",
+    "designButton": "Start My Design Profile",
+    "links": {
+      "stays": "Stays",
+      "destinations": "WW / Cape May",
+      "owners": "Owners",
+      "design": "Design",
+      "about": "About"
+    },
+    "notice": "A line of news for your guests"
+  },
   "footer": {
     "eyebrow": "Your next story starts here",
     "titleLine1": "Go somewhere.",
@@ -16,6 +28,15 @@
       "linkedin": "",
       "youtube": "",
       "tiktok": ""
+    },
+    "links": {
+      "stays": "Stays",
+      "destinations": "WW / Cape May",
+      "owners": "List Your Home",
+      "design": "Utopia Design",
+      "membership": "Membership",
+      "contact": "Contact",
+      "faq": "FAQ"
     }
   }
 }

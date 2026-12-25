@@ -2,7 +2,7 @@
   display: grid;
   grid-template-columns: minmax(15rem, .72fr) minmax(0, 1.7fr);
   gap: clamp(3rem, 8vw, 9rem);
-  padding: clamp(5rem, 10vw, 10rem) max(5vw, calc((100vw - 92rem) / 2));
+  padding: calc(clamp(5rem, 10vw, 10rem) * var(--room, 1)) max(5vw, calc((100vw - 92rem) / 2));
   color: #f8f3e9;
   background: #173f35;
 }

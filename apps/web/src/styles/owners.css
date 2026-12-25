@@ -1,4 +1,4 @@
-.owner-proof { padding: clamp(7rem,11vw,11rem) clamp(1.25rem,8vw,9rem); }
+.owner-proof { padding: calc(clamp(7rem,11vw,11rem) * var(--room, 1)) clamp(1.25rem,8vw,9rem); }
 .owner-proof h2 { max-width: 1050px; margin-bottom: clamp(3rem,6vw,6rem); }
 .owner-proof h2 em { color: var(--clay); }
 .owner-proof > div { display: grid; grid-template-columns: .8fr 1.2fr; gap: clamp(3rem,8vw,10rem); margin-left: 24%; }
@@ -10,7 +10,7 @@
 .owner-proof dt { color: var(--clay); font-family: var(--font-display),Georgia,serif; font-size: clamp(1.8rem,3vw,3rem); }
 .owner-proof dd { margin: .6rem 0 0; color: var(--sage); font-size: .62rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
 
-.owner-collection { padding: clamp(6rem,9vw,9rem) 0; overflow: hidden; background: var(--deep); color: var(--white); }
+.owner-collection { padding: calc(clamp(6rem,9vw,9rem) * var(--room, 1)) 0; overflow: hidden; background: var(--deep); color: var(--white); }
 .owner-collection-heading { display: grid; grid-template-columns: .45fr 1.55fr; gap: 3rem; padding: 0 clamp(1.25rem,8vw,9rem) clamp(4rem,7vw,7rem); }
 .owner-collection-heading h2 { margin: 0; }
 .owner-property-strip { display: grid; grid-template-columns: 1fr 1.18fr 1fr; gap: .6rem; align-items: center; }
@@ -25,7 +25,7 @@
 
 .owner-value { display: grid; grid-template-columns: 1fr 1.05fr; min-height: 850px; }
 .owner-value-image { position: relative; min-height: 650px; }
-.owner-value-copy { padding: clamp(5rem,9vw,9rem) clamp(2rem,7vw,8rem); }
+.owner-value-copy { padding: calc(clamp(5rem,9vw,9rem) * var(--room, 1)) clamp(2rem,7vw,8rem); }
 .owner-value-copy h2 em { color: var(--clay); }
 .owner-value-copy ol { margin: 4rem 0 0; padding: 0; list-style: none; border-top: 1px solid var(--line); }
 .owner-value-copy li { display: grid; grid-template-columns: 45px 1fr; gap: 1.25rem; padding: 1.6rem 0; border-bottom: 1px solid var(--line); }
@@ -33,7 +33,7 @@
 .owner-value-copy h3 { margin-bottom: .75rem; font-size: clamp(1.6rem,2.5vw,2.4rem); }
 .owner-value-copy li p { margin: 0; color: var(--sage); }
 
-.owner-journey { padding: clamp(7rem,11vw,11rem) clamp(1.25rem,9vw,10rem); background: #050b09; color: var(--white); }
+.owner-journey { padding: calc(clamp(7rem,11vw,11rem) * var(--room, 1)) clamp(1.25rem,9vw,10rem); background: #050b09; color: var(--white); }
 .owner-journey > h2 { max-width: 960px; }
 .owner-journey > h2 em { color: #38d06f; }
 .owner-journey > ol { display: grid; grid-template-columns: repeat(3,1fr); margin: clamp(4rem,7vw,7rem) 0 0; padding: 0; list-style: none; border-top: 1px solid rgba(255,255,255,.25); }

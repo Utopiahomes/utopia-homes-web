@@ -7,7 +7,7 @@
 .property-opening-gallery .gallery-count { right: 2rem; bottom: 1.5rem; }
 .gallery-count-phone { display: none; }
 
-.property-photo-story { padding: clamp(7rem,11vw,11rem) 0; overflow: hidden; background: var(--cream); }
+.property-photo-story { padding: calc(clamp(7rem,11vw,11rem) * var(--room, 1)) 0; overflow: hidden; background: var(--cream); }
 .photo-story-heading { display: grid; grid-template-columns: .35fr 1fr .55fr; gap: clamp(2rem,6vw,8rem); align-items: end; padding: 0 clamp(1.25rem,8vw,9rem) clamp(4rem,7vw,7rem); }
 .photo-story-heading h2 { margin: 0; }
 .photo-story-heading h2 em { color: var(--clay); }
@@ -16,7 +16,7 @@
 .photo-story-frame { position: relative; min-height: min(62vw,820px); margin: 0; overflow: hidden; background: var(--deep); }
 .photo-story-frame-2 { min-height: min(44vw,600px); margin: 0 clamp(1.25rem,5vw,5rem) clamp(3rem,6vw,7rem) 0; }
 .photo-story-frame figcaption { position: absolute; right: 1rem; bottom: 1rem; max-width: 280px; padding: .7rem .9rem; background: var(--white); color: var(--ink); font-size: .58rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
-.photo-chapter { padding: clamp(6rem,9vw,9rem) clamp(1.25rem,7vw,8rem) 0; }
+.photo-chapter { padding: calc(clamp(6rem,9vw,9rem) * var(--room, 1)) clamp(1.25rem,7vw,8rem) 0; }
 .photo-chapter > header { display: grid; grid-template-columns: 1.1fr .55fr; gap: clamp(2rem,7vw,8rem); align-items: end; margin: 0 auto clamp(2.5rem,5vw,5rem); max-width: 1280px; }
 .photo-chapter > header > p { max-width: 420px; margin: 0 0 .5rem; }
 .photo-chapter h3 { margin: 0; font-family: var(--font-display),Georgia,serif; font-size: clamp(3.5rem,8vw,8rem); font-weight: 500; line-height: .9; }

@@ -22,10 +22,10 @@
 .designer-note-status { display: inline-block; margin-top: 1.5rem; padding-top: .75rem; border-top: 1px solid var(--line); color: var(--sage); font-size: .62rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
 .designer-note-pending { border: 1px dashed var(--line); background: transparent; }
 
-.interiors-intro { display: grid; grid-template-columns: .4fr 1.2fr .65fr; gap: clamp(2rem, 5vw, 6rem); align-items: start; padding: clamp(6rem, 10vw, 10rem) clamp(1.25rem, 8vw, 9rem); }
+.interiors-intro { display: grid; grid-template-columns: .4fr 1.2fr .65fr; gap: clamp(2rem, 5vw, 6rem); align-items: start; padding: calc(clamp(6rem, 10vw, 10rem) * var(--room, 1)) clamp(1.25rem, 8vw, 9rem); }
 .interiors-intro h2 { margin: 0; }
 .interiors-intro h2 em { color: var(--clay); }
-.profile-section { padding: clamp(6rem, 10vw, 10rem) clamp(1.25rem, 9vw, 10rem); background: var(--cream); }
+.profile-section { padding: calc(clamp(6rem, 10vw, 10rem) * var(--room, 1)) clamp(1.25rem, 9vw, 10rem); background: var(--cream); }
 .leadership-profile { display: grid; grid-template-columns: minmax(240px, .65fr) 1.35fr; gap: clamp(3rem, 8vw, 9rem); align-items: center; max-width: 1200px; margin: auto; }
 .profile-monogram { display: grid; aspect-ratio: 1; place-items: center; border: 1px solid var(--line); border-radius: 50%; color: var(--clay); font-family: var(--font-display), serif; font-size: clamp(8rem, 18vw, 16rem); }
 .leadership-profile h2 { margin-bottom: .5rem; }
@@ -34,7 +34,7 @@
 .founder-statement h2 em { color: var(--clay); }
 .founder-profile { display: grid; gap: clamp(3rem, 6vw, 6rem); }
 .founder-aside { max-width: 760px; margin: 0 auto; padding-top: 2.5rem; border-top: 1px solid var(--line); font-family: var(--font-display), Georgia, serif; font-size: clamp(1.5rem, 2.5vw, 2.35rem); line-height: 1.35; }
-.wildwood-season { display: grid; grid-template-columns: .35fr .55fr 1.1fr; gap: clamp(2rem, 6vw, 8rem); align-items: center; padding: clamp(7rem, 11vw, 11rem) clamp(1.25rem, 8vw, 9rem); background: var(--deep); color: var(--white); }
+.wildwood-season { display: grid; grid-template-columns: .35fr .55fr 1.1fr; gap: clamp(2rem, 6vw, 8rem); align-items: center; padding: calc(clamp(7rem, 11vw, 11rem) * var(--room, 1)) clamp(1.25rem, 8vw, 9rem); background: var(--deep); color: var(--white); }
 .wildwood-season > .eyebrow { align-self: start; }
 .season-number { color: #38d06f; font-family: var(--font-display), Georgia, serif; font-size: clamp(12rem, 24vw, 24rem); line-height: .75; }
 .wildwood-season h2 { margin-bottom: 2.5rem; }

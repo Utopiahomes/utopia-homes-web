@@ -376,6 +376,19 @@ export async function finishEditBuild(dist) {
     boxSize.options = [{ value: "small", label: "Small" }, { value: "standard", label: "Standard" }, { value: "large", label: "Large" }];
     uses.set("site.talkSize", { kinds: new Set(["choice"]), pages: new Set(pages.map((page) => page.path)) });
   }
+  // Less or more space between sections, and the banner across the top (25 Dec 2026).
+  const looks = {
+    "site.spacing": ["Space between sections", [["standard", "Standard"], ["airy", "More"], ["compact", "Less"]]],
+    "site.notice": ["Banner at the top of every page (its words are the header's notice)", [["none", "None"], ["shown", "Shown"]]],
+  };
+  for (const [key, [label, options]] of Object.entries(looks)) {
+    const item = items.get(key);
+    if (!item) continue;
+    item.format = "choice";
+    item.label = label;
+    item.options = options.map(([value, name]) => ({ value, label: name }));
+    uses.set(key, { kinds: new Set(["choice"]), pages: new Set(pages.map((page) => page.path)) });
+  }
   // A page the owner added (pages.json, 2026-11-27): whether it is live or a draft, and whether it
   // is in the menu, are settings with fixed options in Page details, on that page.
   for (const item of items.values()) {

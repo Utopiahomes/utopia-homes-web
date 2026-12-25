@@ -393,6 +393,10 @@ export const contentSchemas = {
   "site": group({
     // The site's colours, set in Stoin's editor (2026-11-27).
     theme: group({ main: z.string().regex(/^#[0-9a-f]{6}$/), accent: z.string().regex(/^#[0-9a-f]{6}$/) }).optional(),
+    // The space above and below sections ("there is too much empty space between the sections", refused 6 of 6
+    // on 24 Dec 2026), and a banner across the top of every page.
+    spacing: z.enum(["standard", "airy", "compact"]),
+    notice: z.enum(["none", "shown"]),
     skipLink: text,
     // Where the synth's box sits (2026-11-26): editable in the editor's Page details tab.
     talkPosition: z.enum(["top-right", "bottom-right"]),
@@ -470,8 +474,17 @@ export const contentSchemas = {
   // The footer's words and social links. They were typed into the footer, so "change the line in the footer"
   // and "add our Instagram link" went to the Stoin team, 2 of 2 each (2026-12-24).
   "navigation": group({
+    // The button at the right of the menu, on the Design pages another one (components/SiteHeader.tsx).
+    header: group({
+      button: text, designButton: text,
+      // The menu's names, and the banner's words (shown when site.json "notice" says so). "Rename Owners in
+      // the menu" and "put a banner at the top" failed 2 of 2 each on the live editor (25 Dec 2026).
+      links: group({ stays: text, destinations: text, owners: text, design: text, about: text }),
+      notice: text,
+    }),
     footer: group({
       eyebrow: text, titleLine1: text, titleLine2: text, brandLine1: text, brandLine2: text, phone: phoneNumber, phoneNote: text, copyright: text, socialAriaLabel: text,
+      links: group({ stays: text, destinations: text, owners: text, design: text, membership: text, contact: text, faq: text }),
       social: group({ x: socialLink, facebook: socialLink, instagram: socialLink, linkedin: socialLink, youtube: socialLink, tiktok: socialLink }),
     }),
   }),

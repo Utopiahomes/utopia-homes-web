@@ -23,7 +23,7 @@
 .meghan-stats {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  padding: clamp(3rem, 5vw, 5rem) clamp(1.25rem, 7vw, 8rem);
+  padding: calc(clamp(3rem, 5vw, 5rem) * var(--room, 1)) clamp(1.25rem, 7vw, 8rem);
   border-bottom: 1px solid var(--line);
 }
 .meghan-stats div { padding: 1.5rem 1rem 1.5rem 0; border-top: 1px solid var(--line); }
@@ -48,13 +48,13 @@
 
 .meghan-callout p { max-width: 1100px; }
 
-.meghan-chapters { padding: clamp(5rem, 9vw, 9rem) clamp(1.25rem, 7vw, 8rem) 0; }
+.meghan-chapters { padding: calc(clamp(5rem, 9vw, 9rem) * var(--room, 1)) clamp(1.25rem, 7vw, 8rem) 0; }
 .meghan-chapter {
   display: grid;
   grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
   gap: clamp(2.5rem, 6vw, 7rem);
   align-items: start;
-  padding: clamp(4rem, 7vw, 7rem) 0;
+  padding: calc(clamp(4rem, 7vw, 7rem) * var(--room, 1)) 0;
   border-top: 1px solid var(--line);
 }
 .meghan-chapter:nth-child(even) header { order: 2; }
@@ -96,7 +96,7 @@
 .meghan-chapter-images img { transition: transform 0.6s; }
 .meghan-chapter-images figure:hover img { transform: scale(1.025); }
 
-.meghan-today { padding: clamp(5rem, 9vw, 9rem) clamp(1.25rem, 7vw, 8rem); background: var(--cream); }
+.meghan-today { padding: calc(clamp(5rem, 9vw, 9rem) * var(--room, 1)) clamp(1.25rem, 7vw, 8rem); background: var(--cream); }
 .meghan-today-heading { max-width: 860px; margin-bottom: clamp(3rem, 6vw, 5rem); }
 .meghan-today-heading h2 { margin-bottom: 1.5rem; }
 .meghan-today-heading > p:last-child { font-size: 1.05rem; }
@@ -114,7 +114,7 @@
   grid-template-columns: 1.3fr 0.7fr;
   gap: clamp(3rem, 7vw, 8rem);
   align-items: end;
-  padding: clamp(5rem, 9vw, 9rem) clamp(1.25rem, 7vw, 8rem);
+  padding: calc(clamp(5rem, 9vw, 9rem) * var(--room, 1)) clamp(1.25rem, 7vw, 8rem);
   background: var(--deep);
   color: var(--white);
 }

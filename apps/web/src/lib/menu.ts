@@ -10,13 +10,15 @@ const editMode = import.meta.env.PUBLIC_EDIT_MODE === "1";
 
 type Link = { id: string; href: string; label: string; title: string };
 
+// The names are the owner's (navigation.json); the pages and their addresses are the site's.
+const names = content.navigation.header.links;
 const fixed: Link[] = [
-  { id: "stays", href: "/stays", label: "Stays" },
-  { id: "destinations", href: "/destinations/wildwood-new-jersey", label: "WW / Cape May" },
-  { id: "owners", href: "/list-your-home", label: "Owners" },
-  { id: "design", href: "/design", label: "Design" },
-  { id: "about", href: "/about", label: "About" },
-].map((link) => ({ ...link, title: link.label }));
+  { id: "stays", href: "/stays", label: names.stays },
+  { id: "destinations", href: "/destinations/wildwood-new-jersey", label: names.destinations },
+  { id: "owners", href: "/list-your-home", label: names.owners },
+  { id: "design", href: "/design", label: names.design },
+  { id: "about", href: "/about", label: names.about },
+].map((link) => ({ ...link, title: stripMarkers(link.label) }));
 const owned: (Link & { status: string })[] = content.pages.pages.map((page, index) => {
   const status = stripMarkers(page.status);
   return {
