@@ -52,6 +52,7 @@ const list = <Item extends z.ZodType>(item: Item, length: number) =>
 // Rows the owner adds to, takes out and reorders (editor/row-lists.mjs names each such list). A row
 // taken out stays in the file, so this is how many are kept, not how many show.
 const ownRows = <Item extends z.ZodType>(item: Item) => z.array(item).min(1, "must keep at least one row").max(40, "must have up to 40 rows");
+const questions = ownRows(group({ question: text, answer: text }));
 
 // Sections the owner can add in the editor. Stoin's editor reads this list from the edit copy, so the
 // catalog lives here with the site: fields are text, photo or link.
@@ -506,6 +507,8 @@ export const contentSchemas = {
     "privacy": group({ title: text, description: text }),
     "terms": group({ title: text, description: text }),
   }),
+  // The FAQ page's questions that aren't written from the homes' records (content/faqs.ts).
+  "faq": group({ stays: questions, owners: questions, design: questions, more: questions }),
   "contact": group({
     hero: group({ eyebrow: text, intro: text, titleLine1: text, titleLine2: text }),
     phone: group({ before: text, phone: phoneNumber, after: text, link: text }),

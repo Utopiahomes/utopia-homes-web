@@ -1,0 +1,50 @@
+{
+  "stays": [
+    {
+      "question": "Where do I complete my booking?",
+      "answer": "On the home’s page. Choose your dates and guests to see the price, then select Book now to finish at checkout. Each home is also listed on Airbnb if you prefer to book there."
+    },
+    {
+      "question": "Can I book directly with the owner?",
+      "answer": "Yes. Utopia Homes is Ray and Meghan DeLuca, the owners who host these homes. Booking direct with Utopia Homes is 10% cheaper than Airbnb."
+    }
+  ],
+  "owners": [
+    {
+      "question": "Does Utopia Homes manage vacation rentals in the Wildwoods?",
+      "answer": "Yes. Utopia Homes manages vacation rentals in the Wildwoods, New Jersey. We handle pricing and marketing, guest communication, cleaning, maintenance, and local oversight, so your home performs without consuming your time."
+    },
+    {
+      "question": "I own a shore house in Wildwood Crest. Can Utopia Homes manage it?",
+      "answer": "Tell us about it. Share your listing and your goals on our owner page, and a Utopia team member will review the details and contact you directly. Our own Buttercup Beauty is in Wildwood Crest, so we know the area firsthand."
+    },
+    {
+      "question": "What happens after I submit my property?",
+      "answer": "A Utopia team member reviews your details and contacts you directly. Nothing is automatically handed to an outside operator."
+    },
+    {
+      "question": "Who runs Utopia Homes?",
+      "answer": "Ray and Meghan DeLuca own Utopia Homes. Ray has nearly 15 years of hosting experience and has welcomed thousands of guests. Meghan is the designer behind Utopia Design."
+    }
+  ],
+  "design": [
+    {
+      "question": "Does Utopia Homes design and furnish vacation rentals?",
+      "answer": "Yes. Utopia Design, a Utopia Homes company, designs and furnishes vacation rentals. We can improve an existing rental, furnish an empty one until it is complete and guest-ready, or plan a rental renovation."
+    },
+    {
+      "question": "How do I get a design estimate?",
+      "answer": "Start in the Quote Studio on our design page. Tell us about the property, its spaces, and what you want to change, and you’ll receive a nonbinding preliminary estimate to review before scheduling with Meghan."
+    }
+  ],
+  "more": [
+    {
+      "question": "Is Utopia membership live today?",
+      "answer": "Membership is coming soon. Join the launch list to hear when it opens and what early members can expect."
+    },
+    {
+      "question": "How do I contact Utopia Homes?",
+      "answer": "Use the contact form to reach Utopia Homes about stays, property management, design, or general questions."
+    }
+  ]
+}

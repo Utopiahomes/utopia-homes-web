@@ -1,3 +1,6 @@
+import own from "../apps/web/src/site-content/faq.json" with { type: "json" };
+import hidden from "../apps/web/src/site-content/hidden.json" with { type: "json" };
+import lists from "../apps/web/src/site-content/lists.json" with { type: "json" };
 import type { FAQ, Property } from "../types/content.js";
 import { listOf, numberWord, parkingLabel, stayFacts } from "../lib/stay-facts.js";
 import { properties } from "./properties.js";
@@ -27,19 +30,30 @@ const records: FAQ[] = [
   { id: "faq-dogs", category: "stays", question: "Are dogs allowed?", answer: `Yes, at every home. ${perHome((property) => property.petPolicy)}`, sortOrder: 4 },
   { id: "faq-fenced", category: "stays", question: "Which homes have a fenced yard?", answer: `${fenced}.`, sortOrder: 5 },
   { id: "faq-parking", category: "stays", question: "How much parking does each home have?", answer: parking, sortOrder: 6 },
-  { id: "faq-booking", category: "stays", question: "Where do I complete my booking?", answer: "On the home’s page. Choose your dates and guests to see the price, then select Book now to finish at checkout. Each home is also listed on Airbnb if you prefer to book there.", sortOrder: 7 },
-  { id: "faq-direct", category: "stays", question: "Can I book directly with the owner?", answer: "Yes. Utopia Homes is Ray and Meghan DeLuca, the owners who host these homes. Booking direct with Utopia Homes is 10% cheaper than Airbnb.", sortOrder: 8 },
   { id: "faq-ratings", category: "stays", question: "How do guests rate the homes?", answer: `On Airbnb, as of ${ratingsChecked}: ${ratings}`, sortOrder: 9 },
   { id: "faq-accessibility", category: "stays", question: "Are the homes accessible?", answer: perHome((property) => property.accessibility), sortOrder: 10 },
-  { id: "faq-manage", category: "owners", question: "Does Utopia Homes manage vacation rentals in the Wildwoods?", answer: "Yes. Utopia Homes manages vacation rentals in the Wildwoods, New Jersey. We handle pricing and marketing, guest communication, cleaning, maintenance, and local oversight, so your home performs without consuming your time.", sortOrder: 11 },
-  { id: "faq-owner-crest", category: "owners", question: "I own a shore house in Wildwood Crest. Can Utopia Homes manage it?", answer: "Tell us about it. Share your listing and your goals on our owner page, and a Utopia team member will review the details and contact you directly. Our own Buttercup Beauty is in Wildwood Crest, so we know the area firsthand.", sortOrder: 12 },
-  { id: "faq-owner", category: "owners", question: "What happens after I submit my property?", answer: "A Utopia team member reviews your details and contacts you directly. Nothing is automatically handed to an outside operator.", sortOrder: 13 },
-  { id: "faq-owner-experience", category: "owners", question: "Who runs Utopia Homes?", answer: "Ray and Meghan DeLuca own Utopia Homes. Ray has nearly 15 years of hosting experience and has welcomed thousands of guests. Meghan is the designer behind Utopia Design.", sortOrder: 14 },
-  { id: "faq-design", category: "design", question: "Does Utopia Homes design and furnish vacation rentals?", answer: "Yes. Utopia Design, a Utopia Homes company, designs and furnishes vacation rentals. We can improve an existing rental, furnish an empty one until it is complete and guest-ready, or plan a rental renovation.", sortOrder: 15 },
   { id: "faq-design-who", category: "design", question: "Who designed the Utopia Homes collection?", answer: `Meghan DeLuca designed ${names(homes)}.`, sortOrder: 16 },
-  { id: "faq-design-estimate", category: "design", question: "How do I get a design estimate?", answer: "Start in the Quote Studio on our design page. Tell us about the property, its spaces, and what you want to change, and you’ll receive a nonbinding preliminary estimate to review before scheduling with Meghan.", sortOrder: 17 },
-  { id: "faq-membership", category: "membership", question: "Is Utopia membership live today?", answer: "Membership is coming soon. Join the launch list to hear when it opens and what early members can expect.", sortOrder: 18 },
-  { id: "faq-contact", category: "general", question: "How do I contact Utopia Homes?", answer: "Use the contact form to reach Utopia Homes about stays, property management, design, or general questions.", sortOrder: 19 },
 ];
 
-export const faqs: FAQ[] = validateCollection(faqSchema, records, "FAQs");
+// The other questions are the owner's: they add, change, take out and reorder them in Stoin's editor
+// (site-content/faq.json; which show, and in what order, is in lists.json, as editor/rows.mjs says).
+// "Add a question: ..." went to the Stoin team 2 of 2 (25 Dec 2026), because all of them were typed here.
+// The answers above stay in code: they are written from the homes' records.
+const saved = lists as Record<string, string[] | undefined>;
+const ownQuestions = (group: keyof typeof own, category: FAQ["category"], after: number): FAQ[] =>
+  (saved[`faq-${group}`] ?? own[group].map((_, index) => `r${index}`)).flatMap((id, place) => {
+    const index = Number(id.slice(1));
+    const row = own[group][index];
+    const off = ["question", "answer"].some((name) => (hidden.keys as string[]).includes(`faq.${group}.${index}.${name}`));
+    return row && !off ? [{ id: `faq-${group}-${id}`, category, question: row.question.replace(/\s*\n\s*/g, " "), answer: row.answer.replace(/\s*\n\s*/g, " "), sortOrder: after + place }] : [];
+  });
+
+export const faqs: FAQ[] = validateCollection(faqSchema, [
+  ...records,
+  ...ownQuestions("stays", "stays", 100),
+  ...ownQuestions("owners", "owners", 200),
+  ...ownQuestions("design", "design", 300),
+  ...ownQuestions("more", "general", 400),
+], "FAQs");
+/** The questions written from the homes' records, which the FAQ page shows before the owner's own. */
+export const recordFaqs = records;

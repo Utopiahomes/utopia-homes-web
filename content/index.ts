@@ -1,7 +1,7 @@
 export { properties } from "./properties.js";
 export { destinations } from "./destinations.js";
 export { reviews } from "./reviews.js";
-export { faqs } from "./faqs.js";
+export { faqs, recordFaqs } from "./faqs.js";
 export { campaigns } from "./campaigns.js";
 export { businessProfile, siteContent } from "./site.js";
 export { stayGuides } from "./stay-guides.js";

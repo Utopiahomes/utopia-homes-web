@@ -11,6 +11,10 @@ export const rowLists = {
   "points-journey": { file: "list-your-home", path: ["journey", "points"], label: "The steps to get started", max: 6, names: ["title"], sample: { title: "A new step", text: "A sentence about it." } },
   "businesses-ray": { file: "about", path: ["ray", "businesses"], label: "What Ray does", max: 6, sample: "Something new" },
   "businesses-meghan": { file: "about", path: ["meghan", "businesses"], label: "What Meghan does", max: 6, sample: "Something new" },
+  "faq-stays": { file: "faq", path: ["stays"], label: "Questions about stays and booking", max: 20, names: ["question"], sample: { question: "A new question?", answer: "Its answer." } },
+  "faq-owners": { file: "faq", path: ["owners"], label: "Questions from owners", max: 20, names: ["question"], sample: { question: "A new question?", answer: "Its answer." } },
+  "faq-design": { file: "faq", path: ["design"], label: "Questions about design", max: 20, names: ["question"], sample: { question: "A new question?", answer: "Its answer." } },
+  "faq-more": { file: "faq", path: ["more"], label: "Questions about membership and contact", max: 20, names: ["question"], sample: { question: "A new question?", answer: "Its answer." } },
   "items-stats": { file: "about-meghan", path: ["stats", "items"], label: "Meghan’s hosting in numbers", max: 8, names: ["value", "label"], sample: { value: "0", label: "A new number" } },
   "stats-beyond": { file: "about-meghan", path: ["beyond", "stats"], label: "Beyond hosting numbers", max: 4, names: ["value", "label"], sample: { value: "0", label: "A new number" } },
 };
