@@ -13,8 +13,9 @@ import { fileURLToPath } from "node:url";
 export const linksFile = "apps/web/src/site-content/links.json";
 const linksPath = fileURLToPath(new URL("../src/site-content/links.json", import.meta.url));
 export const linkItem = (key) => `goes.${key}`;
-// The same rule as Stoin's editor (WEB_ADDRESS).
-export const address = /^(?:https:\/\/[^\s<>"]{3,490}|mailto:[^\s<>"]{3,300}|\/(?!\/)[\w\-./#?=&]{0,300})$/;
+// The same rule as Stoin's editor (WEB_ADDRESS), and a phone number: a "Call us" button (26 Dec 2026).
+// Stoin sends one only where this build says it takes it ("tel" in the manifest), so an older site never fails.
+export const address = /^(?:https:\/\/[^\s<>"]{3,490}|mailto:[^\s<>"]{3,300}|tel:[+\d\s().-]{3,40}|\/(?!\/)[\w\-./#?=&]{0,300})$/;
 
 export function movedLinks(path = linksPath) {
   let text;

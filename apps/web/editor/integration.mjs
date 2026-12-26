@@ -353,7 +353,7 @@ export async function finishEditBuild(dist) {
   for (const [wording, { hrefs, words, pages: linkPages }] of goes) {
     if (hrefs.size !== 1 || !items.get(wording)) continue;
     const key = linkItem(wording);
-    items.set(key, { key, value: [...hrefs][0], class: "wording", format: "link", label: `Where “${decodeEntities(words)}” goes`, source: { file: linksFile, kind: "goes", key: wording } });
+    items.set(key, { key, value: [...hrefs][0], class: "wording", format: "link", tel: true, label: `Where “${decodeEntities(words)}” goes`, source: { file: linksFile, kind: "goes", key: wording } });
     uses.set(key, { kinds: new Set(["link"]), pages: linkPages });
   }
   // What the owner took off the pages (hidden.mjs, 2026-12-23): one item for the whole site.
@@ -433,7 +433,7 @@ export async function finishEditBuild(dist) {
       ...(item.key === "sizes" ? { lines: true, bold: true } : {}),
       ...(item.format === "layout" ? { default: item.default, sections: item.sections, places: item.places } : {}),
       ...(item.format === "choice" ? { label: item.label, options: item.options } : {}),
-      ...(item.format === "link" || item.format === "color" ? { label: item.label } : {}),
+      ...(item.format === "link" || item.format === "color" ? { label: item.label, ...(item.tel ? { tel: true } : {}) } : {}),
       ...(item.format === "order" ? item.order : {}),
       ...(photoSpots.has(item.key) && kindOf(uses.get(item.key)) === "image" ? { photo: photoSpots.get(item.key) } : {}),
       pages: [...uses.get(item.key).pages].sort(pageOrder),

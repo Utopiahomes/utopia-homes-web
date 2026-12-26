@@ -16,10 +16,11 @@ const photo = z
   .string({ error: (issue) => (issue.input === undefined ? "is missing" : "must be a photo path in quotes") })
   .regex(/^\/images\/[\w\-./]+\.(?:jpe?g|png|webp)$/, "must be a photo in /images, like /images/home/wildwoods-beach-summer.jpg");
 
-// A link on a button the owner adds: a page on this site, a web address, or an email address.
+// A link on a button the owner adds: a page on this site, a web address, an email
+// address, or a phone number: "add a button that calls us" was passed to the Stoin team, 2 of 2 (26 Dec 2026).
 const link = z
   .string({ error: (issue) => (issue.input === undefined ? "is missing" : "must be a link in quotes") })
-  .regex(/^(?:\/(?!\/)[\w\-./#?=&]*|https:\/\/[^\s<>"]+|mailto:[^\s<>"]+)$/, "must start with /, https:// or mailto:");
+  .regex(/^(?:\/(?!\/)[\w\-./#?=&]*|https:\/\/[^\s<>"]+|mailto:[^\s<>"]+|tel:[+\d\s().-]+)$/, "must start with /, https://, mailto: or tel:");
 const optionalText = text.optional();
 const phoneNumber = text.regex(/^\+?[\d ().-]{7,24}$/, "must be a phone number");
 // A social link in the footer; an empty one is hidden.
@@ -84,7 +85,7 @@ export const blockCatalog = [
   {
     type: "cta",
     label: "Call to action",
-    fields: [{ name: "title", kind: "text" }, { name: "body", kind: "text" }, { name: "button", kind: "text" }, { name: "link", kind: "link" }],
+    fields: [{ name: "title", kind: "text" }, { name: "body", kind: "text" }, { name: "button", kind: "text" }, { name: "link", kind: "link", tel: true }],
     sample: { type: "cta", title: "Ready to talk?", body: "Tell people what happens next.", button: "Get in touch", link: "/#contact-info" },
   },
   {
@@ -224,7 +225,7 @@ export const blockCatalog = [
       label: "Card",
       min: 1,
       max: 9,
-      fields: [{ name: "photo", kind: "photo" }, { name: "photoAlt", kind: "text" }, { name: "title", kind: "text" }, { name: "body", kind: "text", optional: true }, { name: "link", kind: "link", optional: true }],
+      fields: [{ name: "photo", kind: "photo" }, { name: "photoAlt", kind: "text" }, { name: "title", kind: "text" }, { name: "body", kind: "text", optional: true }, { name: "link", kind: "link", tel: true, optional: true }],
       sample: { photo: "/images/home/wildwoods-beach-summer.jpg", photoAlt: "Describe the photo", title: "A new card", body: "Say what this card is about." },
     },
     sample: {
@@ -385,7 +386,7 @@ export const contentSchemas = {
   "hidden": z.object({ keys: z.array(z.string().regex(/^[\w.-]{3,200}$/)).max(300) }).strict(),
   // One wording smaller or larger, in steps, or bold (editor/hidden.mjs).
   // Where a button or link written in the pages goes, when the owner changed it (editor/links.mjs).
-  "links": z.object({ links: z.record(z.string().regex(/^[\w.-]{3,200}$/), z.string().regex(/^(?:https:\/\/[^\s<>"]{3,490}|mailto:[^\s<>"]{3,300}|\/(?!\/)[\w\-./#?=&]{0,300})$/)) }).strict(),
+  "links": z.object({ links: z.record(z.string().regex(/^[\w.-]{3,200}$/), z.string().regex(/^(?:https:\/\/[^\s<>"]{3,490}|mailto:[^\s<>"]{3,300}|tel:[+\d\s().-]{3,40}|\/(?!\/)[\w\-./#?=&]{0,300})$/)) }).strict(),
   "text-sizes": z.object({ sizes: z.record(z.string().regex(/^[\w.-]{3,200}$/), z.union([z.literal(-2), z.literal(-1), z.literal(1), z.literal(2), z.string().regex(/^b(?:-?[12])?$/)])) }).strict(),
   "pages": group({ pages: z.array(ownerPage).max(40) }),
   "layout": z.record(z.string().regex(/^[\w-]+$/), pageLayout),
