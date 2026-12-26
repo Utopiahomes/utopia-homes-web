@@ -3,6 +3,7 @@
 // and preview builds stay out of search engines.
 import { access, readFile, readdir } from "node:fs/promises";
 import { join, relative, resolve } from "node:path";
+import { hiddenPages, isHidden } from "../apps/web/editor/pages-hidden.mjs";
 
 const root = resolve(import.meta.dirname, "..");
 const dist = join(root, "apps", "web", "dist");
@@ -19,7 +20,9 @@ const expected = [
   "membership/index.html", "design/index.html", "design/quote/index.html", "about/index.html", "about/ray/index.html",
   "about/meghan/index.html", "contact/index.html", "faq/index.html", "privacy/index.html", "terms/index.html",
   "sitemap.xml", "robots.txt", "llms.txt",
-].filter((file) => file.endsWith(".html"));
+].filter((file) => file.endsWith(".html"))
+  // A page the owner hid is meant to be missing (pages-hidden.mjs).
+  .filter((file) => !isHidden(`/${file.replace(/(?:\/index)?\.html$/, "")}`, hiddenPages()));
 for (const file of expected) {
   try {
     await access(join(dist, file));
