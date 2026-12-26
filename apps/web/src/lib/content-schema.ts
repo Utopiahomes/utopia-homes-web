@@ -356,6 +356,8 @@ const pageLayout = group({
   headingColor: z.record(sectionId, z.string().regex(/^#[0-9a-f]{6}$/i)).optional(),
   wordsColor: z.record(sectionId, z.string().regex(/^#[0-9a-f]{6}$/i)).optional(),
   photoWidth: z.record(sectionId, z.number().int().min(20).max(75)).optional(),
+  // The photo beside a section's words on the other side from the design (26 Dec 2026).
+  photoSide: z.record(sectionId, z.enum(["other"])).optional(),
   titleColor: z.record(sectionId, z.string().regex(/^#[0-9a-f]{6}$/i)).optional(),
   labelSize: z.record(sectionId, z.number().int().min(10).max(160)).optional(),
   labelColor: z.record(sectionId, z.string().regex(/^#[0-9a-f]{6}$/i)).optional(),

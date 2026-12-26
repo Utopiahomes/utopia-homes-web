@@ -20,3 +20,10 @@
   [data-photo-width].owner-value, [data-photo-width].home-pathways article:nth-child(odd) { grid-template-columns: minmax(0, var(--photo-share, 50%)) minmax(500px, 1fr); }
   [data-photo-width].home-pathways article:nth-child(even) { grid-template-columns: minmax(500px, 1fr) minmax(0, var(--photo-share, 50%)); }
 }
+/* The photo and the words changed places (layout photoSide): the first of the two goes second. */
+@media (min-width: 1025px) {
+  [data-photo-side="other"].owner-value > :first-child, [data-photo-side="other"].home-pathways article > :first-child { order: 1; }
+  [data-photo-side="other"].owner-value { grid-template-columns: 1.05fr 1fr; }
+  [data-photo-side="other"][data-photo-width].owner-value, [data-photo-side="other"][data-photo-width].home-pathways article:nth-child(odd) { grid-template-columns: minmax(500px, 1fr) minmax(0, var(--photo-share, 50%)); }
+  [data-photo-side="other"][data-photo-width].home-pathways article:nth-child(even) { grid-template-columns: minmax(0, var(--photo-share, 50%)) minmax(500px, 1fr); }
+}

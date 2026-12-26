@@ -12,14 +12,16 @@ export const looks = ["align", "headingColor", "wordsColor", "titleColor", "labe
 // "bigger" could come out smaller.
 const photoRow = /class="(?:owner-value|home-pathway-image)[" ]/;
 export const ownLooks = (markup: string) => (photoRow.test(markup) ? ["photoWidth"] : []);
+/** The side that photo is on as designed: the editor can then put it on the other one ("photoSide"). */
+export const photoSideOf = (markup: string) => /class="(?:owner-value|home-pathway-image)[" ]/.test(markup) ? "left" : "";
 
-const attribute = { align: "data-align", headingColor: "data-heading-color", wordsColor: "data-words-color", titleColor: "data-title-color", labelColor: "data-label-color", labelSize: "data-label-size", photoWidth: "data-photo-width" } as const;
+const attribute = { align: "data-align", headingColor: "data-heading-color", wordsColor: "data-words-color", titleColor: "data-title-color", labelColor: "data-label-color", labelSize: "data-label-size", photoWidth: "data-photo-width", photoSide: "data-photo-side" } as const;
 
 /** The attributes a section's root carries for the looks it has; styles/looks.css and applyLooks draw them. */
 export function looksOf(page: string, section: string): Record<string, string> {
   const saved = content.layout[page] as unknown as Record<string, Record<string, string | number> | undefined> | undefined;
   const found: Record<string, string> = {};
-  for (const look of [...looks, "photoWidth"] as const) {
+  for (const look of [...looks, "photoWidth", "photoSide"] as const) {
     const value = saved?.[look]?.[section];
     if (value !== undefined) found[attribute[look]] = String(value);
   }

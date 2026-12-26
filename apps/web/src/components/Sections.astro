@@ -9,7 +9,7 @@ import { films } from "../lib/films";
 import AddedSection from "./AddedSection.astro";
 import { defaultMotion, type Motion } from "../lib/motion";
 import { icons } from "../lib/icons";
-import { asText, looks, looksOf, ownLooks } from "../lib/looks";
+import { asText, looks, looksOf, ownLooks, photoSideOf } from "../lib/looks";
 
 interface Props {
   page: keyof typeof content.layout;
@@ -86,7 +86,7 @@ const outline = edit
       places: !repeats,
       looks,
       default: { order: sections, hidden: [], added: {} },
-      sections: sections.map((id) => ({ id, label: labelOf(html[id] ?? "", id), pinned: id === pinned, anchors: anchorsOf(html[id] ?? ""), motion: writtenMotion[id], looks: ownLooks(html[id] ?? "") })),
+      sections: sections.map((id) => ({ id, label: labelOf(html[id] ?? "", id), pinned: id === pinned, anchors: anchorsOf(html[id] ?? ""), motion: writtenMotion[id], looks: ownLooks(html[id] ?? ""), photoSide: photoSideOf(html[id] ?? "") || undefined })),
       blocks: catalog,
     })
   : "";
