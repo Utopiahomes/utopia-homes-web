@@ -30,8 +30,18 @@ const owned: (Link & { status: string })[] = content.pages.pages.map((page, inde
   };
 });
 
+// Links to anywhere else: another website, an email address, a phone number, a part of a page. "Add a link
+// to our Airbnb page in the menu" went to the Stoin team, 2 of 2 (26 Dec 2026): the choices were the site's
+// own pages only. A few blank ones wait in navigation.json "other"; Stoin fills one and puts it in the list,
+// as it does a new row of any list ("spare", "rows"). One without an address is never on the website.
+const otherRows = content.navigation.other ?? [];
+const others = otherRows.map((row, index) => {
+  const href = stripMarkers(row.link);
+  return { id: `r${index}`, href: href || "#", label: row.label, title: stripMarkers(row.label), ready: href !== "" };
+});
+
 /** Links this build can show: the site's pages, live added pages, and drafts in the editing copy. */
-const built = [...fixed, ...owned.filter((page) => page.status === "live" || (editMode && page.status === "draft"))];
+const built: Link[] = [...fixed, ...owned.filter((page) => page.status === "live" || (editMode && page.status === "draft")), ...others.filter((link) => link.ready || editMode)];
 
 export type MenuList = "menu" | "footer";
 
@@ -47,8 +57,11 @@ export function menuLinks(list: MenuList) {
 /** What the editor's manifest says about the list. Every page is a choice (removed ones too), so a
  * saved list always holds known ids. */
 export function menuMeta(list: MenuList, label: string) {
-  const choices = [...fixed, ...owned];
+  const choices = [
+    ...[...fixed, ...owned].map(({ id, title }) => ({ id, title })),
+    ...others.map(({ id, title, ready }) => ({ id, title: ready ? title : "A new link", ...(ready ? {} : { spare: true }) })),
+  ];
   return editMode
-    ? JSON.stringify({ list, label, min: list === "menu" ? 1 : 0, max: choices.length, choices: choices.map(({ id, title }) => ({ id, title })) })
+    ? JSON.stringify({ list, label, min: list === "menu" ? 1 : 0, max: choices.length, choices, ...(others.length ? { rows: "navigation.other" } : {}) })
     : "";
 }

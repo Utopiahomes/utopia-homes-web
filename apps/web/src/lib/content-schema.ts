@@ -476,6 +476,8 @@ export const contentSchemas = {
   // The footer's words and social links. They were typed into the footer, so "change the line in the footer"
   // and "add our Instagram link" went to the Stoin team, 2 of 2 each (2026-12-24).
   "navigation": group({
+    // Menu and footer links that aren't pages of this site (lib/menu.ts, 26 Dec 2026). Empty: not used yet.
+    other: z.array(group({ label: text, link: z.union([z.literal(""), link]) })).max(12).optional(),
     // The button at the right of the menu, on the Design pages another one (components/SiteHeader.tsx).
     header: group({
       button: text, designButton: text,

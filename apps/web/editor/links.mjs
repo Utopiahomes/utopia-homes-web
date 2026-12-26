@@ -39,7 +39,7 @@ export function pointTag(tag, href) {
 
 // Not a button an owner would send elsewhere: menu entries (they have their own list), an added page's
 // own name, "skip to content", and an email address, phone number or name that is its own link.
-const ownWay = /skipLink$|\.links\.|^pages\.pages\.|\.(?:email|phone|name|privacy|terms)$/;
+const ownWay = /skipLink$|^navigation\.other\.|\.links\.|^pages\.pages\.|\.(?:email|phone|name|privacy|terms)$/;
 
 /** The links of a finished editing page: [wording key, address, words], for each <a> with one piece of
  * wording in it. What React draws again in the browser is left out: a change here wouldn't stay. */

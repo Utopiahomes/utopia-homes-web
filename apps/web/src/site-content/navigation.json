@@ -38,5 +38,19 @@
       "contact": "Contact",
       "faq": "FAQ"
     }
-  }
+  },
+  "other": [
+    {
+      "label": "Another link",
+      "link": ""
+    },
+    {
+      "label": "Another link",
+      "link": ""
+    },
+    {
+      "label": "Another link",
+      "link": ""
+    }
+  ]
 }

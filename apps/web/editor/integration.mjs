@@ -413,6 +413,13 @@ export async function finishEditBuild(dist) {
   for (const item of items.values()) {
     const social = item.key.match(/^navigation\.footer\.social\.(\w+)$/);
     const color = item.key.match(/^site\.theme\.(main|accent)$/);
+    // Where a menu or footer link that isn't a page of this site goes (lib/menu.ts).
+    const other = item.key.match(/^navigation\.other\.(\d+)\.link$/);
+    if (other) {
+      Object.assign(item, { format: "link", tel: true, label: `Extra menu link ${Number(other[1]) + 1}: where it goes`, source: { ...item.source, kind: "link" } });
+      uses.set(item.key, { kinds: new Set(["link"]), pages: everyPage });
+      continue;
+    }
     if (!social && !color) continue;
     item.format = social ? "link" : "color";
     item.label = social ? `${socialNames[social[1]] ?? social[1]} link (leave it empty to hide it)` : color[1] === "main" ? "Main colour" : "Accent colour";

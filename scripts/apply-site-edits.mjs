@@ -130,7 +130,7 @@ function locateString(text, pointer) {
 function checkSetting(kind, value) {
   if (typeof value !== "string") throw new Error("the setting must be text");
   if (kind === "color" && !/^#[0-9a-f]{6}$/.test(value)) throw new Error("a colour must look like #1d5bab");
-  if (kind === "link" && value !== "" && !/^(?:https:\/\/[^\s<>"]{3,490}|mailto:[^\s<>"]{3,300})$/.test(value)) throw new Error("a link must start with https://");
+  if (kind === "link" && value !== "" && !address.test(value)) throw new Error("a link must be a web address, an email address, a phone number or a page");
 }
 
 function checkWording(value, previous) {
