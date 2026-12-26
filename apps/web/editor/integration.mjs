@@ -332,7 +332,9 @@ export async function finishEditBuild(dist) {
       sections: outline.sections.map(({ anchors, ...section }) => ({ ...section, linked: anchors.some((anchor) => linkTargets.has(anchor)) })),
       source: { file: `${contentFolder}/layout.json`, kind: "layout", page: outline.page },
     });
-    uses.set(key, { kinds: new Set(["layout"]), pages: new Set([path]) });
+    // Every page that draws this design. Until 25 Dec 2026 the last one replaced the others, so the editor
+    // knew a house page's sections on one house only, and a change there was said to be on that page alone.
+    uses.set(key, { kinds: new Set(["layout"]), pages: new Set([...(uses.get(key)?.pages ?? []), path]) });
   }
   const savedLists = JSON.parse(await readFile(join(contentDirectory, "lists.json"), "utf8"));
   for (const [list, { label, min, max, rows, choices, default: shownByDefault, pages: listPages }] of lists) {
