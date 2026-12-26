@@ -15,5 +15,7 @@ test("each look named to the editor has an attribute, and a style that reads it"
     assert.ok(attribute, `${look} has no attribute`);
     assert.ok(css.includes(`[${attribute}`), `${look} is drawn by no style`);
   }
+  // A section names this one for itself, where its photo sits beside words.
+  assert.ok(source.includes('["photoWidth"]') && css.includes("[data-photo-width]"), "photoWidth is drawn by no style");
   for (const [, variable] of css.matchAll(/var\((--look-[\w-]+)\)/g)) assert.ok(play.includes(variable), `${variable} is never set`);
 });

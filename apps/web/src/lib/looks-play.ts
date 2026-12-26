@@ -7,6 +7,10 @@ export function applyLooks() {
       if (/^#[0-9a-f]{6}$/i.test(colour)) section.style.setProperty(variable, colour);
     }
   }
+  for (const section of document.querySelectorAll<HTMLElement>("[data-photo-width]")) {
+    const share = Number(section.dataset.photoWidth);
+    if (share >= 20 && share <= 75) section.style.setProperty("--photo-share", `${share}%`);
+  }
   for (const section of document.querySelectorAll<HTMLElement>("[data-label-size]")) {
     const size = Number(section.dataset.labelSize);
     if (size >= 10 && size <= 160) section.style.setProperty("--look-label-size", `${size}px`);

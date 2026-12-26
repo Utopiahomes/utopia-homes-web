@@ -14,3 +14,9 @@
 [data-title-color] :is(h3, h4), [data-title-color] :is(h3, h4) * { color: var(--look-title) !important; }
 [data-label-color] .eyebrow, [data-label-color] .eyebrow * { color: var(--look-label) !important; }
 [data-label-size] .eyebrow { font-size: var(--look-label-size) !important; }
+/* The photo's share of the row, on wide screens; lib/looks.ts names the same rows to the editor.
+   The words keep 500px: at 70% a long heading ran off the page. */
+@media (min-width: 1025px) {
+  [data-photo-width].owner-value, [data-photo-width].home-pathways article:nth-child(odd) { grid-template-columns: minmax(0, var(--photo-share, 50%)) minmax(500px, 1fr); }
+  [data-photo-width].home-pathways article:nth-child(even) { grid-template-columns: minmax(500px, 1fr) minmax(0, var(--photo-share, 50%)); }
+}
