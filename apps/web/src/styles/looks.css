@@ -5,6 +5,10 @@
 /* A line with its own widest width sits in the middle or at the right too. */
 [data-align="center"] :is(h1, h2, h3, h4, p, blockquote) { margin-inline: auto; }
 [data-align="right"] :is(h1, h2, h3, h4, p, blockquote) { margin-left: auto; }
+/* The button or link under those words goes with them: it stayed at the left under centred words (26 Dec 2026). */
+[data-align="left"] :has(> :is(h1, h2, h3, h4, p)):has(> :is(a)) { text-align: left; }
+[data-align="right"] :has(> :is(h1, h2, h3, h4, p)):has(> :is(a)) { text-align: right; }
+[data-align="center"] :has(> :is(h1, h2, h3, h4, p)):has(> :is(a)) { text-align: center; }
 [data-heading-color] :is(h1, h2), [data-heading-color] :is(h1, h2) * { color: var(--look-heading) !important; }
 [data-words-color] :is(p, li, blockquote):not(.eyebrow):not(:has(> .button)) { color: var(--look-words) !important; }
 [data-title-color] :is(h3, h4), [data-title-color] :is(h3, h4) * { color: var(--look-title) !important; }
