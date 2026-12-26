@@ -9,6 +9,7 @@ import { films } from "../lib/films";
 import AddedSection from "./AddedSection.astro";
 import { defaultMotion, type Motion } from "../lib/motion";
 import { icons } from "../lib/icons";
+import { asText, looks, looksOf } from "../lib/looks";
 
 interface Props {
   page: keyof typeof content.layout;
@@ -79,6 +80,7 @@ const outline = edit
   ? JSON.stringify({
       page,
       places: !repeats,
+      looks,
       default: { order: sections, hidden: [], added: {} },
       sections: sections.map((id) => ({ id, label: labelOf(html[id] ?? "", id), pinned: id === pinned, anchors: anchorsOf(html[id] ?? ""), motion: writtenMotion[id] })),
       blocks: catalog,
@@ -90,8 +92,8 @@ const samples: Record<string, AddedBlock> = Object.fromEntries(catalog.map((entr
 {order.map((id) => {
   if (id in html) {
     if (!edit && hidden.has(id)) return null;
-    if (!edit) return <Fragment set:html={tagRoot(html[id], `data-motion="${motionOf(id)}"`)} />;
-    return <Fragment set:html={tagRoot(html[id], `data-stoin-section="${id}" data-motion="${motionOf(id)}"${hidden.has(id) ? " hidden" : ""}`)} />;
+    if (!edit) return <Fragment set:html={tagRoot(html[id], `data-motion="${motionOf(id)}"${asText(looksOf(page, id))}`)} />;
+    return <Fragment set:html={tagRoot(html[id], `data-stoin-section="${id}" data-motion="${motionOf(id)}"${asText(looksOf(page, id))}${hidden.has(id) ? " hidden" : ""}`)} />;
   }
   const block = added[id];
   if (!block || (hidden.has(id) && !edit)) return null;
@@ -99,8 +101,8 @@ const samples: Record<string, AddedBlock> = Object.fromEntries(catalog.map((entr
     const tags = edit ? { "data-stoin-section": id, "data-stoin-added": "", "data-stoin-type": "placed", hidden: hidden.has(id) } : {};
     return <stoin-placed data-stoin-placed={`${block.page}/${block.section}`} data-motion={motionOf(id)} {...tags}></stoin-placed>;
   }
-  if (!edit) return <AddedSection block={block} root={{ "data-motion": motionOf(id) }} />;
-  return <AddedSection block={block} keyPrefix={`layout.${page}.added.${id}`} root={{ "data-stoin-section": id, "data-stoin-added": "", "data-motion": motionOf(id), hidden: hidden.has(id) }} />;
+  if (!edit) return <AddedSection block={block} root={{ "data-motion": motionOf(id), ...looksOf(page, id) }} />;
+  return <AddedSection block={block} keyPrefix={`layout.${page}.added.${id}`} root={{ "data-stoin-section": id, "data-stoin-added": "", "data-motion": motionOf(id), ...looksOf(page, id), hidden: hidden.has(id) }} />;
 })}
 {[...lent].map((id) => <Fragment set:html={`<!--stoin-lend ${page}/${id}-->${html[id]}<!--/stoin-lend-->`} />)}
 {edit && <template data-stoin-icons={JSON.stringify(icons)}></template>}

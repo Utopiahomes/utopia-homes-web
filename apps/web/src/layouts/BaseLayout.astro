@@ -25,6 +25,7 @@ import "../styles/about.css";
 import "../styles/guides.css";
 import "../styles/site.css";
 import "../styles/animations.css";
+import "../styles/looks.css";
 import { SiteHeader } from "@/components/SiteHeader";
 import SiteFooter from "../components/SiteFooter.astro";
 import { businessProfile, siteContent } from "@/content";
@@ -138,8 +139,10 @@ const themeCss = theme ? `html:root{--forest:${stripMarkers(theme.main)};--clay:
     <div data-stoin-block="talk-to-lucy" data-site="utopiahomes.com" data-synth="lyra" data-company="Utopia Homes" data-position={stripMarkers(content.site.talkPosition ?? "top-right")} data-size={stripMarkers(content.site.talkSize ?? "standard")} data-below=".site-header" data-label={stripMarkers(content.site.talkLabel)} data-status={stripMarkers(content.site.talkStatus)} data-face={`${faces}/idle-01.mp4`} data-still={`${faces}/still.jpg`}></div>
     <script is:inline src="/blocks/talk-to-lucy.js" defer></script>
     <script>
+      import { applyLooks } from "../lib/looks-play";
       import { startMotion } from "../lib/motion-play";
       startMotion();
+      applyLooks();
     </script>
   </body>
 </html>

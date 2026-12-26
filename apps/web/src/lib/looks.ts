@@ -1,0 +1,23 @@
+import { content } from "./content";
+
+// How a section's words line up, their colours and the size of its small label, set in Stoin's editor
+// (layout.json). This build took these settings since December so that a Publish never failed on one, and
+// nothing drew them: "center the text in the second section" was saved, said to be done, and changed nothing
+// (26 Dec 2026). "looks" tells the editor which ones show here. Not here yet: "column" and "photoWidth",
+// which need each design's own columns.
+export const looks = ["align", "headingColor", "wordsColor", "titleColor", "labelColor", "labelSize"] as const;
+
+const attribute = { align: "data-align", headingColor: "data-heading-color", wordsColor: "data-words-color", titleColor: "data-title-color", labelColor: "data-label-color", labelSize: "data-label-size" } as const;
+
+/** The attributes a section's root carries for the looks it has; styles/looks.css and applyLooks draw them. */
+export function looksOf(page: string, section: string): Record<string, string> {
+  const saved = content.layout[page] as unknown as Record<string, Record<string, string | number> | undefined> | undefined;
+  const found: Record<string, string> = {};
+  for (const look of looks) {
+    const value = saved?.[look]?.[section];
+    if (value !== undefined) found[attribute[look]] = String(value);
+  }
+  return found;
+}
+
+export const asText = (attributes: Record<string, string>) => Object.entries(attributes).map(([name, value]) => ` ${name}="${value}"`).join("");

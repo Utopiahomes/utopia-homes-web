@@ -1,0 +1,12 @@
+/* Looks an owner sets on one section in Stoin's editor (lib/looks.ts). Unset, nothing here applies. */
+[data-align="left"] :is(h1, h2, h3, h4, p, blockquote) { text-align: left; }
+[data-align="right"] :is(h1, h2, h3, h4, p, blockquote) { text-align: right; }
+[data-align="center"] :is(h1, h2, h3, h4, p, blockquote) { text-align: center; }
+/* A line with its own widest width sits in the middle or at the right too. */
+[data-align="center"] :is(h1, h2, h3, h4, p, blockquote) { margin-inline: auto; }
+[data-align="right"] :is(h1, h2, h3, h4, p, blockquote) { margin-left: auto; }
+[data-heading-color] :is(h1, h2), [data-heading-color] :is(h1, h2) * { color: var(--look-heading) !important; }
+[data-words-color] :is(p, li, blockquote):not(.eyebrow):not(:has(> .button)) { color: var(--look-words) !important; }
+[data-title-color] :is(h3, h4), [data-title-color] :is(h3, h4) * { color: var(--look-title) !important; }
+[data-label-color] .eyebrow, [data-label-color] .eyebrow * { color: var(--look-label) !important; }
+[data-label-size] .eyebrow { font-size: var(--look-label-size) !important; }

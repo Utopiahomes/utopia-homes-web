@@ -328,6 +328,8 @@ export async function finishEditBuild(dist) {
       default: outline.default,
       // This build can show a section on another page as itself (placed.mjs).
       places: outline.places === true,
+      // The looks this build draws on a section (lib/looks.ts); the editor offers no other.
+      looks: outline.looks,
       // A hidden section breaks links that point into it, so the editor warns first.
       sections: outline.sections.map(({ anchors, ...section }) => ({ ...section, linked: anchors.some((anchor) => linkTargets.has(anchor)) })),
       source: { file: `${contentFolder}/layout.json`, kind: "layout", page: outline.page },
@@ -438,7 +440,7 @@ export async function finishEditBuild(dist) {
       ...(item.key === "hidden" || item.key === "sizes" ? { added: true } : {}),
       // One line can be broken in two, or be bold too.
       ...(item.key === "sizes" ? { lines: true, bold: true } : {}),
-      ...(item.format === "layout" ? { default: item.default, sections: item.sections, places: item.places } : {}),
+      ...(item.format === "layout" ? { default: item.default, sections: item.sections, places: item.places, looks: item.looks } : {}),
       ...(item.format === "choice" ? { label: item.label, options: item.options } : {}),
       ...(item.format === "link" || item.format === "color" ? { label: item.label, ...(item.tel ? { tel: true } : {}) } : {}),
       ...(item.format === "order" ? item.order : {}),

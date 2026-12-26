@@ -13,7 +13,7 @@
     "build": "pnpm --dir apps/web build",
     "check": "pnpm --dir apps/web check && pnpm test && pnpm test:editor",
     "test": "vitest run",
-    "test:editor": "node --test tests/site-editor.test.mjs tests/hidden.test.mjs tests/placed.test.mjs tests/rows.test.mjs tests/pages-hidden.test.mjs",
+    "test:editor": "node --test tests/site-editor.test.mjs tests/hidden.test.mjs tests/placed.test.mjs tests/rows.test.mjs tests/pages-hidden.test.mjs tests/looks.test.mjs",
     "static:check": "node scripts/validate-static-site.mjs",
     "seo:build": "node scripts/seo-build.mjs",
     "security:scan": "node scripts/scan-secrets.mjs",
