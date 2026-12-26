@@ -70,6 +70,10 @@ const catalog = [
 
 // Edit build only: each section's root says which section it is, and the editor learns its label.
 const tagRoot = (markup: string, attributes: string) => markup.replace(/^(\s*<[a-zA-Z][\w-]*)/, `$1 ${attributes}`);
+// A section drawn by React comes with Astro's own <style> and <script> first, and a look set on those shows
+// nothing: "center the opening words" would be said to be done (five pages, 26 Dec 2026). So looks go on the
+// first element a visitor sees. Its motion stays where it was: moving it would change how those pages open.
+const tagLooks = (markup: string, attributes: string) => (attributes ? markup.replace(/^((?:\s*<(style|script)\b[\s\S]*?<\/\2>)*\s*<[a-zA-Z][\w-]*)/, `$1${attributes}`) : markup);
 const labelOf = (markup: string, id: string) => {
   const heading = markup.match(/<h[1-3][^>]*>([\s\S]*?)<\/h[1-3]>/)?.[1] ?? "";
   const text = stripMarkers(heading.replace(/<br\s*\/?>/g, " ").replace(/<[^>]+>/g, "")).replace(/&amp;/g, "&").replace(/&#39;|&rsquo;/g, "’").replace(/\s+/g, " ").trim();
@@ -92,8 +96,8 @@ const samples: Record<string, AddedBlock> = Object.fromEntries(catalog.map((entr
 {order.map((id) => {
   if (id in html) {
     if (!edit && hidden.has(id)) return null;
-    if (!edit) return <Fragment set:html={tagRoot(html[id], `data-motion="${motionOf(id)}"${asText(looksOf(page, id))}`)} />;
-    return <Fragment set:html={tagRoot(html[id], `data-stoin-section="${id}" data-motion="${motionOf(id)}"${asText(looksOf(page, id))}${hidden.has(id) ? " hidden" : ""}`)} />;
+    if (!edit) return <Fragment set:html={tagRoot(tagLooks(html[id], asText(looksOf(page, id))), `data-motion="${motionOf(id)}"`)} />;
+    return <Fragment set:html={tagRoot(tagLooks(html[id], asText(looksOf(page, id))), `data-stoin-section="${id}" data-motion="${motionOf(id)}"${hidden.has(id) ? " hidden" : ""}`)} />;
   }
   const block = added[id];
   if (!block || (hidden.has(id) && !edit)) return null;
