@@ -314,7 +314,7 @@ export async function finishEditBuild(dist) {
     const item = await blockItem(key, src, sources);
     if (item && !items.has(key)) items.set(key, item);
   }
-  const kindOf = ({ kinds }) => (kinds.has("hidden") ? "hidden" : kinds.has("sizes") ? "sizes" : kinds.has("link") ? "link" : kinds.has("color") ? "color" : kinds.has("choice") ? "choice" : kinds.has("order") ? "order" : kinds.has("layout") ? "layout" : kinds.has("image") ? "image" : kinds.has("text") ? "text" : kinds.has("attribute") ? "attribute" : "meta");
+  const kindOf = ({ kinds }) => (kinds.has("hidden") ? "hidden" : kinds.has("sizes") ? "sizes" : kinds.has("link") ? "link" : kinds.has("color") ? "color" : kinds.has("day") ? "day" : kinds.has("choice") ? "choice" : kinds.has("order") ? "order" : kinds.has("layout") ? "layout" : kinds.has("image") ? "image" : kinds.has("text") ? "text" : kinds.has("attribute") ? "attribute" : "meta");
   const savedLayout = JSON.parse(await readFile(join(contentDirectory, "layout.json"), "utf8"));
   let catalog = [];
   for (const { path, outline } of layouts) {
@@ -328,6 +328,8 @@ export async function finishEditBuild(dist) {
       default: outline.default,
       // This build can show a section on another page as itself (placed.mjs).
       places: outline.places === true,
+      // This build leaves a section out after its last day (lib/last-day.mjs).
+      lastDay: outline.lastDay === true,
       // The looks this build draws on a section (lib/looks.ts); the editor offers no other.
       looks: outline.looks,
       // A hidden section breaks links that point into it, so the editor warns first.
@@ -381,6 +383,12 @@ export async function finishEditBuild(dist) {
     uses.set("site.talkSize", { kinds: new Set(["choice"]), pages: new Set(pages.map((page) => page.path)) });
   }
   // Less or more space between sections, and the banner across the top (25 Dec 2026).
+  // The banner's last day: a day the owner picks, or "none"; lib/last-day.mjs reads it.
+  const bannerDay = items.get("site.noticeUntil");
+  if (bannerDay) {
+    Object.assign(bannerDay, { format: "day", label: "Banner's last day", source: { ...bannerDay.source, kind: "day" } });
+    uses.set("site.noticeUntil", { kinds: new Set(["day"]), pages: new Set(pages.map((page) => page.path)) });
+  }
   const looks = {
     "site.spacing": ["Space between sections", [["standard", "Standard"], ["airy", "More"], ["compact", "Less"]]],
     "site.notice": ["Banner at the top of every page (its words are the header's notice)", [["none", "None"], ["shown", "Shown"]]],
@@ -440,9 +448,9 @@ export async function finishEditBuild(dist) {
       ...(item.key === "hidden" || item.key === "sizes" ? { added: true } : {}),
       // One line can be broken in two, or be bold too.
       ...(item.key === "sizes" ? { lines: true, bold: true } : {}),
-      ...(item.format === "layout" ? { default: item.default, sections: item.sections, places: item.places, looks: item.looks } : {}),
+      ...(item.format === "layout" ? { default: item.default, sections: item.sections, places: item.places, lastDay: item.lastDay, looks: item.looks } : {}),
       ...(item.format === "choice" ? { label: item.label, options: item.options } : {}),
-      ...(item.format === "link" || item.format === "color" ? { label: item.label, ...(item.tel ? { tel: true } : {}) } : {}),
+      ...(item.format === "link" || item.format === "color" || item.format === "day" ? { label: item.label, ...(item.tel ? { tel: true } : {}) } : {}),
       ...(item.format === "order" ? item.order : {}),
       ...(photoSpots.has(item.key) && kindOf(uses.get(item.key)) === "image" ? { photo: photoSpots.get(item.key) } : {}),
       pages: [...uses.get(item.key).pages].sort(pageOrder),

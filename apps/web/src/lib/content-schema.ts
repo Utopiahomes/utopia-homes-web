@@ -1,5 +1,6 @@
 import { z } from "astro/zod";
 import { iconNames } from "./icons";
+import { isDay } from "./last-day.mjs";
 import { motionEffects } from "./motion";
 import { videoEmbed } from "./video";
 
@@ -345,6 +346,8 @@ export type AddedBlock = z.infer<typeof addedBlock>;
 const pageLayout = group({
   order: z.array(sectionId).max(40),
   hidden: z.array(sectionId).max(40),
+  // A section's last day on the website, "2027-01-03" (lib/last-day.mjs). Only the ones with one.
+  until: z.record(sectionId, z.string().refine(isDay, "must be a day like 2027-01-03")).optional(),
   added: z.record(sectionId, addedBlock),
   // How each section comes into view (lib/motion.ts); sections not listed use their default.
   motion: z.record(sectionId, z.enum(motionEffects)).optional(),
@@ -401,6 +404,8 @@ export const contentSchemas = {
     // on 24 Dec 2026), and a banner across the top of every page.
     spacing: z.enum(["standard", "airy", "compact"]),
     notice: z.enum(["none", "shown"]),
+    // The banner's last day, "2027-01-03", or "none"; the day after, the build leaves the banner out.
+    noticeUntil: z.string().refine((value) => value === "none" || isDay(value), "a last day looks like 2027-01-03, or none"),
     skipLink: text,
     // Where the synth's box sits (2026-11-26): editable in the editor's Page details tab.
     talkPosition: z.enum(["top-right", "bottom-right"]),

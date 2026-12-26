@@ -24,6 +24,7 @@ import { readdirSync, readFileSync, realpathSync, renameSync, rmSync, writeFileS
 import { basename, dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { rowLists, writeSpareRows } from "../apps/web/editor/rows.mjs";
 import { address } from "../apps/web/editor/links.mjs";
+import { isDay } from "../apps/web/src/lib/last-day.mjs";
 
 const root = resolve(import.meta.dirname, "..");
 const contentDirectory = join(root, "apps", "web", "src", "site-content");
@@ -130,6 +131,7 @@ function locateString(text, pointer) {
 function checkSetting(kind, value) {
   if (typeof value !== "string") throw new Error("the setting must be text");
   if (kind === "color" && !/^#[0-9a-f]{6}$/.test(value)) throw new Error("a colour must look like #1d5bab");
+  if (kind === "day" && value !== "none" && !isDay(value)) throw new Error("a last day must look like 2027-01-03, or be none");
   if (kind === "link" && value !== "" && !address.test(value)) throw new Error("a link must be a web address, an email address, a phone number or a page");
 }
 
@@ -153,7 +155,7 @@ function textSpan(edit, file, text) {
     const span = locateString(text, source.pointer);
     if (!span) throw new Error("no wording at this pointer");
     if (JSON.parse(text.slice(span[0], span[1])) !== previous) throw new Error("the published wording has changed");
-    if (source.kind === "link" || source.kind === "color") checkSetting(source.kind, value);
+    if (["link", "color", "day"].includes(source.kind)) checkSetting(source.kind, value);
     else checkWording(value, previous);
     return { span, replacement: JSON.stringify(value) };
   }

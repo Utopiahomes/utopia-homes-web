@@ -30,6 +30,7 @@ beforeEach(() => {
   cpSync(join(root, "scripts", "apply-site-edits.mjs"), join(sandbox, "scripts", "apply-site-edits.mjs"));
   cpSync(join(root, folder), join(sandbox, folder), { recursive: true });
   for (const part of ["rows.mjs", "row-lists.mjs", "links.mjs"]) cpSync(join(root, "apps/web/editor", part), join(sandbox, "apps/web/editor", part));
+  cpSync(join(root, "apps/web/src/lib/last-day.mjs"), join(sandbox, "apps/web/src/lib/last-day.mjs"));
 });
 afterEach(() => rmSync(sandbox, { recursive: true, force: true }));
 

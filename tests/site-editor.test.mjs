@@ -127,6 +127,7 @@ describe("publishing adapter", () => {
     cpSync(join(root, "scripts", "apply-site-edits.mjs"), join(sandbox, "scripts", "apply-site-edits.mjs"));
     cpSync(join(root, contentFolder), join(sandbox, contentFolder), { recursive: true });
     for (const name of ["rows.mjs", "row-lists.mjs", "links.mjs"]) cpSync(join(root, "apps/web/editor", name), join(sandbox, "apps/web/editor", name));
+    cpSync(join(root, "apps/web/src/lib/last-day.mjs"), join(sandbox, "apps/web/src/lib/last-day.mjs"));
     // utopiahomes.com has no articles (2026-11-25): an empty folder stands in for them.
     if (existsSync(join(root, articleFolder))) cpSync(join(root, articleFolder), join(sandbox, articleFolder), { recursive: true });
     else mkdirSync(join(sandbox, articleFolder), { recursive: true });

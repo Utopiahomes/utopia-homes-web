@@ -1,6 +1,7 @@
 {
   "spacing": "standard",
   "notice": "none",
+  "noticeUntil": "none",
   "talkPosition": "top-right",
   "talkSize": "standard",
   "skipLink": "Skip to content",
