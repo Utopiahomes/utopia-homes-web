@@ -11,7 +11,9 @@ import { menuLinks, menuMeta } from "../lib/menu";
 // Links the owner puts in the footer (lists.json "footer", lib/menu.ts, 2026-11-27); none at first.
 const editCopy = import.meta.env.PUBLIC_EDIT_MODE === "1";
 const footerLinks = menuLinks("footer");
-const footerMeta = menuMeta("footer", "Links in the site's footer");
+// Named for what it holds: called "Links in the site's footer", Lucy took it for the whole footer. Asked to take a
+// built-in link out, she once put five links in it and said the link was gone (replay, 2026-12-25).
+const footerMeta = menuMeta("footer", "Extra links you add to the footer");
 // The words and social links are in site-content/navigation.json, the owner's to change (2026-12-25: they were
 // typed here, so "add our Instagram link" and "update the copyright year" had nothing to work on).
 const footer = content.navigation.footer;
