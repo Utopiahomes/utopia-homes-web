@@ -64,6 +64,7 @@ const menu = menuLinks("menu").map(({ id, href, label, hidden }) => ({ id, href,
 // Gone after its last day, except in the owner's editor (lib/last-day.mjs).
 const notice = stripMarkers(content.site.notice) === "shown" && (edit || !bannerOver(content.site.noticeUntil));
 const spacing = stripMarkers(content.site.spacing);
+const logoSize = stripMarkers(content.site.logoSize);
 const buttonSize = stripMarkers(content.site.buttonSize);
 const menuListMeta = menuMeta("menu", "The site's menu");
 const taggedTitle = absoluteTitle ? title : `${title} | ${siteContent.name}`;
@@ -95,7 +96,7 @@ const themeCss = theme ? `html:root{--forest:${stripMarkers(theme.main)};--clay:
 ---
 
 <!doctype html>
-<html lang="en" data-edit={edit ? "" : undefined} data-buttonsize={buttonSize === "standard" ? undefined : buttonSize} data-spacing={spacing === "standard" ? undefined : spacing} data-scroll-behavior="smooth">
+<html lang="en" data-edit={edit ? "" : undefined} data-logosize={logoSize === "standard" ? undefined : logoSize} data-buttonsize={buttonSize === "standard" ? undefined : buttonSize} data-spacing={spacing === "standard" ? undefined : spacing} data-scroll-behavior="smooth">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
