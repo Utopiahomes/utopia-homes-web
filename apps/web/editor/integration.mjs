@@ -390,6 +390,7 @@ export async function finishEditBuild(dist) {
     uses.set("site.noticeUntil", { kinds: new Set(["day"]), pages: new Set(pages.map((page) => page.path)) });
   }
   const looks = {
+    "site.menuWords": ["Menu words at the top", [["capitals", "All capitals"], ["written", "As they are written"]]],
     "site.logoSize": ["Logo size at the top (large shows on computers and tablets, not phones)", [["small", "Small"], ["standard", "Standard"], ["large", "Large"]]],
     "site.buttonSize": ["Button size (not the menu's button)", [["small", "Small"], ["standard", "Standard"], ["large", "Large"], ["largest", "Very large"]]],
     "site.spacing": ["Space between sections", [["standard", "Standard"], ["airy", "More"], ["compact", "Less"]]],

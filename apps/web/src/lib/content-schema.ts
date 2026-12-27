@@ -403,6 +403,7 @@ export const contentSchemas = {
     // The space above and below sections ("there is too much empty space between the sections", refused 6 of 6
     // on 24 Dec 2026), and a banner across the top of every page.
     spacing: z.enum(["standard", "airy", "compact"]),
+    menuWords: z.enum(["capitals", "written"]),
     logoSize: z.enum(["small", "standard", "large"]),
     buttonSize: z.enum(["small", "standard", "large", "largest"]),
     notice: z.enum(["none", "shown"]),
