@@ -1,3 +1,5 @@
+import { hasMarks } from "./marks.mjs";
+
 // Invisible markers that carry a wording key through the edit build (PUBLIC_EDIT_MODE=1).
 // A marked value is START, the key, SEPARATOR, the value, END. Everything here is private-use
 // Unicode, so it survives templates, joins and case changes and can be removed completely afterward.
@@ -7,10 +9,12 @@ const SEPARATOR = "";
 const END = "";
 const KEY_BASE = 0xe100;
 
-const anyMarker = /[--]/;
-const allMarkers = /[--]/g;
-const markedValue = /([-]+)([^-]*)/g;
-const leftoverKey = /([-]+)/g;
+// Written as escapes: the public build takes the marker characters out of its scripts too (hidden.mjs), which left
+// the browser a pattern that matched every letter, and the home page's opening lost its words (27 Dec 2026).
+const anyMarker = /[\ue000-\ue002\ue100-\ue17f]/;
+const allMarkers = /[\ue000-\ue002\ue100-\ue17f]/g;
+const markedValue = /\ue000([\ue100-\ue17f]+)\ue001([^\ue000-\ue002]*)\ue002/g;
+const leftoverKey = /\ue000([\ue100-\ue17f]+)/g;
 
 const encodeKey = (key) => Array.from(key, (character) => String.fromCharCode(KEY_BASE + character.charCodeAt(0))).join("");
 const decodeKey = (encoded) => Array.from(encoded, (character) => String.fromCharCode(character.charCodeAt(0) - KEY_BASE)).join("");
@@ -65,13 +69,17 @@ export function installStringGuards() {
   }
 }
 
+/** A line the owner broke in two, or with bold or a link in it (marks.mjs). A section's own wording ("layout")
+ * has its own way with line breaks. */
+export const needsDrawing = (file, value) => (value.includes("\n") ? file !== "layout" : hasMarks(value));
+
 /** Returns a copy of validated content with every string marked with its manifest key, or only the
  * strings whose key is in `only` (the public build marks what the owner took off, hidden.mjs) and those
- * with a line break, which hidden.mjs draws (a section's own wording, "layout", has its own way). */
+ * with a line break, bold or a link, which hidden.mjs draws. */
 export function markContent(file, data, only) {
   installStringGuards();
   const walk = (value, pointer) => {
-    if (typeof value === "string") return !only || only.has(itemKey(file, pointer)) || (file !== "layout" && value.includes("\n")) ? mark(itemKey(file, pointer), value) : value;
+    if (typeof value === "string") return !only || only.has(itemKey(file, pointer)) || needsDrawing(file, value) ? mark(itemKey(file, pointer), value) : value;
     if (Array.isArray(value)) return value.map((item, index) => walk(item, [...pointer, index]));
     if (value && typeof value === "object") {
       return Object.fromEntries(Object.entries(value).map(([name, item]) => [name, walk(item, [...pointer, name])]));

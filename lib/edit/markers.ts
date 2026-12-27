@@ -4,13 +4,17 @@
 // browser, public/_stoin/mark.js turns marked text into elements with data-stoin-key and removes
 // every marker before the Stoin editor's bridge starts. The public site never marks anything.
 
+import { hasMarks } from "../../apps/web/editor/marks.mjs";
+
 const START = "";
 const SEPARATOR = "";
 const END = "";
 const KEY_BASE = 0xe100;
 
-const anyMarker = /[--]/;
-const allMarkers = /[--]/g;
+// Written as escapes: the public build takes the marker characters out of its scripts too (hidden.mjs), which left
+// the browser a pattern that matched every letter, and the home page's opening lost its words (27 Dec 2026).
+const anyMarker = /[\ue000-\ue002\ue100-\ue1ff]/;
+const allMarkers = /[\ue000-\ue002\ue100-\ue1ff]/g;
 
 const encodeKey = (key: string) => Array.from(key, (character) => String.fromCharCode(KEY_BASE + character.charCodeAt(0))).join("");
 
@@ -44,7 +48,7 @@ function installStringGuards() {
 export function markContent<T>(file: string, data: T, only?: Set<string>): T {
   installStringGuards();
   const walk = (value: unknown, pointer: (string | number)[]): unknown => {
-    if (typeof value === "string") return !only || only.has(itemKey(file, pointer)) || value.includes("\n") ? mark(itemKey(file, pointer), value) : value;
+    if (typeof value === "string") return !only || only.has(itemKey(file, pointer)) || value.includes("\n") || hasMarks(value) ? mark(itemKey(file, pointer), value) : value;
     if (Array.isArray(value)) return value.map((item, index) => walk(item, [...pointer, index]));
     if (value && typeof value === "object") {
       return Object.fromEntries(Object.entries(value).map(([name, item]) => [name, walk(item, [...pointer, name])]));

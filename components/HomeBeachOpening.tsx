@@ -1,15 +1,31 @@
-import { Fragment } from "react";
+import { Fragment, type ReactNode } from "react";
 import Image from "next/image";
 import { StaySearchForm } from "@/components/StaySearchForm";
 import { PierLights, ShoreNow } from "@/components/ShoreNow";
+import { marksIn, plainWords } from "@/apps/web/editor/marks.mjs";
+import { stripMarkers } from "@/lib/edit/markers";
 import { editMode, isOff, sizeClassOf, wording } from "@/lib/edit/wording";
+
+type Mark = { type: string; value?: string; href?: string; children?: Mark[] };
+/** Bold and links in a line, drawn here because the browser draws this part again (editor/marks.mjs). */
+function drawn(line: string): ReactNode {
+  const text = stripMarkers(line);
+  const write = (node: Mark, at: number): ReactNode => {
+    if (node.value !== undefined) return node.value;
+    const inner = (node.children ?? []).map(write);
+    if (node.type === "link") return <a key={at} href={node.href}>{inner}</a>;
+    return node.type === "strong" ? <strong key={at}>{inner}</strong> : <em key={at}>{inner}</em>;
+  };
+  const nodes = marksIn(text) as Mark[] | null;
+  return nodes ? nodes.map(write) : plainWords(text);
+}
 
 /** One line of the opening's wording, at the size the owner gave it. */
 function Line({ name, children }: { name: string; children: string }) {
   const size = sizeClassOf(name);
   // Broken where the owner broke it; the editing copy keeps the line whole, with its marks.
   const lines = editMode ? [children] : children.split("\n");
-  const words = lines.map((line, at) => <Fragment key={at}>{at > 0 && <br />}{line}</Fragment>);
+  const words = lines.map((line, at) => <Fragment key={at}>{at > 0 && <br />}{editMode ? line : drawn(line)}</Fragment>);
   return size ? <span className={size}>{words}</span> : <>{words}</>;
 }
 

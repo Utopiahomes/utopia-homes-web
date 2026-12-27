@@ -1,5 +1,6 @@
 import type { z } from "astro/zod";
 import { markContent } from "../../editor/markers.mjs";
+import { hasMarks } from "../../editor/marks.mjs";
 import { countRows, withSpareRows } from "../../editor/rows.mjs";
 import { contentSchemas, type ContentFile } from "./content-schema";
 
@@ -46,7 +47,7 @@ function load<Name extends ContentFile>(name: Name): z.infer<(typeof contentSche
   // The edit build tags wording so the owner can click it.
   const editable = import.meta.env.PUBLIC_EDIT_MODE === "1" && name !== "layout" && name !== "lists" && name !== "hidden" && name !== "text-sizes" && name !== "links";
   // The public build tags only what the owner took off or resized; editor/hidden.mjs does the rest.
-  const off = import.meta.env.PUBLIC_EDIT_MODE !== "1" && (tagged.some((key) => key.startsWith(`${name}.`)) || (name !== "layout" && raw.includes("\\n")));
+  const off = import.meta.env.PUBLIC_EDIT_MODE !== "1" && (tagged.some((key) => key.startsWith(`${name}.`)) || (name !== "layout" && raw.includes("\\n")) || hasMarks(raw));
   Object.assign(rowCounts, countRows(name, result.data));
   return (editable ? markContent(name, withSpareRows(name, result.data)) : off ? markContent(name, result.data, new Set(tagged)) : result.data) as z.infer<(typeof contentSchemas)[Name]>;
 }

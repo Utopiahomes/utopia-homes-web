@@ -72,16 +72,36 @@
     return element.getAttribute("data-stoin-marks") || "inline";
   }
   function valueOf(element) {
+    // Its last bold taken off, such a line is plain wording again.
+    if (element.hasAttribute("data-stoin-drawn") && !element.querySelector("strong,b,em,i,a,code")) return element.textContent;
     return isMarkdown(element) ? md.toMarkdown(md.fromElement(element), marksOf(element)) : element.textContent;
+  }
+
+  // A plain line with some words bold or a link in it (marks.mjs draws it on the website): drawn here too, and
+  // edited like a paragraph. Not when reading it back would change it, or when it is also broken in two.
+  var MARKS = /\*\*[^*\n]+\*\*|\[[^\]\n]+\]\([^)\s]+\)/;
+  function drawMarks(element, value) {
+    if (element.tagName === "OPTION" || !MARKS.test(value) || value.indexOf("\n") !== -1) return false;
+    var nodes = md.parse(value, "inline");
+    if (!nodes || md.toMarkdown(nodes, "inline") !== value) return false;
+    element.setAttribute("data-stoin-format", "markdown");
+    element.setAttribute("data-stoin-drawn", "");
+    element.removeAttribute("data-stoin-lines");
+    md.render(element, nodes);
+    return true;
   }
 
   function setText(key, value) {
     elementsFor(key).forEach(function (element) {
       if (element === selected || valueOf(element) === value) return;
-      if (isMarkdown(element)) {
+      if (isMarkdown(element) && !element.hasAttribute("data-stoin-drawn")) {
         var nodes = md.parse(value, marksOf(element));
         md.render(element, nodes || [{ type: "text", value: value }]);
-      } else {
+      } else if (!drawMarks(element, value)) {
+        if (element.hasAttribute("data-stoin-drawn")) {
+          element.removeAttribute("data-stoin-drawn");
+          element.removeAttribute("data-stoin-format");
+        }
         element.textContent = value;
         // A line the owner broke in two shows so here too (hidden.mjs writes <br> on the website).
         element.toggleAttribute("data-stoin-lines", value.indexOf("\n") !== -1);
@@ -188,6 +208,7 @@
   function remember(root) {
     root.querySelectorAll(keySelector).forEach(function (element) {
       var key = element.getAttribute("data-stoin-key");
+      if (!isMarkdown(element)) drawMarks(element, element.textContent);
       if (!published.has(key)) published.set(key, valueOf(element));
     });
     root.querySelectorAll(photoSelector).forEach(function (image) {

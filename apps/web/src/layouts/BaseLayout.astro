@@ -6,6 +6,8 @@
 import "@fontsource-variable/manrope";
 import "@fontsource/cormorant-garamond/500.css";
 import "@fontsource/cormorant-garamond/600.css";
+// For words the owner makes bold (27 Dec 2026): without it bold in a headline came out as 600, too close to 500 to see.
+import "@fontsource/cormorant-garamond/700.css";
 // No italic file: the Next.js site loaded none, so italics are the browser's slanted 500, as before.
 import "../styles/globals.css";
 import "../styles/v1.css";
@@ -42,6 +44,7 @@ import { bannerOver } from "../lib/last-day.mjs";
 import { menuLinks, menuMeta } from "../lib/menu";
 import { headerButtons } from "../lib/header-buttons";
 import { stripMarkers } from "../../editor/markers.mjs";
+import { plainWords } from "../../editor/marks.mjs";
 
 interface Props {
   title: string;
@@ -58,7 +61,7 @@ const { title, description, path = Astro.url.pathname, image, absoluteTitle = fa
 setServerPathname(path);
 const edit = import.meta.env.PUBLIC_EDIT_MODE === "1";
 // The menu the owner edits (lib/menu.ts, 2026-11-27).
-const menu = menuLinks("menu").map(({ id, href, label, hidden }) => ({ id, href, label: edit ? label : stripMarkers(label), hidden }))
+const menu = menuLinks("menu").map(({ id, href, label, hidden }) => ({ id, href, label: edit ? label : plainWords(stripMarkers(label)), hidden }))
   // The browser draws the menu again, so a name the owner took off has to be left out here.
   .filter((link) => !isOff(`navigation.header.links.${link.id}`));
 // Gone after its last day, except in the owner's editor (lib/last-day.mjs).
@@ -70,8 +73,8 @@ const logoSize = stripMarkers(content.site.logoSize);
 const buttonSize = stripMarkers(content.site.buttonSize);
 const menuListMeta = menuMeta("menu", "The site's menu");
 const taggedTitle = absoluteTitle ? title : `${title} | ${siteContent.name}`;
-const pageTitle = stripMarkers(taggedTitle);
-const plainDescription = stripMarkers(description);
+const pageTitle = plainWords(stripMarkers(taggedTitle));
+const plainDescription = plainWords(stripMarkers(description));
 const canonical = canonicalUrl(path);
 // Link previews can't reliably show AVIF, so those pages use the default photo (lib/page-metadata.ts).
 const preview = image && !image.src.endsWith(".avif") ? image : businessProfile.shareImage;

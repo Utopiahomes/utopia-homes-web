@@ -1,6 +1,7 @@
 // Taking any line or photo off a page (decision D16, 2026-12-23): an owner asked for thirteen days.
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { readFile } from "node:fs/promises";
 import { cutHidden } from "../apps/web/editor/hidden.mjs";
 import { mark, markContent, stripMarkers } from "../apps/web/editor/markers.mjs";
 import { sha256 } from "../apps/web/editor/transform-html.mjs";
@@ -52,6 +53,24 @@ test("a line the owner broke in two is drawn in two", () => {
   assert.equal(markContent("layout", { a: "One\nTwo" }, new Set()).a, "One\nTwo");
 });
 
+test("some of a line's words are bold or a link, and data keeps the words alone", () => {
+  const line = "Homes for **28 guests** &amp; [our story](/about?a=1&amp;b=2)";
+  assert.equal(cut(`<p>${mark("a.t", line)}</p>`), '<p>Homes for <strong>28 guests</strong> &amp; <a href="/about?a=1&amp;b=2">our story</a></p>');
+  // Not a link inside a link or a button, and nothing at all where no element can stand.
+  assert.equal(cut(`<a href="/x"><b>${mark("a.t", line)}</b></a>`), '<a href="/x"><b>Homes for <strong>28 guests</strong> &amp; our story</b></a>');
+  assert.equal(cut(`<title>${mark("a.t", line)}</title><option>${mark("a.t", line)}</option><img alt="${mark("a.t", line)}">`), '<title>Homes for 28 guests &amp; our story</title><option>Homes for 28 guests &amp; our story</option><img alt="Homes for 28 guests &amp; our story">');
+  // Data in a script keeps its own backslashes.
+  assert.equal(cut(`<script type="application/ld+json">${JSON.stringify({ a: mark("a.t", 'The "**big**" one') })}</script>`), '<script type="application/ld+json">{"a":"The \\"big\\" one"}</script>');
+  // With the whole line's size, in two lines, and an address that isn't safe.
+  assert.equal(cutHidden(`<p>${mark("a.t", "**One**\nTwo")}</p>`, [], { "a.t": 1 }).html, '<p><span class="stoin-size-up1"><strong>One</strong><br>Two</span></p>');
+  assert.equal(cut(`<p>${mark("a.t", "[x](javascript:alert)")}</p>`), "<p>x</p>");
+  // A star or a bracket alone is wording.
+  assert.equal(cut(`<p>${mark("a.t", "5 * 4 [sic]")}</p>`), "<p>5 * 4 [sic]</p>");
+  const data = markContent("home", { a: "Now **open**", b: "5 * 4" }, new Set());
+  assert.notEqual(data.a, "Now **open**");
+  assert.equal(data.b, "5 * 4");
+});
+
 test("one wording gets bold, at its own size or another", () => {
   const sizes = { "a.t": "b", "a.b": "b1" };
   assert.equal(cutHidden(`<p>${mark("a.t", "Bold")} and ${mark("a.o", "own")}</p>`, [], sizes).html, '<p><span class="stoin-size-bold">Bold</span> and own</p>');
@@ -81,4 +100,12 @@ test("a button goes where the owner sent it, and only that one", () => {
   const { html } = cutHidden(page, [], {}, { "home.a.link": "/contact" });
   assert.equal(html, '<a class="b" href="/contact"><span>See homes</span> <i>→</i></a><a href="/x">Other</a><a href="/y">See both</a>');
   assert.match(cutHidden(page, [], {}, { "home.a.link": "https://cal.com/a?b=1&c=2" }).html, /href="https:\/\/cal\.com\/a\?b=1&amp;c=2" target="_blank" rel="noopener">/);
+});
+
+test("the marker patterns survive the build's own clean-up of scripts", async () => {
+  for (const file of ["lib/edit/markers.ts", "apps/web/editor/markers.mjs"]) {
+    const patterns = (await readFile(new URL(`../${file}`, import.meta.url), "utf8")).split("\n").filter((line) => /^const \w+ = \//.test(line));
+    assert.ok(patterns.length >= 2, file);
+    for (const line of patterns) assert.equal(stripMarkers(line), line, file);
+  }
 });

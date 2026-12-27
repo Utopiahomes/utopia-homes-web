@@ -1,6 +1,7 @@
 import type { HeaderButton, HeaderButtons } from "@/components/SiteHeader";
 import { sizeClassOf } from "@/lib/edit/wording";
 import { stripMarkers } from "../../editor/markers.mjs";
+import { plainWords } from "../../editor/marks.mjs";
 import links from "../site-content/links.json";
 import { content } from "./content";
 import { isOff } from "./phone";
@@ -17,7 +18,7 @@ const button = (name: "button" | "designButton"): HeaderButton => {
   const label = content.navigation.header[name];
   if (editMode) return { label };
   if (isOff(key)) return null;
-  return { label: stripMarkers(label).replace(/\s*\n\s*/g, " "), href: moved[key], className: sizeClassOf(key) };
+  return { label: plainWords(stripMarkers(label)).replace(/\s*\n\s*/g, " "), href: moved[key], className: sizeClassOf(key) };
 };
 
 export const headerButtons: HeaderButtons = { site: button("button"), design: button("designButton") };

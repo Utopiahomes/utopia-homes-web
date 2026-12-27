@@ -4,6 +4,7 @@ import { extname, join, relative, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { movedLinks, pointTag } from "./links.mjs";
 import { hasMarkers, splitMarked, stripMarkers } from "./markers.mjs";
+import { hasMarks, marksHtml, plainWords } from "./marks.mjs";
 import { sha256 } from "./transform-html.mjs";
 
 // Taking any line or photo off a page, and putting it back (decision D16, 2026-12-23).
@@ -48,9 +49,13 @@ export const sizeClass = (look) => {
 };
 export const sizesCss = [...Object.entries(sizeCss).map(([step, size]) => `.${sizeClass(Number(step))}{font-size:${size}}`), ".stoin-size-bold{font-weight:bolder}"].join("\n");
 
-/** Whether any wording has a line break: lib/content.ts marks it, so this step must take the marks out. */
+/** Whether any wording has a line break, bold or a link: lib/content.ts marks it, so this step must take the marks out. */
 export function brokenLines(folder = fileURLToPath(new URL("../src/site-content/", import.meta.url))) {
-  return readdirSync(folder).some((name) => name.endsWith(".json") && name !== "layout.json" && readFileSync(join(folder, name), "utf8").includes("\\n"));
+  return readdirSync(folder).some((name) => {
+    if (!name.endsWith(".json")) return false;
+    const text = readFileSync(join(folder, name), "utf8");
+    return hasMarks(text) || (name !== "layout.json" && text.includes("\\n"));
+  });
 }
 
 export function textSizes(path = sizesPath) {
@@ -132,6 +137,10 @@ const drop = (node) => {
   node.parent.children = node.parent.children.filter((child) => child !== node);
 };
 
+/** Text that can't hold an element (a title, an attribute, data): the marks go, and a line's bold and links with them. */
+const plain = (text) => (hasMarkers(text) ? splitMarked(text).parts.map((part) => (part.key ? plainWords(part.text) : part.text)).join("") : text);
+const inLink = (node) => Boolean(node) && (node.name === "a" || node.name === "button" || inLink(node.parent));
+
 /** Takes out what held only the thing just removed, from the inside out. */
 function dropEmpty(node) {
   while (node.parent && !kept.has(node.name) && !node.raw) {
@@ -164,9 +173,10 @@ export function cutHidden(html, keys, sizes = {}, links = {}) {
           return "";
         }
         // A menu option can't hold another element, so it keeps its size.
-        if (!part.key || node.parent.name === "option") return part.text;
+        if (!part.key) return part.text;
+        if (node.parent.name === "option") return plainWords(part.text);
         // Where the owner broke the line (2026-12-24: "break this into two lines" did nothing).
-        const text = part.text.replace(/\n/g, "<br>");
+        const text = marksHtml(part.text, !inLink(node.parent)).replace(/\n/g, "<br>");
         if (!sizes[part.key]) return text;
         cut.add(part.key);
         return `<span class="${sizeClass(sizes[part.key])}">${text}</span>`;
@@ -184,18 +194,18 @@ export function cutHidden(html, keys, sizes = {}, links = {}) {
       const strip = (inner) => {
         if (inner.text !== undefined) {
           for (const part of splitMarked(inner.text).parts) if (part.key && sizes[part.key]) cut.add(part.key);
-          inner.text = stripMarkers(inner.text);
+          inner.text = plain(inner.text);
         }
         if (inner.comment !== undefined) inner.comment = stripMarkers(inner.comment);
-        if (inner.raw !== undefined) inner.raw = stripMarkers(inner.raw);
-        if (inner.open) inner.open = stripMarkers(inner.open);
+        if (inner.raw !== undefined) inner.raw = plain(inner.raw);
+        if (inner.open) inner.open = plain(inner.open);
         for (const child of inner.children ?? []) strip(child);
       };
       strip(node);
       return;
     }
     if (node.raw !== undefined && hasMarkers(node.raw)) {
-      const clean = stripMarkers(node.raw);
+      const clean = plain(node.raw);
       if (node.name === "script" || node.name === "style") hashes.set(sha256(node.raw), sha256(clean));
       node.raw = clean;
     }
@@ -228,7 +238,7 @@ export function cutHidden(html, keys, sizes = {}, links = {}) {
       node.open = sizes[sized] ? `<span class="${sizeClass(sizes[sized])}">` : "<span>";
       cut.add(sized);
     }
-    if (node.open) node.open = stripMarkers(node.open);
+    if (node.open) node.open = plain(node.open);
     // A link whose words are one piece of wording goes where the owner sent it (links.mjs).
     if (node.name === "a") {
       const [key, ...others] = splitMarked(wordsIn(node)).parts.flatMap((part) => (part.key ? [part.key] : []));
@@ -262,7 +272,7 @@ export async function finishPublicBuild(dist, keys = hiddenKeys(), sizes = textS
     if (![".html", ".js", ".json", ".txt", ".xml", ".css", ".svg", ".webmanifest"].includes(extname(file))) continue;
     const original = await readFile(file, "utf8");
     if (!hasMarkers(original) && !original.includes("data-stoin-sized")) continue;
-    let next = stripMarkers(original);
+    let next = plain(original);
     if (extname(file) === ".html") {
       const page = cutHidden(original, keys, sizes, links);
       next = page.html;

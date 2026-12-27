@@ -4,6 +4,7 @@ import hiddenFile from "../../apps/web/src/site-content/hidden.json" with { type
 import sizesFile from "../../apps/web/src/site-content/text-sizes.json" with { type: "json" };
 import stays from "../../apps/web/src/site-content/stays.json" with { type: "json" };
 import { markContent } from "./markers.js";
+import { hasMarks } from "../../apps/web/editor/marks.mjs";
 
 // Ray, 2026-11-23: "Upgrade the site to be editable". Page wording the owner can change lives in
 // content/site-content/*.json, the files the Stoin owner editor (app.stoin.ai/owner) publishes to
@@ -28,8 +29,9 @@ const sizes: Record<string, number | string> = sizesFile.sizes;
 // Only in that build (astro.config.mjs sets the name): the API functions and the browser read these
 // files too, and nothing would take the marks out again there.
 const tagged = new Set([...hidden, ...Object.keys(sizes)]);
-// A line the owner broke in two is marked as well (markContent).
-const broken = JSON.stringify([home, housePage, stays]).includes("\\n");
+// A line the owner broke in two, or with bold or a link in it, is marked as well (markContent).
+const all = JSON.stringify([home, housePage, stays]);
+const broken = all.includes("\\n") || hasMarks(all);
 const publicMarks = !editMode && (tagged.size > 0 || broken) && typeof window === "undefined" && process.env.STOIN_HIDDEN_BUILD === "1";
 
 const marked = <T,>(name: string, data: T): T => (editMode ? markContent(name, data) : publicMarks ? markContent(name, data, tagged) : data);
