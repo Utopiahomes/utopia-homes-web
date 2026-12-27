@@ -814,7 +814,7 @@
     "site.spacing": { takes: WORD, attribute: "data-spacing" },
     "site.notice": { takes: WORD, shows: ".site-notice" },
   };
-  var designed = null;
+  var designed = null, builtRule = null, builtValues = {};
   function applySettings(edits) {
     var html = document.documentElement;
     if (!designed) {
@@ -840,10 +840,21 @@
       if (row.variables && value !== null) Object.assign(set, row.variables(value));
       if (row.variables) row.names.forEach(function (name) { if (!(name in set)) set[name] = null; });
     });
-    // A variable nobody changed goes back to what the page was built with.
+    // Written into the build's own rule, not on <html> itself, so the site's styles win over it where they do
+    // on the website (the dark look's text colour over the site's own; McBride's header, 27 Dec 2026). A
+    // variable nobody changed goes back to what the page was built with.
+    if (!builtRule) {
+      Array.prototype.forEach.call(document.styleSheets, function (each) {
+        if (each.href) return;
+        Array.prototype.forEach.call(each.cssRules, function (rule) { if (rule.selectorText === "html:root") builtRule = rule; });
+      });
+      if (!builtRule) return;
+    }
     Object.keys(set).forEach(function (name) {
-      if (set[name] === null) html.style.removeProperty(name);
-      else html.style.setProperty(name, set[name]);
+      if (!(name in builtValues)) builtValues[name] = builtRule.style.getPropertyValue(name);
+      var next = set[name] === null ? builtValues[name] : set[name];
+      if (next) builtRule.style.setProperty(name, next);
+      else builtRule.style.removeProperty(name);
     });
   }
 
