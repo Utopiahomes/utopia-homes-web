@@ -9,6 +9,7 @@ import { films } from "../lib/films";
 import AddedSection from "./AddedSection.astro";
 import { defaultMotion, type Motion } from "../lib/motion";
 import { icons } from "../lib/icons";
+import { ended } from "../lib/last-day.mjs";
 import { asText, looks, looksOf, ownLooks, photoSideOf } from "../lib/looks";
 
 interface Props {
@@ -24,6 +25,9 @@ const edit = import.meta.env.PUBLIC_EDIT_MODE === "1";
 const saved = content.layout[page];
 const added: Record<string, AddedBlock> = saved?.added ?? {};
 const hidden = new Set(saved?.hidden ?? []);
+// A section whose last day has passed is left out like a hidden one. The editing copy still draws it,
+// so the owner can see it, give it a later day or keep it.
+if (!edit) for (const id of ended(saved?.until)) hidden.add(id);
 
 // Saved order first; a section added to the page's code later lands after the one written before it.
 const order = (saved?.order ?? []).filter((id) => sections.includes(id) || id in added);
@@ -84,6 +88,7 @@ const outline = edit
   ? JSON.stringify({
       page,
       places: !repeats,
+      lastDay: true,
       looks,
       default: { order: sections, hidden: [], added: {} },
       sections: sections.map((id) => ({ id, label: labelOf(html[id] ?? "", id), pinned: id === pinned, anchors: anchorsOf(html[id] ?? ""), motion: writtenMotion[id], looks: ownLooks(html[id] ?? ""), photoSide: photoSideOf(html[id] ?? "") || undefined })),
