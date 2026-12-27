@@ -27,3 +27,10 @@
   [data-photo-side="other"][data-photo-width].owner-value, [data-photo-side="other"][data-photo-width].home-pathways article:nth-child(odd) { grid-template-columns: minmax(500px, 1fr) minmax(0, var(--photo-share, 50%)); }
   [data-photo-side="other"][data-photo-width].home-pathways article:nth-child(even) { grid-template-columns: minmax(0, var(--photo-share, 50%)) minmax(500px, 1fr); }
 }
+
+/* Every button on the pages smaller or larger (27 Dec 2026: "make the buttons bigger" was refused, 2 of 2).
+   "zoom" takes a button's words and its padding together, whatever each design gave it. The menu's button
+   keeps its size: a larger one pushes the menu onto two rows. */
+html[data-buttonsize="small"] :is(main, footer) :is(.button, .button-light-solid) { zoom: .85; }
+html[data-buttonsize="large"] :is(main, footer) :is(.button, .button-light-solid) { zoom: 1.2; }
+html[data-buttonsize="largest"] :is(main, footer) :is(.button, .button-light-solid) { zoom: 1.4; }

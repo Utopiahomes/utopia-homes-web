@@ -403,6 +403,7 @@ export const contentSchemas = {
     // The space above and below sections ("there is too much empty space between the sections", refused 6 of 6
     // on 24 Dec 2026), and a banner across the top of every page.
     spacing: z.enum(["standard", "airy", "compact"]),
+    buttonSize: z.enum(["small", "standard", "large", "largest"]),
     notice: z.enum(["none", "shown"]),
     // The banner's last day, "2027-01-03", or "none"; the day after, the build leaves the banner out.
     noticeUntil: z.string().refine((value) => value === "none" || isDay(value), "a last day looks like 2027-01-03, or none"),
