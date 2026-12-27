@@ -671,6 +671,39 @@
     return section;
   }
 
+  // How a section looks (its words' side, colours, a photo's share of the row...), as the draft has it.
+  // Why (26 Dec 2026): this copy drew the order, the words and the photos, and none of these. An owner who
+  // asked "center this" was told it was done, saw nothing change here, and could only find out by publishing.
+  // One row per look the editor can set: the attribute the build puts on the section, the values it can
+  // hold, and the CSS variables that carry it. A look the editor didn't send is left alone. How a section
+  // comes into view ("motion") isn't here: it can't be seen on a page that is already open.
+  var COLOUR = /^#[0-9a-f]{6}$/i, NUMBER = /^\d{2,3}$/;
+  var LOOKS = {
+    align: ["data-align", /^(?:left|center|right)$/],
+    headingColor: ["data-heading-color", COLOUR, [["--look-heading", "$"]]],
+    wordsColor: ["data-words-color", COLOUR, [["--look-words", "$"]]],
+    titleColor: ["data-title-color", COLOUR, [["--look-title", "$"]]],
+    labelColor: ["data-label-color", COLOUR, [["--look-label", "$"]]],
+    labelSize: ["data-label-size", NUMBER, [["--look-label-size", "$px"]]],
+    photoWidth: ["data-photo-width", NUMBER, [["--photo-share", "$%"]]],
+    photoSide: ["data-photo-side", /^other$/],
+  };
+  function applyLooks(section, id, plan) {
+    Object.keys(LOOKS).forEach(function (look) {
+      var row = LOOKS[look], chosen = plan[look];
+      if (!chosen || typeof chosen !== "object") return;
+      var value = chosen[id] === undefined || chosen[id] === null ? "" : String(chosen[id]);
+      var now = section.getAttribute(row[0]);
+      if (!row[1].test(value)) {
+        // "As designed" again. A value of another kind is the page's own attribute, not ours.
+        if (now !== null && row[1].test(now)) section.removeAttribute(row[0]);
+        return;
+      }
+      if (now !== value) section.setAttribute(row[0], value);
+      (row[2] || []).forEach(function (pair) { section.style.setProperty(pair[0], pair[1].replace("$", value)); });
+    });
+  }
+
   function applyLayout(layout) {
     if (!outline || !template) return;
     var page = outline.page;
@@ -691,6 +724,7 @@
       if (!section) return;
       keep.add(section);
       section.hidden = hidden.indexOf(id) !== -1;
+      applyLooks(section, id, plan);
       parent.insertBefore(section, template);
     });
     // Sections no longer in the plan: added ones go, written ones stay hidden until restored.

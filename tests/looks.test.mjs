@@ -19,3 +19,13 @@ test("each look named to the editor has an attribute, and a style that reads it"
   assert.ok(source.includes('["photoWidth"]') && css.includes("[data-photo-width]"), "photoWidth is drawn by no style");
   for (const [, variable] of css.matchAll(/var\((--look-[\w-]+)\)/g)) assert.ok(play.includes(variable), `${variable} is never set`);
 });
+
+// The editing copy shows a look as soon as it is asked for (26 Dec 2026): it drew none, so an owner was told
+// "I centered it", saw nothing change, and could only find out by publishing.
+test("each look the build draws is drawn in the editing copy too", async () => {
+  const [source, play, bridge] = await Promise.all([read("lib/looks.ts"), read("lib/looks-play.ts"), read("../editor/bridge.js")]);
+  const attributes = [...source.match(/const attribute = \{([^}]+)\}/)[1].matchAll(/(\w+): "(data-[\w-]+)"/g)];
+  assert.ok(attributes.length >= 8);
+  for (const [, look, attribute] of attributes) assert.ok(bridge.includes(`${look}: ["${attribute}"`), `${look} is missing from LOOKS in editor/bridge.js`);
+  for (const [variable] of play.matchAll(/--[\w-]+(?=")/g)) assert.ok(bridge.includes(`"${variable}"`), `${variable} is never set in the editing copy`);
+});
