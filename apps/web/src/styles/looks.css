@@ -44,3 +44,11 @@ html[data-logosize="large"] .site-header .wordmark-logo-image { zoom: 1.25; }
 /* The menu as it is written (27 Dec 2026): "stop writing the menu in capital letters" rewrote the words, and the page
    printed them in capitals all the same, 2 of 2. A little larger, as small letters are smaller to read. */
 html[data-menuwords="written"] :is(.site-header nav a, .header-cta) { font-size: .78rem; font-weight: 700; letter-spacing: .01em; text-transform: none; }
+
+/* The home page's opening photo lighter or darker behind its words (27 Dec 2026): "the text over the top photo is hard
+   to read" had nothing to change here, because this photo is drawn in code and isn't a photo spot. A layer over the wash
+   and under the pier's lights, so the photo still follows the sky at dusk and at night. */
+.home-beach-wash::after { position: absolute; inset: 0; content: ""; }
+html[data-openingphoto="darker"] .home-beach-wash::after { background: rgba(5,25,21,.3); }
+html[data-openingphoto="darkest"] .home-beach-wash::after { background: rgba(5,25,21,.52); }
+html[data-openingphoto="lighter"] .home-beach-wash { opacity: .6; }

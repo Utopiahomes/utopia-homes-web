@@ -811,6 +811,7 @@
   var SETTINGS = {
     "site.theme.main": colour("--forest"),
     "site.theme.accent": colour("--clay"),
+    "site.openingPhoto": { takes: WORD, attribute: "data-openingphoto" },
     "site.menuWords": { takes: WORD, attribute: "data-menuwords" },
     "site.logoSize": { takes: WORD, attribute: "data-logosize" },
     "site.buttonSize": { takes: WORD, attribute: "data-buttonsize" },

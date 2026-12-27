@@ -390,6 +390,7 @@ export async function finishEditBuild(dist) {
     uses.set("site.noticeUntil", { kinds: new Set(["day"]), pages: new Set(pages.map((page) => page.path)) });
   }
   const looks = {
+    "site.openingPhoto": ["Opening photo of the home page, behind its words (darker makes them easier to read)", [["lighter", "Lighter"], ["standard", "Standard"], ["darker", "Darker"], ["darkest", "Much darker"]]],
     "site.menuWords": ["Menu words at the top", [["capitals", "All capitals"], ["written", "As they are written"]]],
     "site.logoSize": ["Logo size at the top (large shows on computers and tablets, not phones)", [["small", "Small"], ["standard", "Standard"], ["large", "Large"]]],
     "site.buttonSize": ["Button size (not the menu's button)", [["small", "Small"], ["standard", "Standard"], ["large", "Large"], ["largest", "Very large"]]],
@@ -402,7 +403,9 @@ export async function finishEditBuild(dist) {
     item.format = "choice";
     item.label = label;
     item.options = options.map(([value, name]) => ({ value, label: name }));
-    uses.set(key, { kinds: new Set(["choice"]), pages: new Set(pages.map((page) => page.path)) });
+    // The opening photo is on the home page alone; the rest show everywhere, and she says how many pages changed.
+    const shownOn = key === "site.openingPhoto" ? ["/"] : pages.map((page) => page.path);
+    uses.set(key, { kinds: new Set(["choice"]), pages: new Set(shownOn) });
   }
   // A page the owner added (pages.json, 2026-11-27): whether it is live or a draft, and whether it
   // is in the menu, are settings with fixed options in Page details, on that page.
