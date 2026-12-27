@@ -797,6 +797,56 @@
     });
   }
 
+  // The whole site's settings (colours, sizes, spacing, fonts), as the draft has them.
+  // Why (27 Dec 2026): like a section's looks before 26 Dec, these were saved and said to be done, and this
+  // copy stayed the same until a Publish. One row per setting that styles alone can show: the attribute on
+  // <html> ("attribute"), or the CSS variables the build sets from it ("variables"; layouts/BaseLayout.astro
+  // is where they are made, so a change there is made here too). A setting that changes the page's markup
+  // isn't here: its label in the editor says it shows after Publish (integration.mjs).
+  var HEX = /^#[0-9a-f]{6}$/i, WORD = /^[a-z]+$/;
+  // "names": every variable a row can set, so that undoing it takes them all off again.
+  function colour(name) {
+    return { takes: HEX, names: [name], variables: function (hex) { var out = {}; out[name] = hex; return out; } };
+  }
+  var SETTINGS = {
+    "site.theme.main": colour("--forest"),
+    "site.theme.accent": colour("--clay"),
+    "site.spacing": { takes: WORD, attribute: "data-spacing" },
+    "site.notice": { takes: WORD, shows: ".site-notice" },
+  };
+  var designed = null;
+  function applySettings(edits) {
+    var html = document.documentElement;
+    if (!designed) {
+      designed = {};
+      Object.keys(SETTINGS).forEach(function (key) {
+        var name = SETTINGS[key].attribute;
+        if (name) designed[name] = html.getAttribute(name);
+      });
+    }
+    var set = {};
+    Object.keys(SETTINGS).forEach(function (key) {
+      var row = SETTINGS[key], value = Object.prototype.hasOwnProperty.call(edits, key) ? edits[key] : null;
+      if (typeof value !== "string" || !row.takes.test(value)) value = null;
+      if (row.attribute) {
+        var next = value === null ? designed[row.attribute] : value;
+        if (next === null) html.removeAttribute(row.attribute);
+        else if (html.getAttribute(row.attribute) !== next) html.setAttribute(row.attribute, next);
+      }
+      if (row.shows) document.querySelectorAll(row.shows).forEach(function (element) {
+        if (!element.hasAttribute("data-stoin-was")) element.setAttribute("data-stoin-was", element.hidden ? "off" : "on");
+        element.hidden = value === null ? element.getAttribute("data-stoin-was") === "off" : value !== "shown";
+      });
+      if (row.variables && value !== null) Object.assign(set, row.variables(value));
+      if (row.variables) row.names.forEach(function (name) { if (!(name in set)) set[name] = null; });
+    });
+    // A variable nobody changed goes back to what the page was built with.
+    Object.keys(set).forEach(function (name) {
+      if (set[name] === null) html.style.removeProperty(name);
+      else html.style.setProperty(name, set[name]);
+    });
+  }
+
   // ---- Messages from the editor ---------------------------------------------------------------
 
   window.addEventListener("message", receive);
@@ -820,6 +870,7 @@
       if (outline) applyLayout(layouts[outline.page]);
       applyLists(message.lists && typeof message.lists === "object" ? message.lists : {});
       applyHidden(Array.isArray(message.hidden) ? message.hidden : []);
+      applySettings(edits);
       applySizes(message.sizes && typeof message.sizes === "object" ? message.sizes : {});
       published.forEach(function (text, key) {
         if (key.indexOf("layout.") === 0) return;
