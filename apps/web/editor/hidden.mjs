@@ -262,6 +262,8 @@ async function filesIn(directory) {
   return found.flat();
 }
 
+const hasLook = (html) => /class="[^"]*stoin-(?:size|color)-/.test(html);
+
 /** Finishes the public build: cuts the hidden parts out of every page and every other marker. */
 export async function finishPublicBuild(dist, keys = hiddenKeys(), sizes = textSizes(), links = movedLinks()) {
   if (Object.keys(sizes).length) await writeFile(join(dist, "stoin-text.css"), `${sizesCss(sizes)}\n`);
@@ -269,12 +271,14 @@ export async function finishPublicBuild(dist, keys = hiddenKeys(), sizes = textS
   for (const file of await filesIn(dist)) {
     if (![".html", ".js", ".json", ".txt", ".xml", ".css", ".svg", ".webmanifest"].includes(extname(file))) continue;
     const original = await readFile(file, "utf8");
-    if (!hasMarkers(original) && !original.includes("data-stoin-sized") && !original.includes("<stoin-in")) continue;
+    // The header's names and button bring their class themselves, with no mark beside it (28 Dec 2026: made bold or
+    // larger alone, they had the class and no stylesheet, so nothing changed on the website).
+    if (!hasMarkers(original) && !original.includes("data-stoin-sized") && !original.includes("<stoin-in") && !hasLook(original)) continue;
     let next = plain(original);
     if (extname(file) === ".html") {
       const page = cutHidden(original, keys, sizes, links);
       next = page.html;
-      if (/class="[^"]*stoin-(?:size|color)-/.test(next)) next = next.replace("</head>", '<link rel="stylesheet" href="/stoin-text.css"></head>');
+      if (hasLook(next)) next = next.replace("</head>", '<link rel="stylesheet" href="/stoin-text.css"></head>');
       for (const [from, to] of page.hashes) next = next.replaceAll(from, to);
       for (const key of page.cut) cut.add(key);
       if (hasMarkers(next)) throw new Error(`Hidden parts left markers in ${relative(dist, file).split(sep).join("/")}`);

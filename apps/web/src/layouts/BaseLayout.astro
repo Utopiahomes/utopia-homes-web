@@ -42,7 +42,8 @@ import { analyticsFor } from "../lib/analytics";
 import { verificationFor } from "../lib/search-verification";
 import { content } from "../lib/content";
 import { bannerOver } from "../lib/last-day.mjs";
-import { menuLinks, menuMeta } from "../lib/menu";
+import { menuLinks, menuMeta, menuNameKey } from "../lib/menu";
+import { sizeClassOf } from "@/lib/edit/wording";
 import { headerButtons } from "../lib/header-buttons";
 import { stripMarkers } from "../../editor/markers.mjs";
 import { plainWords } from "../../editor/marks.mjs";
@@ -62,7 +63,7 @@ const { title, description, path = Astro.url.pathname, image, absoluteTitle = fa
 setServerPathname(path);
 const edit = import.meta.env.PUBLIC_EDIT_MODE === "1";
 // The menu the owner edits (lib/menu.ts, 2026-11-27).
-const menu = menuLinks("menu").map(({ id, href, label, hidden }) => ({ id, href, label: edit ? label : plainWords(stripMarkers(label)), hidden }))
+const menu = menuLinks("menu").map(({ id, href, label, hidden }) => ({ id, href, label: edit ? label : plainWords(stripMarkers(label)), hidden, className: sizeClassOf(menuNameKey(id)) }))
   // The browser draws the menu again, so a name the owner took off has to be left out here.
   .filter((link) => !isOff(`navigation.header.links.${link.id}`));
 // Gone after its last day, except in the owner's editor (lib/last-day.mjs).

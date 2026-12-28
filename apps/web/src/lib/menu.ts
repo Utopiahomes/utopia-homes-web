@@ -45,6 +45,9 @@ const built: Link[] = [...fixed, ...owned.filter((page) => page.status === "live
 
 export type MenuList = "menu" | "footer";
 
+/** The wording a menu link's name comes from, for its size, bold and colour (text-sizes.json). */
+export const menuNameKey = (id: string) => (/^p\d+$/.test(id) ? `pages.pages.${id.slice(1)}.title` : /^r\d+$/.test(id) ? `navigation.other.${id.slice(1)}.label` : `navigation.header.links.${id}`);
+
 /** The links in the list's order. In the editing copy the others follow, hidden, so the editor can
  * show a new order or a link shown again straight away (editor/bridge.js). */
 export function menuLinks(list: MenuList) {

@@ -7,7 +7,9 @@ import { Wordmark } from "@/components/Wordmark";
 
 // The menu links: the site's own, then pages the owner added in Stoin's editor, in the order the
 // owner set (apps/web/src/lib/menu.ts, 2026-11-27). Without them, the site's own five.
-export type MenuLink = { id: string; href: string; label: string; hidden?: boolean };
+// A name the owner made bold, larger or another colour has its class with it (28 Dec 2026): the build puts that class
+// on the finished page, but not in this header, so "make Stays bold in the menu" showed in the editor and never here.
+export type MenuLink = { id: string; href: string; label: string; hidden?: boolean; className?: string };
 const SITE_LINKS: MenuLink[] = [
   { id: "stays", href: "/stays", label: "Stays" },
   { id: "destinations", href: "/destinations/wildwood-new-jersey", label: "WW / Cape May" },
@@ -28,6 +30,7 @@ export function SiteHeader({ links = SITE_LINKS, edit = false, listMeta = "", bu
   // The editing copy marks the list for Stoin's editor, which shows a new order straight away.
   const listAttrs = edit ? { "data-stoin-list": "menu" } : {};
   const itemAttrs = (link: MenuLink) => (edit ? { "data-stoin-list-item": link.id, hidden: link.hidden || undefined } : {});
+  const name = (link: MenuLink) => (link.className ? <span className={link.className}>{link.label}</span> : link.label);
   let number = 0;
   return (
     <header className="site-header">
@@ -37,7 +40,7 @@ export function SiteHeader({ links = SITE_LINKS, edit = false, listMeta = "", bu
       <nav className="desktop-primary" aria-label="Primary navigation">
         {listMeta && <template data-stoin-list-meta={listMeta}></template>}
         <span className="menu-links" {...listAttrs}>
-          {links.map((link) => <Link key={link.id} href={link.href} {...itemAttrs(link)}>{link.label}</Link>)}
+          {links.map((link) => <Link key={link.id} href={link.href} {...itemAttrs(link)}>{name(link)}</Link>)}
         </span>
       </nav>
       <Suspense fallback={<HeaderCtaLink button={buttons.site} href="/stays" />}>
@@ -53,7 +56,7 @@ export function SiteHeader({ links = SITE_LINKS, edit = false, listMeta = "", bu
             <span className="menu-links" {...listAttrs}>
               {links.map((link) => (
                 <Link key={link.id} href={link.href} {...itemAttrs(link)}>
-                  <span>{String(link.hidden ? 0 : ++number).padStart(2, "0")}</span>{link.label}
+                  <span>{String(link.hidden ? 0 : ++number).padStart(2, "0")}</span>{name(link)}
                 </Link>
               ))}
             </span>

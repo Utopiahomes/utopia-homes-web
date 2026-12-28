@@ -1,5 +1,9 @@
 .mobile-menu { display: none; }
 .desktop-primary { justify-self: center; }
+/* The whole menu is in the heaviest weight, so a name the owner made bold looked like the rest (28 Dec 2026): the
+   others step back while one is bold. The second selector is the same line in the editing copy (editor/bridge.js). */
+.site-header .desktop-primary:has(.stoin-size-bold, [style*="font-weight: bolder"]) a { font-weight: 500; }
+.site-header .desktop-primary .stoin-size-bold { font-weight: 800; }
 
 @media(max-width:900px){
   .site-header { grid-template-columns: 1fr auto auto; gap: 1rem; }
@@ -17,7 +21,7 @@
   .site-header .mobile-menu nav { display: grid; }
   .mobile-menu nav a { display: grid; grid-template-columns: 42px 1fr; align-items: baseline; padding: 1rem 0; border-bottom: 1px solid var(--line); font-family: var(--font-display),Georgia,serif; font-size: clamp(2.8rem,12vw,5rem); font-weight: 500; letter-spacing: -.045em; line-height: 1; text-transform: none; }
   .mobile-menu nav a::after { display: none; }
-  .mobile-menu nav a span { color: var(--clay); font-family: var(--font-sans),sans-serif; font-size: .58rem; font-weight: 800; letter-spacing: .12em; }
+  .mobile-menu nav a > span:first-child { color: var(--clay); font-family: var(--font-sans),sans-serif; font-size: .58rem; font-weight: 800; letter-spacing: .12em; }
   .mobile-secondary { display: flex; gap: 2rem; margin-top: 2.5rem; }
   .mobile-secondary a { font-size: .62rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
 }

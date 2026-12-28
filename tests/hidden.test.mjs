@@ -1,8 +1,10 @@
 // Taking any line or photo off a page (decision D16, 2026-12-23): an owner asked for thirteen days.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { readFile } from "node:fs/promises";
-import { cutHidden } from "../apps/web/editor/hidden.mjs";
+import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { cutHidden, finishPublicBuild } from "../apps/web/editor/hidden.mjs";
 import { mark, markContent, stripMarkers } from "../apps/web/editor/markers.mjs";
 import { sha256 } from "../apps/web/editor/transform-html.mjs";
 
@@ -107,5 +109,20 @@ test("the marker patterns survive the build's own clean-up of scripts", async ()
     const patterns = (await readFile(new URL(`../${file}`, import.meta.url), "utf8")).split("\n").filter((line) => /^const \w+ = \//.test(line));
     assert.ok(patterns.length >= 2, file);
     for (const line of patterns) assert.equal(stripMarkers(line), line, file);
+  }
+});
+
+// 28 Dec 2026: a menu name made bold had its class and no stylesheet when nothing else on the page was marked.
+test("a header name that brings its own look gets the stylesheet", async () => {
+  const dist = await mkdtemp(join(tmpdir(), "stoin-look-"));
+  try {
+    const page = join(dist, "index.html");
+    await writeFile(page, '<html><head></head><body><a href="/stays"><span class="stoin-size-bold">Stays</span></a></body></html>');
+    await writeFile(join(dist, "plain.html"), "<html><head></head><body><p>Stays</p></body></html>");
+    await finishPublicBuild(dist, [], { "navigation.header.links.stays": "b" }, {});
+    assert.match(await readFile(page, "utf8"), /stoin-text\.css/);
+    assert.doesNotMatch(await readFile(join(dist, "plain.html"), "utf8"), /stoin-text\.css/);
+  } finally {
+    await rm(dist, { recursive: true });
   }
 });
