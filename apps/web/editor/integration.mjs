@@ -235,6 +235,8 @@ export async function finishEditBuild(dist) {
   const lists = new Map();
   const linkTargets = new Set();
   const called = new Map();
+  // The small links under the phone menu, which the desktop menu doesn't have.
+  const onPhones = new Set();
   const photoSpots = new Map();
   const goes = new Map();
   const moved = movedLinks();
@@ -313,13 +315,17 @@ export async function finishEditBuild(dist) {
         const name = decodeEntities(words.replace(/<[^>]+>/g, "")).replace(/\s+/g, " ").trim();
         if (name && !called.has(to)) called.set(to, name);
       }
+      for (const [, to] of (html.match(/<div\b[^>]*class="mobile-secondary"[\s\S]*?<\/div>/)?.[0] ?? "").matchAll(/\shref="(\/[^"?#]+)"/g)) onPhones.add(to);
     }
   }
 
   await writeFile(join(dist, "robots.txt"), "User-agent: *\nDisallow: /\n");
 
   const pageOrder = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
-  for (const page of pages) if (called.has(page.path)) page.name = called.get(page.path);
+  for (const page of pages) {
+    if (called.has(page.path)) page.name = called.get(page.path);
+    if (onPhones.has(page.path)) page.phone = true;
+  }
   pages.sort((a, b) => pageOrder(a.path, b.path));
   for (const [key, src] of blocks) {
     const item = await blockItem(key, src, sources);

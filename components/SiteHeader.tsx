@@ -18,6 +18,14 @@ const SITE_LINKS: MenuLink[] = [
   { id: "about", href: "/about", label: "About" },
 ];
 
+// Small links under the phone menu. One the owner puts in the menu itself (Stoin's All pages, 28 Dec 2026) isn't
+// repeated here: the FAQ showed twice on phones.
+const PHONE_LINKS = [
+  { href: "/contact", label: "Contact" },
+  { href: "/membership", label: "Membership" },
+  { href: "/faq", label: "FAQ" },
+];
+
 // The button at the right of the menu: the owner's words and address (site-content/navigation.json
 // "header" and links.json, read in BaseLayout). They were typed in here, so "change the button at the top to
 // Book now" went to the Stoin team (24 Dec 2026). This header is drawn again in the browser, where a wording
@@ -62,9 +70,7 @@ export function SiteHeader({ links = SITE_LINKS, edit = false, listMeta = "", bu
             </span>
           </nav>
           <div className="mobile-secondary">
-            <Link href="/contact">Contact</Link>
-            <Link href="/membership">Membership</Link>
-            <Link href="/faq">FAQ</Link>
+            {PHONE_LINKS.filter((small) => !links.some((link) => !link.hidden && link.href.replace(/\/$/, "") === small.href)).map((small) => <Link key={small.href} href={small.href}>{small.label}</Link>)}
           </div>
         </div>
       </details>
