@@ -44,7 +44,7 @@
       "[data-stoin-post]:not([data-stoin-readonly]) [data-stoin-key]{min-height:1.2em}" +
       "[data-stoin-post] img[data-stoin-image]:not([src]){display:block;width:100%;aspect-ratio:1200/630;background:rgba(127,127,127,.18)}" +
       // While the owner is showing where (setPick): the mouse says so, and nothing else on the page reacts.
-      "[data-stoin-pick] *{user-select:none!important}[data-stoin-pick=spot] *{cursor:crosshair!important}[data-stoin-pick]:not([data-stoin-pick=spot]) *{cursor:pointer!important}" +
+      "[data-stoin-pick] *{user-select:none!important}[data-stoin-pick=spot] *,[data-stoin-pick=mark] *{cursor:crosshair!important}[data-stoin-pick]:not([data-stoin-pick=spot]):not([data-stoin-pick=mark]) *{cursor:pointer!important}" +
       "[data-stoin-pick] [data-stoin-key]:hover,[data-stoin-pick] img[data-stoin-image]:hover{outline:none!important}" +
       "[data-stoin-readonly] [data-stoin-key]:hover,[data-stoin-readonly] img:hover{outline:none!important;cursor:auto!important}",
   );
@@ -131,6 +131,8 @@
       keys: Array.from(published.keys()),
       page: outline ? outline.page : "",
       post: Boolean(postRoot),
+      // This page can be drawn on (setPick "mark"): the editor offers its marker only then.
+      marks: true,
     });
   }
 
@@ -1032,6 +1034,7 @@
   //           hold it: between two sections, between two lines of one, or in place of a photo.
   //   photos  which pictures: each photo on the page can be clicked in or out.
   //   part, words, any   the section, the words, or anything at all that a change is for.
+  //   mark    free drawing (see "Marks" below): kept as drawn, never turned into a place.
   // What it draws is above the page in a shadow root, so no site's styles reach it.
   var pick = null, layer = null, drawn = null, paint = null, hover = null, spotsCache = null, badges = null, timer = 0;
   var BLUE = "#2563eb";
@@ -1328,7 +1331,7 @@
   }
 
   function setPick(message) {
-    var want = /^(?:spot|photos|part|words|any|links)$/.test(message.want) ? message.want : "";
+    var want = /^(?:spot|photos|part|words|any|links|mark)$/.test(message.want) ? message.want : "";
     window.clearInterval(timer);
     paint = null;
     hover = null;
@@ -1364,7 +1367,7 @@
       showLinks(null);
       // The menu stays put while the page scrolls under it.
       timer = window.setInterval(function () { showLinks(pick.over); }, 400);
-    } else if (want !== "spot") showThing(null);
+    } else if (want !== "spot" && want !== "mark") showThing(null);
   }
 
   function boxOfPaint() {
@@ -1391,6 +1394,7 @@
     if (event.pointerType === "mouse" || event.pointerType === "pen") {
       if (event.button !== 0) return;
       stop(event);
+      if (pick.want === "mark") return startStroke(event);
       if (pick.want !== "spot") return;
       var from = pointOf(event);
       paint = { from: from, to: from, on: false, last: { clientX: event.clientX, clientY: event.clientY } };
@@ -1407,8 +1411,9 @@
   }, true);
   window.addEventListener("pointermove", function (event) {
     if (!pick) return;
+    if (stroke && event.pointerType !== "touch") return drawStroke(event);
     if (paint) return painting(event);
-    if (event.pointerType === "touch") return;
+    if (event.pointerType === "touch" || pick.want === "mark") return;
     if (pick.want === "spot") {
       var at = pointOf(event), box = { x: at.x, y: at.y, w: 0, h: 0 };
       hover = placeFor(box);
@@ -1416,6 +1421,11 @@
     } else if (pick.want !== "photos") showThing(thingUnder(event));
   }, true);
   window.addEventListener("pointerup", function (event) {
+    if (stroke) {
+      stop(event);
+      drawStroke(event);
+      return endStroke();
+    }
     if (!pick || !paint) return;
     stop(event);
     window.clearInterval(timer);
@@ -1425,6 +1435,7 @@
     chooseSpot(box);
   }, true);
   window.addEventListener("pointercancel", function () {
+    if (stroke) endStroke();
     if (!paint) return;
     window.clearInterval(timer);
     paint = null;
@@ -1445,7 +1456,12 @@
   window.addEventListener("click", function (event) {
     if (!pick || forwarding) return;
     stop(event);
-    if (pick.want === "spot") {
+    if (pick.want === "mark") {
+      // A finger scrolls the page, so it marks with a tap.
+      if (event.pointerType !== "touch") return;
+      startStroke(event);
+      endStroke();
+    } else if (pick.want === "spot") {
       // A mouse has answered already, on letting go.
       if (event.pointerType !== "touch") return;
       var at = pointOf(event);
@@ -1466,6 +1482,230 @@
     }
   }, true);
   window.addEventListener("resize", function () { spotsCache = null; });
+
+  // ---- Marks ------------------------------------------------------------------------------------
+  // Why (Ray, 28 Dec 2026): "the user goes to a spot on the website and marks it with paint, not with the actual
+  // entry... The whole point of this is to be able to explain a concept to a synth like one would explain to a
+  // designer." A mark is only pointing. It stays exactly as drawn, there can be several, and nobody is asked
+  // what it is on: the page works that out and tells the synth ("seen"), together with what is on the screen.
+  var ink = null, stroke = null, marks = [], watching = false, scrolled = 0, MOST_MARKS = 8;
+
+  function inkLayer() {
+    if (ink) return ink;
+    var host = document.createElement("div");
+    host.style.cssText = "position:absolute;top:0;left:0;width:0;height:0;z-index:2147482900;pointer-events:none";
+    var root = host.attachShadow({ mode: "open" }), style = new CSSStyleSheet();
+    style.replaceSync(
+      "svg{position:absolute;top:0;left:0;width:1px;height:1px;overflow:visible}" +
+        "path{fill:none;stroke-linecap:round;stroke-linejoin:round}.edge{stroke:#fff;stroke-width:9;opacity:.85}.line{stroke:#e8430f;stroke-width:5}" +
+        "circle{fill:#e8430f;stroke:#fff;stroke-width:2}text{fill:#fff;font:700 13px system-ui,sans-serif;text-anchor:middle}" +
+        ".flash{position:absolute;border:3px solid #2563eb;border-radius:8px;box-shadow:0 0 0 2px #fff;animation:gone 3s ease-in forwards}" +
+        "@keyframes gone{0%,70%{opacity:1}100%{opacity:0}}@keyframes think{to{opacity:.3}}" +
+        "@media (prefers-reduced-motion:no-preference){svg.think{animation:think .7s ease-in-out infinite alternate}}",
+    );
+    root.adoptedStyleSheets = [style];
+    var svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    root.append(svg);
+    document.documentElement.appendChild(host);
+    ink = { host: host, root: root, svg: svg };
+    return ink;
+  }
+  function inkPoint(event) {
+    var base = inkLayer().host.getBoundingClientRect();
+    return { x: Math.round(event.clientX - base.left), y: Math.round(event.clientY - base.top) };
+  }
+  function drawMarks() {
+    var svg = inkLayer().svg, all = stroke ? marks.concat([{ points: stroke }]) : marks;
+    var make = function (name, set) {
+      var node = document.createElementNS("http://www.w3.org/2000/svg", name);
+      Object.keys(set).forEach(function (key) { node.setAttribute(key, set[key]); });
+      svg.append(node);
+      return node;
+    };
+    svg.replaceChildren();
+    all.forEach(function (mark, index) {
+      var points = mark.points, line = "M" + points.map(function (at) { return at.x + " " + at.y; }).join("L") + (points.length === 1 ? "l.1 0" : "");
+      if (points.length === 1) {
+        make("circle", { cx: points[0].x, cy: points[0].y, r: 9 });
+      } else {
+        make("path", { d: line, "class": "edge" });
+        make("path", { d: line, "class": "line" });
+      }
+      // Two or more get a number, the way she names them back.
+      if (all.length < 2) return;
+      make("circle", { cx: points[0].x, cy: points[0].y, r: 12 });
+      make("text", { x: points[0].x, y: points[0].y + 4.5 }).textContent = String(index + 1);
+    });
+  }
+  function startStroke(event) {
+    // Drawn while she still works on the last ones: about the next thing.
+    if (inkLayer().svg.classList.contains("think")) clearMarks();
+    if (marks.length >= MOST_MARKS) return;
+    stroke = [inkPoint(event)];
+    try { document.documentElement.setPointerCapture(event.pointerId); } catch (error) { /* A tap, or the mouse left already. */ }
+    drawMarks();
+  }
+  function drawStroke(event) {
+    (event.getCoalescedEvents && event.getCoalescedEvents().length ? event.getCoalescedEvents() : [event]).forEach(function (each) {
+      var at = inkPoint(each), last = stroke[stroke.length - 1];
+      if (Math.abs(at.x - last.x) + Math.abs(at.y - last.y) >= 3 && stroke.length < 1500) stroke.push(at);
+    });
+    drawMarks();
+  }
+  function endStroke() {
+    var points = stroke, box = boundsOf(points);
+    stroke = null;
+    // A click that shook a little is a dot.
+    marks.push({ points: Math.max(box.w, box.h) < 12 ? points.slice(0, 1) : points });
+    drawMarks();
+    seen("");
+  }
+  function clearMarks() {
+    marks = [];
+    stroke = null;
+    if (ink) {
+      ink.svg.classList.remove("think");
+      ink.svg.replaceChildren();
+    }
+  }
+  function boundsOf(points) {
+    var xs = points.map(function (at) { return at.x; }), ys = points.map(function (at) { return at.y; });
+    var x = Math.min.apply(null, xs), y = Math.min.apply(null, ys);
+    return { x: x, y: y, w: Math.max.apply(null, xs) - x, h: Math.max.apply(null, ys) - y };
+  }
+  function overlap(a, b) {
+    return Math.max(0, Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x)) * Math.max(0, Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y));
+  }
+  // Is this what the mark is on? A mark around things takes what is mostly inside it; a dot, or a mark drawn
+  // on something bigger than itself, takes what it sits on.
+  function within(box, mark) {
+    var x = box.x + box.w / 2, y = box.y + box.h / 2;
+    return (x >= mark.x && x <= mark.x + mark.w && y >= mark.y && y <= mark.y + mark.h) || overlap(box, mark) >= 0.5 * box.w * box.h;
+  }
+  function holds(box, mark) {
+    var x = mark.x + mark.w / 2, y = mark.y + mark.h / 2;
+    return x >= box.x && x <= box.x + box.w && y >= box.y && y <= box.y + box.h;
+  }
+  function shown(element) {
+    if (element.closest("[hidden],[data-stoin-template],[data-film],template")) return false;
+    var box = element.getBoundingClientRect();
+    return box.width > 4 && box.height > 4 && getComputedStyle(element).visibility !== "hidden";
+  }
+  // The words themselves, not the full width of the block they are in.
+  function tight(element) {
+    if (element.tagName === "IMG") return pageBox(element);
+    var range = document.createRange(), box;
+    range.selectNodeContents(element);
+    box = range.getBoundingClientRect();
+    var whole = pageBox(element), outer = element.getBoundingClientRect();
+    return box.width ? { x: whole.x + box.left - outer.left, y: whole.y + box.top - outer.top, w: box.width, h: box.height } : whole;
+  }
+  // Cards, homes, people: things of one kind beside or below each other. "Which" counts from 1, as people do.
+  function cardsUnder(part, mark, dot) {
+    var best = null;
+    part.querySelectorAll("div,ul,ol,section").forEach(function (list) {
+      var cards = Array.from(list.children).filter(function (card) {
+        return card.className === list.children[0].className && card.tagName === list.children[0].tagName && card.querySelector("img,h2,h3,h4,blockquote") && shown(card);
+      });
+      if (cards.length < 2 || cards.length > 24) return;
+      var which = [];
+      cards.forEach(function (card, index) {
+        var box = pageBox(card);
+        if (dot ? holds(box, mark) : within(box, mark) || overlap(box, mark) >= 0.3 * box.w * box.h) which.push(index + 1);
+      });
+      if (!which.length || (best && best.which.length >= which.length)) return;
+      best = { which: which, of: cards.length, names: which.slice(0, 8).map(function (at) { return ownWords(cards[at - 1]); }) };
+    });
+    return best;
+  }
+  function placeOf(box, swap) {
+    var was = pick;
+    pick = { want: "mark", name: "slider", title: "", skip: "", between: false, swap: swap };
+    spotsCache = null;
+    var place = placeFor(box), out = null;
+    if (place && Boolean(place.photo) === swap) {
+      out = Object.assign({ after: place.after || "", before: place.before || "", section: place.section || "", spot: place.spot || "", words: place.words || "", under: place.under === true }, shapeOf(place, box));
+    }
+    pick = was;
+    spotsCache = null;
+    return out;
+  }
+  function meaning(mark, index) {
+    var box = boundsOf(mark.points), dot = mark.points.length === 1, line = !dot && box.h < 26 && box.w > 40;
+    // A line is drawn under words, or through them.
+    var on = line ? { x: box.x, y: box.y - 18, w: box.w, h: box.h + 20 } : box;
+    var things = [], bigger = [];
+    document.querySelectorAll(keySelector + "," + photoSelector).forEach(function (element) {
+      if (!shown(element)) return;
+      var photo = element.matches(photoSelector), at = tight(element);
+      var thing = { key: element.getAttribute(photo ? "data-stoin-image" : "data-stoin-key"), photo: photo, words: (photo ? element.getAttribute("alt") || "" : element.textContent || "").replace(/\s+/g, " ").trim().slice(0, 80), section: sectionOf(element), size: at.w * at.h };
+      if (!dot && (line ? overlap(at, on) > 0.25 * at.w * Math.min(at.h, 30) : within(at, on))) things.push(thing);
+      else if (holds(at, on)) bigger.push(thing);
+    });
+    if (!things.length) things = bigger.sort(function (a, b) { return a.size - b.size; }).slice(0, 1);
+    things.forEach(function (thing) { delete thing.size; });
+    var parts = Array.from(document.querySelectorAll("[data-stoin-section]")).filter(function (part) { return shown(part) && !part.parentElement.closest("[data-stoin-section]"); });
+    var under = parts.map(function (part) {
+      var at = pageBox(part), over = overlap(at, on);
+      return { part: part, id: part.getAttribute("data-stoin-section"), here: holds(at, on), over: over, whole: over >= 0.6 * at.w * at.h, much: over >= 0.3 * Math.max(1, on.w * on.h) };
+    }).filter(function (each) { return each.here || each.whole || each.much; }).sort(function (a, b) { return Number(b.here) - Number(a.here) || b.over - a.over; });
+    var cards = under[0] && cardsUnder(under[0].part, on, dot);
+    var edge = !under.length && (document.elementFromPoint(on.x + on.w / 2 - window.scrollX, on.y + on.h / 2 - window.scrollY) || document.body).closest("header,footer");
+    var empty = !things.length && !cards;
+    // "Here" on empty ground is where they drew. On things it is right below them, and "above" is above them.
+    var foot = { x: box.x, y: box.y + box.h, w: 0, h: 0 }, head = { x: box.x, y: box.y, w: 0, h: 0 };
+    foot.x = head.x = box.x + box.w / 2;
+    // Around a row of cards, "below" is under the whole row, not under the one card the line ends on.
+    var row = cards && cards.which.length > 1 && under[0].id, near = parts.map(function (part) { return part.getAttribute("data-stoin-section"); }), at = near.indexOf(row);
+    function gap(after, before) { return { after: after || "", before: before || "", section: "", spot: "", words: "", under: false, share: "", side: "", shape: "" }; }
+    return {
+      n: index + 1, drawn: dot ? "dot" : line ? "line" : "around",
+      things: things.slice(0, 24), cards: cards || null, empty: empty,
+      sections: under.map(function (each) { return each.id; }).slice(0, 4), whole: under.filter(function (each) { return each.whole; }).map(function (each) { return each.id; }).slice(0, 4),
+      edge: edge ? edge.tagName.toLowerCase() : "",
+      places: { below: row ? gap(row, near[at + 1]) : placeOf(empty ? box : foot, false), above: row ? gap(near[at - 1], row) : placeOf(empty ? box : head, false), instead: dot || empty ? null : placeOf(box, true) },
+    };
+  }
+  function onScreen() {
+    var high = window.innerHeight, middle = "", list = [];
+    document.querySelectorAll("[data-stoin-section]").forEach(function (part) {
+      if (!shown(part) || part.parentElement.closest("[data-stoin-section]")) return;
+      var box = part.getBoundingClientRect(), seen = Math.min(box.bottom, high) - Math.max(box.top, 0);
+      if (seen > Math.min(80, box.height * 0.5)) list.push(part.getAttribute("data-stoin-section"));
+      if (box.top <= high / 2 && box.bottom >= high / 2) middle = part.getAttribute("data-stoin-section");
+    });
+    return { on_screen: list.slice(0, 8), middle: middle };
+  }
+  function seen(id) {
+    send("seen", Object.assign({ id: id, path: location.pathname, marks: marks.map(meaning) }, onScreen()));
+  }
+  // What she changed, shown: brought onto the screen and outlined for a moment.
+  function flash(section, key) {
+    var found = (key && (elementsFor(key)[0] || matching(photoSelector, "data-stoin-image", key)[0])) || (section && document.querySelector('[data-stoin-section="' + CSS.escape(section) + '"]'));
+    if (!found || !shown(found)) return;
+    var there = found.getBoundingClientRect(), high = window.innerHeight;
+    if (there.top > high * 0.75 || there.bottom < high * 0.25) found.scrollIntoView({ block: there.height > high * 0.9 ? "start" : "center", behavior: "smooth" });
+    var mark = document.createElement("div");
+    function around() {
+      var box = pageBox(found);
+      // Inside the edge of a section as wide as the page; around anything smaller, clear of its words.
+      var out = box.w < window.innerWidth - 40 ? 10 : -3, edge = 3;
+      mark.style.cssText = "left:" + (box.x - out) + "px;top:" + (box.y - out) + "px;width:" + (box.w + 2 * (out - edge)) + "px;height:" + (box.h + 2 * (out - edge)) + "px";
+    }
+    inkLayer().root.querySelectorAll(".flash").forEach(function (old) { old.remove(); });
+    mark.className = "flash";
+    around();
+    ink.root.append(mark);
+    // Something new comes into place first, and its words and pictures give it its height.
+    [400, 900, 1500].forEach(function (after) { window.setTimeout(around, after); });
+    window.setTimeout(function () { mark.remove(); }, 3100);
+  }
+  window.addEventListener("scroll", function () {
+    // While they talk, what is on the screen is told as it changes: "this part" has no click to go by.
+    if (!watching) return;
+    window.clearTimeout(scrolled);
+    scrolled = window.setTimeout(function () { seen(""); }, 700);
+  }, { passive: true });
 
   // ---- Messages from the editor ---------------------------------------------------------------
 
@@ -1536,6 +1776,21 @@
         .catch(function () { send("pictures", { path: message.path, pictures: [] }); });
     } else if (message.type === "pick") {
       setPick(message);
+    } else if (message.type === "hello") {
+      // The editor started listening after this page said it was ready.
+      announce();
+    } else if (message.type === "look") {
+      seen(String(message.id || ""));
+    } else if (message.type === "marks") {
+      // "think" while she works on them, then "used" (gone, but not ones drawn meanwhile) or "still" there.
+      var working = Boolean(ink && ink.svg.classList.contains("think"));
+      if (message.now === "clear" || (message.now === "used" && working)) clearMarks();
+      else if (ink) ink.svg.classList.toggle("think", message.now === "think" && marks.length > 0);
+    } else if (message.type === "watch") {
+      watching = message.on === true;
+      if (watching) seen("");
+    } else if (message.type === "flash") {
+      flash(typeof message.section === "string" ? message.section : "", typeof message.key === "string" ? message.key : "");
     } else if (message.type === "reveal") {
       var shown = typeof message.section === "string" && document.querySelector('[data-stoin-section="' + CSS.escape(message.section) + '"]');
       if (!shown) return;
