@@ -36,6 +36,9 @@
 .row-gallery[data-across="3"] { grid-template-columns: repeat(3, 1fr); }
 .row-gallery[data-across="4"] { grid-template-columns: repeat(4, 1fr); }
 
+/* A slider has its own buttons under it: with a text section's empty space around it as well, one added at the end of
+   the home page stood 100 px off the section above it and off the footer (Ray, 28 Dec 2026: "the gap at the end"). */
+.added:not([data-in]):has(> .shell > .slider) { padding-block: calc(clamp(1.75rem, 3.2vw, 3rem) * var(--room, 1)); }
 /* The slider (lib/slider.ts). Before its script, or without one: a row people swipe. */
 .slider { --show: 1; position: relative; }
 .row-slider { position: relative; display: flex; gap: 16px; margin: 0; padding: 0; overflow-x: auto; list-style: none; scroll-snap-type: x mandatory; }
