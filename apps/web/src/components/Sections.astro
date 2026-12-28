@@ -3,6 +3,7 @@
 // section stays written in its page; this only decides order, hides some, and adds the owner's own.
 // With no layout saved, a page renders exactly its written order.
 import { stripMarkers } from "../../editor/markers.mjs";
+import { readSpot } from "../../editor/spot-line.mjs";
 import { content } from "../lib/content";
 import { blockCatalog, type AddedBlock } from "../lib/content-schema";
 import { films } from "../lib/films";
@@ -18,9 +19,11 @@ interface Props {
   // One layout for many pages (a page per house, per town): a section of it can't go to another page,
   // which would have to pick one house, and hiding it here would hide it on them all.
   repeats?: boolean;
+  // Sections the browser draws again from its own copy (client:load): nothing can be put inside them.
+  live?: string[];
 }
 
-const { page, sections, repeats = false } = Astro.props;
+const { page, sections, repeats = false, live = [] } = Astro.props;
 const edit = import.meta.env.PUBLIC_EDIT_MODE === "1";
 const saved = content.layout[page];
 const added: Record<string, AddedBlock> = saved?.added ?? {};
@@ -72,6 +75,11 @@ const catalog = [
     : []),
 ];
 
+// What the owner painted beside a line of a section (editor/spots.mjs): that section's root says which it is
+// until the finished page has everything in its place.
+const spots = Object.fromEntries(Object.entries(added).flatMap(([id, block]) => { const spot = readSpot((block as { spot?: string }).spot); return spot && !hidden.has(spot.section) ? [[id, spot]] : []; }));
+const holding = new Set(Object.values(spots).map((spot) => spot.section));
+
 // Edit build only: each section's root says which section it is, and the editor learns its label.
 const tagRoot = (markup: string, attributes: string) => markup.replace(/^(\s*<[a-zA-Z][\w-]*)/, `$1 ${attributes}`);
 // A section drawn by React comes with Astro's own <style> and <script> first, and a look set on those shows
@@ -92,7 +100,7 @@ const outline = edit
       lastDay: true,
       looks,
       default: { order: sections, hidden: [], added: {} },
-      sections: sections.map((id) => ({ id, label: labelOf(html[id] ?? "", id), pinned: id === pinned, anchors: anchorsOf(html[id] ?? ""), motion: writtenMotion[id], background: underPhoto(html[id] ?? "") ? undefined : "own", looks: ownLooks(html[id] ?? ""), photoSide: photoSideOf(html[id] ?? "") || undefined })),
+      sections: sections.map((id) => ({ id, label: labelOf(html[id] ?? "", id), pinned: id === pinned, anchors: anchorsOf(html[id] ?? ""), motion: writtenMotion[id], background: underPhoto(html[id] ?? "") ? undefined : "own", looks: ownLooks(html[id] ?? ""), live: live.includes(id) || undefined, photoSide: photoSideOf(html[id] ?? "") || undefined })),
       blocks: catalog,
     })
   : "";
@@ -102,7 +110,7 @@ const samples: Record<string, AddedBlock> = Object.fromEntries(catalog.map((entr
 {order.map((id) => {
   if (id in html) {
     if (!edit && hidden.has(id)) return null;
-    if (!edit) return <Fragment set:html={tagRoot(tagLooks(html[id], asText(looksOf(page, id))), `data-motion="${motionOf(id)}"`)} />;
+    if (!edit) return <Fragment set:html={tagRoot(tagLooks(html[id], `${asText(looksOf(page, id))}${holding.has(id) ? ` data-stoin-part="${id}"` : ""}`), `data-motion="${motionOf(id)}"`)} />;
     return <Fragment set:html={tagRoot(tagLooks(html[id], `${asText(looksOf(page, id))} data-stoin-section="${id}"${hidden.has(id) ? " hidden" : ""}`), `data-motion="${motionOf(id)}"`)} />;
   }
   const block = added[id];
@@ -111,6 +119,7 @@ const samples: Record<string, AddedBlock> = Object.fromEntries(catalog.map((entr
     const tags = edit ? { "data-stoin-section": id, "data-stoin-added": "", "data-stoin-type": "placed", hidden: hidden.has(id) } : {};
     return <stoin-placed data-stoin-placed={`${block.page}/${block.section}`} data-motion={motionOf(id)} {...tags}></stoin-placed>;
   }
+  if (!edit && spots[id]) return <stoin-in data-stoin-in={(block as { spot?: string }).spot}><AddedSection block={block} root={{ "data-motion": motionOf(id), ...looksOf(page, id) }} /></stoin-in>;
   if (!edit) return <AddedSection block={block} root={{ "data-motion": motionOf(id), ...looksOf(page, id) }} />;
   return <AddedSection block={block} keyPrefix={`layout.${page}.added.${id}`} root={{ "data-stoin-section": id, "data-stoin-added": "", "data-motion": motionOf(id), ...looksOf(page, id), hidden: hidden.has(id) }} />;
 })}

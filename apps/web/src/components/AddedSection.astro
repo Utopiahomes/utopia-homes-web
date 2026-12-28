@@ -33,6 +33,10 @@ const ri = (row: string, field: string) => (keyPrefix ? { "data-stoin-icon": `${
 const rp = (row: string, field: string) => (keyPrefix ? { "data-stoin-image": `${keyPrefix}.items.${row}.${field}` } : {});
 // Settings that change how a section looks: editor/bridge.js keeps these attributes as the draft has them.
 const set = (names: string) => (keyPrefix ? { "data-stoin-set": names } : {});
+// What the owner painted: how wide it is, at which side, and a picture's shape (styles/added.css).
+const painted = block as { share?: string; side?: string; shape?: string };
+const plainOf = (value?: string) => stripMarkers(value ?? "") || undefined;
+const box = { ...(keyPrefix ? { "data-stoin-set": "share side shape" } : {}), "data-share": plainOf(painted.share), "data-side": plainOf(painted.side), "data-shape": plainOf(painted.shape) };
 const rl = (field: string) => (keyPrefix ? { "data-stoin-link": field } : {});
 // A contact form's fields: the owner's, or the four every form had before custom fields.
 type FormRow = { id: string; label?: string; kind?: string; required?: string; options?: string };
@@ -82,7 +86,7 @@ const filmOrder = (id: string) => {
 ---
 
 {block.type === "text" && (
-  <section class="section added" {...root}>
+  <section class="section added" {...box} {...root}>
     <div class="shell">
       <div class="section-heading">
         {block.eyebrow && <p class="section-number" {...k("eyebrow")}>{block.eyebrow}</p>}
@@ -93,7 +97,7 @@ const filmOrder = (id: string) => {
   </section>
 )}
 {block.type === "photo" && (
-  <section class="section added" {...root}>
+  <section class="section added" {...box} {...root}>
     <div class="shell added-photo" {...set("look")} data-look={stripMarkers(block.look ?? "") || undefined}>
       <img src={block.photo} alt={block.photoAlt} width="1600" height="1000" loading="lazy" {...photo("photo")} />
       {(block.eyebrow || block.title || block.body || keyPrefix) && (
@@ -117,7 +121,7 @@ const filmOrder = (id: string) => {
   </section>
 )}
 {block.type === "video" && (
-  <section class="section added" {...root}>
+  <section class="section added" {...box} {...root}>
     <div class="shell-narrow">
       <div class="section-heading">
         {(block.title || keyPrefix) && <h2 {...k("title")} hidden={!block.title}>{block.title}</h2>}
@@ -149,7 +153,7 @@ const filmOrder = (id: string) => {
   </section>
 )}
 {block.type === "cta" && (
-  <section class="cta-band added" {...root}>
+  <section class="cta-band added" {...box} {...root}>
     <div class="shell cta-grid">
       {(block.title || keyPrefix) && <h2 {...k("title")} hidden={!block.title}>{block.title}</h2>}
       <div>
@@ -317,7 +321,7 @@ const filmOrder = (id: string) => {
   </section>
 )}
 {block.type === "gallery" && (
-  <section class="section added" {...root}>
+  <section class="section added" {...box} {...root}>
     <div class="shell">
       {(block.title || keyPrefix) && <div class="section-heading center"><h2 {...k("title")} hidden={!block.title}>{block.title}</h2></div>}
       <ul class="row-gallery" {...listTags} {...set("across")} data-across={stripMarkers(block.across ?? "") || undefined}>
@@ -331,7 +335,7 @@ const filmOrder = (id: string) => {
   </section>
 )}
 {block.type === "slider" && (
-  <section class="section added" {...root}>
+  <section class="section added" {...box} {...root}>
     <div class="shell">
       {(block.title || keyPrefix) && <div class="section-heading center"><h2 {...k("title")} hidden={!block.title}>{block.title}</h2></div>}
       <div class="slider" data-slider {...set("direction show speed")} data-direction={stripMarkers(block.direction ?? "left")} data-show={stripMarkers(block.show ?? "1")} data-speed={stripMarkers(block.speed ?? "normal")}>

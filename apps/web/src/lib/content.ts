@@ -2,6 +2,7 @@ import type { z } from "astro/zod";
 import { markContent } from "../../editor/markers.mjs";
 import { hasMarks } from "../../editor/marks.mjs";
 import { countRows, withSpareRows } from "../../editor/rows.mjs";
+import { readSpot } from "../../editor/spot-line.mjs";
 import { contentSchemas, type ContentFile } from "./content-schema";
 
 // Loads every wording file in src/site-content and stops the build with a plain message when one is wrong.
@@ -22,7 +23,10 @@ const hidden: string[] = JSON.parse(jsonFiles["../site-content/hidden.json"] ?? 
 const sized: string[] = Object.keys(JSON.parse(jsonFiles["../site-content/text-sizes.json"] ?? '{"sizes":{}}').sizes ?? {});
 // Buttons and links the owner sent somewhere else (editor/links.mjs), by their words' key.
 const moved: string[] = Object.keys(JSON.parse(jsonFiles["../site-content/links.json"] ?? '{"links":{}}').links ?? {});
-const tagged = [...hidden, ...sized, ...moved];
+// What the owner's added parts were painted beside (editor/spots.mjs).
+const beside: string[] = Object.values((JSON.parse(jsonFiles["../site-content/layout.json"] ?? "{}") ?? {}) as Record<string, { added?: Record<string, { spot?: string }> } | null>)
+  .flatMap((page) => Object.values(page?.added ?? {}).flatMap((block) => readSpot(block.spot)?.key ?? []));
+const tagged = [...hidden, ...sized, ...moved, ...beside];
 
 /** How many rows each list in editor/row-lists.mjs really has; the edit copy's spare rows come after. */
 export const rowCounts: Record<string, number> = {};

@@ -55,9 +55,46 @@
 .slider-controls button { width: 44px; height: 44px; padding: 0; border: 1px solid currentColor; border-radius: 50%; background: transparent; color: inherit; font: 600 18px/1 var(--font-sans), sans-serif; cursor: pointer; }
 .slider-controls .slider-play, .slider[data-paused] .slider-controls .slider-stop { display: none; }
 .slider[data-paused] .slider-controls .slider-play { display: inline; }
+/* What the owner painted (28 Dec 2026): how much of the row it takes, at which side, and a picture's shape. */
+.added[data-share] { --share: 100; }
+.added[data-share="30"] { --share: 30; } .added[data-share="40"] { --share: 40; } .added[data-share="50"] { --share: 50; }
+.added[data-share="60"] { --share: 60; } .added[data-share="70"] { --share: 70; } .added[data-share="80"] { --share: 80; } .added[data-share="90"] { --share: 90; }
+.added[data-share] > :is(.shell, .shell-narrow) { width: calc(min(100%, 1360px) * var(--share) / 100); max-width: none; }
+.added[data-side="left"] > :is(.shell, .shell-narrow) { margin-inline: max(0px, (100% - 1360px) / 2) auto; }
+.added[data-side="right"] > :is(.shell, .shell-narrow) { margin-inline: auto max(0px, (100% - 1360px) / 2); }
+.added[data-side="left"] .cta-grid:not(:has(h2:not([hidden]))) { text-align: left; }
+.added[data-side="right"] .cta-grid:not(:has(h2:not([hidden]))) { text-align: right; }
+.added[data-shape="banner"] { --shape: 3 / 1; } .added[data-shape="wide"] { --shape: 16 / 9; } .added[data-shape="standard"] { --shape: 4 / 3; }
+.added[data-shape="square"] { --shape: 1 / 1; } .added[data-shape="tall"] { --shape: 3 / 4; }
+.added[data-shape] .added-photo img { aspect-ratio: var(--shape); max-height: none; }
+.added[data-shape] .slider-on .row-slider, .added[data-shape] .slider-on:is([data-direction="up"], [data-direction="down"])[data-show] .row-slider { width: 100%; max-height: none; aspect-ratio: var(--shape); }
+
+/* Inside a section, between two of its lines: the section has the room and the background already. */
+.added[data-in] { padding: 0; }
+.added[data-in]:not([data-background]) { background: none; }
+.added[data-in]:not([data-in="instead"]) { width: 100%; margin-block: calc(clamp(1.25rem, 2.4vw, 2.25rem) * var(--room, 1)); }
+.added[data-in][data-background] { padding: clamp(1.25rem, 3vw, 2.5rem); }
+.added[data-in] h2 { font-size: clamp(1.6rem, 2.6vw, 2.6rem); line-height: 1.1; }
+/* In place of a photo: the photo's own box, however the section draws it. */
+.added[data-in="instead"] { position: relative; width: 100%; height: 100%; min-height: 0; margin: 0; overflow: hidden; }
+.added[data-in="instead"] > :is(.shell, .shell-narrow), .added[data-in="instead"] :is(.slider, .added-photo) { width: 100%; height: 100%; max-width: none; margin: 0; }
+.added[data-in="instead"] .section-heading { display: none; }
+.added[data-in="instead"] .slider-on .row-slider, .added[data-in="instead"] .slider-on:is([data-direction="up"], [data-direction="down"])[data-show] .row-slider { width: 100%; height: 100%; max-height: none; }
+.added[data-in="instead"] .slider-on:not(.slider-one) .slider-controls { position: absolute; inset: auto 0 14px; margin: 0; }
+.added[data-in="instead"] .slider-controls button { border-color: transparent; background: rgb(255 255 255 / .86); color: #16211d; }
+
 @media (max-width: 700px) {
+  .added[data-share] > :is(.shell, .shell-narrow) { width: 100%; }
   .added .cta-grid, .added-photo:not([data-look="wide"]) { grid-template-columns: 1fr; }
   .added-photo[data-look="right"] img { order: 0; }
   .row-gallery:is([data-across="2"], [data-across="3"], [data-across="4"]) { grid-template-columns: repeat(2, 1fr); gap: 10px; }
   .slider-on:not([data-direction="up"], [data-direction="down"]) .row-slider { aspect-ratio: 4 / 3; }
 }
+
+/* The editing copy, before there is anything to show: where it will be (editor/bridge.js, fillAdded). */
+.added[data-stoin-empty] { display: grid; place-items: center; }
+.added[data-stoin-empty] > * { display: none; }
+.added[data-stoin-empty]::after { content: attr(data-stoin-empty); display: grid; place-items: center; width: calc(min(100%, 1360px) * var(--share, 100) / 100); min-height: 240px; padding: 1.5rem; border: 3px dashed #2563eb; border-radius: 14px; background: rgb(37 99 235 / .08); color: #1d4ed8; font: 600 17px/1.4 system-ui, sans-serif; text-align: center; }
+.added[data-stoin-empty][data-side="left"] { justify-items: start; }
+.added[data-stoin-empty][data-side="right"] { justify-items: end; }
+.added[data-stoin-empty][data-in="instead"]::after { width: 100%; height: 100%; }

@@ -121,5 +121,5 @@ export function startSliders(): void {
   const editing = document.documentElement.hasAttribute("data-edit");
   const all = () => document.querySelectorAll<HTMLElement>("[data-slider]").forEach((slider) => start(slider, editing));
   all();
-  if (editing) new MutationObserver(all).observe(document.querySelector("main") ?? document.body, { childList: true });
+  if (editing) new MutationObserver(all).observe(document.querySelector("main") ?? document.body, { childList: true, subtree: true });
 }

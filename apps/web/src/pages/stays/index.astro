@@ -25,7 +25,7 @@ const edit = import.meta.env.PUBLIC_EDIT_MODE === "1";
 
 <BaseLayout title={content["search-results"].stays.title} description={content["search-results"].stays.description} path="/stays">
 <div class="page-shell">
-<Sections page="stays" sections={["heading", "search", "homes", "guides"]}>
+<Sections page="stays" sections={["heading", "search", "homes", "guides"]} live={["search"]}>
 <Fragment slot="heading">
   <header class="page-heading"><p class="eyebrow">Three homes · one shore</p><h1>Stay somewhere unforgettable.</h1><p>Distinctive Wildwood homes for the trips that bring everyone together.</p></header>
 </Fragment>

@@ -3,6 +3,7 @@ import { iconNames } from "./icons";
 import { isDay } from "./last-day.mjs";
 import { motionEffects } from "./motion";
 import { videoEmbed } from "./video";
+import { SPOT } from "../../editor/spot-line.mjs";
 
 // The shape of every wording file in src/site-content. Keys and list lengths are locked here;
 // only the wording itself can change without a code change.
@@ -62,6 +63,16 @@ export const sliderShows = ["1", "2", "3"] as const;
 export const sliderSpeeds = ["slow", "normal", "fast"] as const;
 export const photoLooks = ["left", "right", "wide"] as const;
 export const galleryAcross = ["2", "3", "4"] as const;
+// How much of the row it takes, at which side, and a picture's shape: what the owner painted (28 Dec 2026).
+export const partShares = ["30", "40", "50", "60", "70", "80", "90"] as const;
+export const partSides = ["left", "center", "right"] as const;
+export const partShapes = ["banner", "wide", "standard", "square", "tall"] as const;
+const shareField = { name: "share", kind: "choice", label: "Width (percent)", choices: partShares, optional: true } as const;
+const sideField = { name: "side", kind: "choice", label: "Side", choices: partSides, optional: true } as const;
+const shapeField = { name: "shape", kind: "choice", label: "Shape", choices: partShapes, optional: true } as const;
+// The line or photo it sits beside or replaces (editor/spots.mjs); without one it stands between two sections.
+const spotField = { name: "spot", kind: "setting", optional: true } as const;
+const painted = { share: z.enum(partShares).optional(), side: z.enum(partSides).optional(), spot: z.string().regex(SPOT, "must name a line or photo of this page").optional() };
 // A section's background, by the names Stoin's editor uses (site_editor_kinds.BACKGROUNDS).
 export const sectionBackgrounds = ["plain", "soft", "main", "dark", "extra"] as const;
 
@@ -71,14 +82,14 @@ export const blockCatalog = [
   {
     type: "text",
     label: "Heading and text",
-    fields: [{ name: "eyebrow", kind: "text", optional: true }, { name: "title", kind: "text" }, { name: "body", kind: "text" }],
+    fields: [{ name: "eyebrow", kind: "text", optional: true }, { name: "title", kind: "text" }, { name: "body", kind: "text" }, shareField, sideField, spotField],
     sample: { type: "text", eyebrow: "New section", title: "A new heading", body: "Write what this section should say." },
   },
   {
     type: "photo",
     label: "Photo with text",
     // The words are optional since 27 Dec 2026: a picture can be just a picture.
-    fields: [{ name: "look", kind: "choice", label: "Where the picture is", choices: photoLooks, optional: true }, { name: "photo", kind: "photo" }, { name: "photoAlt", kind: "text" }, { name: "eyebrow", kind: "text", optional: true }, { name: "title", kind: "text", optional: true }, { name: "body", kind: "text", optional: true }],
+    fields: [{ name: "look", kind: "choice", label: "Where the picture is", choices: photoLooks, optional: true }, { name: "photo", kind: "photo" }, { name: "photoAlt", kind: "text" }, { name: "eyebrow", kind: "text", optional: true }, { name: "title", kind: "text", optional: true }, { name: "body", kind: "text", optional: true }, shareField, sideField, shapeField, spotField],
     sample: { type: "photo", photo: "/images/home/wildwoods-beach-summer.jpg", photoAlt: "Describe the photo", eyebrow: "New section", title: "A new heading", body: "Write what this section should say." },
   },
   {
@@ -90,14 +101,14 @@ export const blockCatalog = [
   {
     type: "video",
     label: "Video",
-    fields: [{ name: "video", kind: "video", optional: true }, { name: "title", kind: "text", optional: true }, { name: "body", kind: "text", optional: true }],
+    fields: [{ name: "video", kind: "video", optional: true }, { name: "title", kind: "text", optional: true }, { name: "body", kind: "text", optional: true }, shareField, sideField, spotField],
     sample: { type: "video", video: "", title: "A short video", body: "Say what the video shows." },
   },
   {
     type: "cta",
     label: "Call to action",
     // Just a button, or one with words beside it (27 Dec 2026).
-    fields: [{ name: "title", kind: "text", optional: true }, { name: "body", kind: "text", optional: true }, { name: "button", kind: "text" }, { name: "link", kind: "link", tel: true }],
+    fields: [{ name: "title", kind: "text", optional: true }, { name: "body", kind: "text", optional: true }, { name: "button", kind: "text" }, { name: "link", kind: "link", tel: true }, shareField, sideField, spotField],
     sample: { type: "cta", title: "Ready to talk?", body: "Tell people what happens next.", button: "Get in touch", link: "/#contact-info" },
   },
   {
@@ -253,7 +264,7 @@ export const blockCatalog = [
   {
     type: "gallery",
     label: "Photo gallery",
-    fields: [{ name: "title", kind: "text", optional: true }, { name: "across", kind: "choice", label: "Pictures across", choices: galleryAcross, optional: true }],
+    fields: [{ name: "title", kind: "text", optional: true }, { name: "across", kind: "choice", label: "Pictures across", choices: galleryAcross, optional: true }, shareField, sideField, spotField],
     items: {
       label: "Photo",
       min: 1,
@@ -279,8 +290,7 @@ export const blockCatalog = [
       { name: "title", kind: "text", optional: true },
       { name: "direction", kind: "choice", label: "Moves", choices: sliderDirections, optional: true },
       { name: "show", kind: "choice", label: "Pictures at once", choices: sliderShows, optional: true },
-      { name: "speed", kind: "choice", label: "Speed", choices: sliderSpeeds, optional: true },
-    ],
+      { name: "speed", kind: "choice", label: "Speed", choices: sliderSpeeds, optional: true }, shareField, sideField, shapeField, spotField],
     items: {
       label: "Photo",
       min: 1,
@@ -356,21 +366,21 @@ const rows = <Shape extends z.ZodRawShape>(shape: Shape, max: number) =>
   z.array(group({ id: rowId, ...shape })).min(1, "must keep at least one row").max(max, `must have up to ${max} rows`);
 
 const addedBlock = z.discriminatedUnion("type", [
-  group({ type: z.literal("text"), eyebrow: optionalText, title: text, body: text }),
-  group({ type: z.literal("photo"), look: z.enum(photoLooks).optional(), photo, photoAlt: text, eyebrow: optionalText, title: optionalText, body: optionalText }),
+  group({ type: z.literal("text"), ...painted, eyebrow: optionalText, title: text, body: text }),
+  group({ type: z.literal("photo"), ...painted, shape: z.enum(partShapes).optional(), look: z.enum(photoLooks).optional(), photo, photoAlt: text, eyebrow: optionalText, title: optionalText, body: optionalText }),
   group({ type: z.literal("quote"), quote: text, attribution: optionalText }),
-  group({ type: z.literal("cta"), title: optionalText, body: optionalText, button: text, link }),
+  group({ type: z.literal("cta"), ...painted, title: optionalText, body: optionalText, button: text, link }),
   group({ type: z.literal("contact"), title: text, body: optionalText, button: text, success: text, items: rows({ label: text, kind: z.enum(formFieldKinds), required: z.enum(["yes", "no"]), options: optionalText }, 20).optional() }),
   group({ type: z.literal("booking"), title: text, body: optionalText, button: text, link }),
-  group({ type: z.literal("video"), video, title: optionalText, body: optionalText }),
+  group({ type: z.literal("video"), ...painted, video, title: optionalText, body: optionalText }),
   group({ type: z.literal("map"), title: text, address: text, body: optionalText, button: text }),
   group({ type: z.literal("icons"), title: optionalText, body: optionalText, items: rows({ icon, title: text, body: optionalText }, 12) }),
   group({ type: z.literal("steps"), title: text, body: optionalText, items: rows({ title: text, body: optionalText }, 12) }),
   group({ type: z.literal("checklist"), title: text, body: optionalText, items: rows({ text }, 16) }),
   group({ type: z.literal("faq"), title: text, items: rows({ question: text, answer: text }, 20) }),
   group({ type: z.literal("cards"), title: optionalText, body: optionalText, items: rows({ photo, photoAlt: text, title: text, body: optionalText, link: link.optional() }, 9) }),
-  group({ type: z.literal("gallery"), title: optionalText, across: z.enum(galleryAcross).optional(), items: rows({ photo, photoAlt: text }, 16) }),
-  group({ type: z.literal("slider"), title: optionalText, direction: z.enum(sliderDirections).optional(), show: z.enum(sliderShows).optional(), speed: z.enum(sliderSpeeds).optional(), items: rows({ photo, photoAlt: text }, 16) }),
+  group({ type: z.literal("gallery"), ...painted, title: optionalText, across: z.enum(galleryAcross).optional(), items: rows({ photo, photoAlt: text }, 16) }),
+  group({ type: z.literal("slider"), ...painted, shape: z.enum(partShapes).optional(), title: optionalText, direction: z.enum(sliderDirections).optional(), show: z.enum(sliderShows).optional(), speed: z.enum(sliderSpeeds).optional(), items: rows({ photo, photoAlt: text }, 16) }),
   group({ type: z.literal("team"), title: text, items: rows({ photo, photoAlt: text, name: text, role: optionalText, body: optionalText }, 12) }),
   group({
     type: z.literal("story"),

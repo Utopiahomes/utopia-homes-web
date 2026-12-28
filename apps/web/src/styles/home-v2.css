@@ -109,3 +109,9 @@
   .home-beach-hero,.home-beach-belief { min-height: 80svh; }
   .home-beach-image { transform: none; }
 }
+
+/* A very short screen (a phone on its side, the phone editor): the opening is as tall as its words, which
+   otherwise ran over the next section. */
+@media (max-height: 640px) {
+  .home-beach-opening { height: auto; }
+}

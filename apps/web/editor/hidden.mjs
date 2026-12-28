@@ -5,6 +5,7 @@ import { fileURLToPath } from "node:url";
 import { movedLinks, pointTag } from "./links.mjs";
 import { hasMarkers, splitMarked, stripMarkers } from "./markers.mjs";
 import { hasMarks, marksHtml, plainWords } from "./marks.mjs";
+import { putInPlace, spotKeys } from "./spots.mjs";
 import { sha256 } from "./transform-html.mjs";
 
 // Taking any line or photo off a page, and putting it back (decision D16, 2026-12-23).
@@ -156,11 +157,12 @@ const hasPicture = (node) => (media.has(node.name) && node.name !== "svg") || (n
 
 /** One page without the hidden lines and photos. `hashes` maps changed inline scripts' old hashes. */
 export function cutHidden(html, keys, sizes = {}, links = {}) {
-  if (!hasMarkers(html) && !html.includes("data-stoin-sized")) return { html, hashes: new Map(), cut: new Set() };
+  if (!hasMarkers(html) && !html.includes("data-stoin-sized") && !html.includes("<stoin-in")) return { html, hashes: new Map(), cut: new Set() };
   const wanted = new Set(keys);
   const hashes = new Map();
-  const cut = new Set();
   const root = parse(html);
+  // What the owner painted beside a line goes there first, while every line still says which one it is.
+  const cut = putInPlace(root);
   const emptied = [];
   const walk = (node) => {
     if (node.text !== undefined) {
@@ -271,7 +273,7 @@ export async function finishPublicBuild(dist, keys = hiddenKeys(), sizes = textS
   for (const file of await filesIn(dist)) {
     if (![".html", ".js", ".json", ".txt", ".xml", ".css", ".svg", ".webmanifest"].includes(extname(file))) continue;
     const original = await readFile(file, "utf8");
-    if (!hasMarkers(original) && !original.includes("data-stoin-sized")) continue;
+    if (!hasMarkers(original) && !original.includes("data-stoin-sized") && !original.includes("<stoin-in")) continue;
     let next = plain(original);
     if (extname(file) === ".html") {
       const page = cutHidden(original, keys, sizes, links);
@@ -291,9 +293,9 @@ export function stoinHidden() {
     name: "stoin-hidden",
     hooks: {
       "astro:build:done": async ({ dir, logger }) => {
-        const keys = [...new Set([...hiddenKeys(), ...Object.keys(textSizes()), ...Object.keys(movedLinks())])];
+        const keys = [...new Set([...hiddenKeys(), ...Object.keys(textSizes()), ...Object.keys(movedLinks()), ...spotKeys()])];
         const cut = await finishPublicBuild(fileURLToPath(dir));
-        logger.info(`${cut.size} of ${keys.length} hidden or resized parts were found on the pages.`);
+        logger.info(`${cut.size} of ${keys.length} hidden, resized or placed parts were found on the pages.`);
         // On a page or section that isn't shown, or a template that drops the mark before drawing.
         const left = keys.filter((key) => !cut.has(key));
         if (left.length) logger.warn(`Not drawn on any page, so nothing to change: ${left.join(", ")}`);
