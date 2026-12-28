@@ -1,4 +1,49 @@
 {
+  "home": {
+    "order": [
+      "opening",
+      "featured",
+      "areas",
+      "gathering",
+      "pathways"
+    ],
+    "hidden": [
+      "gathering",
+      "pathways"
+    ],
+    "added": {
+      "areas": {
+        "type": "slider",
+        "direction": "left",
+        "show": "1",
+        "speed": "normal",
+        "items": [
+          {
+            "id": "r7001",
+            "photo": "/images/central-ave/29.webp",
+            "photoAlt": "Oversized sectional anchoring the main living room",
+            "title": "Built for getting people together.",
+            "body": "The house is part of the trip"
+          },
+          {
+            "id": "r7002",
+            "photo": "/images/buttercup/01.webp",
+            "photoAlt": "Front exterior and welcoming entrance of Buttercup Beauty",
+            "title": "Own a vacation home?",
+            "body": "We can make it work harder without making it another job.",
+            "link": "/list-your-home"
+          },
+          {
+            "id": "r7003",
+            "photo": "/images/shamrock/gallery/11.webp",
+            "photoAlt": "Upper hallway connecting The Shamrock’s distinctive rooms",
+            "title": "Homes with character perform differently.",
+            "link": "/design"
+          }
+        ]
+      }
+    }
+  },
   "about": {
     "order": [
       "hero",
