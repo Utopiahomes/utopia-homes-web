@@ -21,9 +21,11 @@ interface Props {
   repeats?: boolean;
   // Sections the browser draws again from its own copy (client:load): nothing can be put inside them.
   live?: string[];
+  // Sections that come in without moving unless the owner picks an effect.
+  still?: string[];
 }
 
-const { page, sections, repeats = false, live = [] } = Astro.props;
+const { page, sections, repeats = false, live = [], still = [] } = Astro.props;
 const edit = import.meta.env.PUBLIC_EDIT_MODE === "1";
 const saved = content.layout[page];
 const added: Record<string, AddedBlock> = saved?.added ?? {};
@@ -56,7 +58,7 @@ for (const id of sections) if (edit || !hidden.has(id) || lent.has(id)) html[id]
 
 // How each section comes into view (lib/motion.ts): the owner's choice, or the section's default.
 const chosenMotion: Record<string, Motion> = saved?.motion ?? {};
-const writtenMotion: Record<string, Motion> = Object.fromEntries(sections.map((id) => [id, defaultMotion(html[id] ?? "")]));
+const writtenMotion: Record<string, Motion> = Object.fromEntries(sections.map((id) => [id, still.includes(id) ? "none" : defaultMotion(html[id] ?? "")]));
 // A story plays its own entrances (each scene's words as it arrives), so it starts "As designed".
 const motionOf = (id: string): Motion => chosenMotion[id] ?? writtenMotion[id] ?? (added[id]?.type === "story" || added[id]?.type === "film" ? "designed" : "rise");
 

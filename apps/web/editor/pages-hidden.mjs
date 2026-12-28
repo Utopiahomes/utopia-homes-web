@@ -34,7 +34,7 @@ export function hiddenPages(path = listsPath) {
 
 /** What the editor's manifest says about the list. */
 export const hiddenPagesMeta = () =>
-  JSON.stringify({ list: "pages-hidden", label: "Pages hidden from visitors: a page put in this list is hidden, taken out it shows again", min: 0, max: hideable.length, choices: hideable.map(({ id, title }) => ({ id, title })) });
+  JSON.stringify({ list: "pages-hidden", label: "Pages hidden from visitors: a page put in this list is hidden, taken out it shows again", min: 0, max: hideable.length, choices: hideable.map(({ id, title, path }) => ({ id, title, href: path })) });
 
 /** Whether an address is a hidden page or a page under it. */
 export const isHidden = (address, paths) => {

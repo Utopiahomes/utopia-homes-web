@@ -234,6 +234,7 @@ export async function finishEditBuild(dist) {
   const layouts = [];
   const lists = new Map();
   const linkTargets = new Set();
+  const called = new Map();
   const photoSpots = new Map();
   const goes = new Map();
   const moved = movedLinks();
@@ -302,13 +303,23 @@ export async function finishEditBuild(dist) {
 
     if (!redirect) {
       const title = decodeEntities(html.match(/<title>([\s\S]*?)<\/title>/)?.[1] ?? path);
-      pages.push({ path, title: title.endsWith(` | ${siteName}`) ? title.slice(0, -` | ${siteName}`.length) : title });
+      // The site's own pages this one links to, the menu's links left out: All pages in the editor says whether
+      // anything else still leads to a page taken out of the menu (28 Dec 2026).
+      const body = html.replace(/<header\b[^>]*site-header[\s\S]*?<\/header>|<template\b[\s\S]*?<\/template>/g, "");
+      const links = [...new Set([...body.matchAll(/<a\b[^>]*\shref="(\/[^"?#]*)/g)].map((match) => (match[1].length > 1 ? match[1].replace(/\/$/, "") : match[1])))].filter((to) => to !== path);
+      pages.push({ path, title: title.endsWith(` | ${siteName}`) ? title.slice(0, -` | ${siteName}`.length) : title, links });
+      // What the footer calls each page: a short name for one with no menu name of its own.
+      for (const [, to, words] of (html.match(/<footer\b[\s\S]*?<\/footer>/)?.[0] ?? "").matchAll(/<a\b[^>]*\shref="(\/[^"?#]+)"[^>]*>([\s\S]*?)<\/a>/g)) {
+        const name = decodeEntities(words.replace(/<[^>]+>/g, "")).replace(/\s+/g, " ").trim();
+        if (name && !called.has(to)) called.set(to, name);
+      }
     }
   }
 
   await writeFile(join(dist, "robots.txt"), "User-agent: *\nDisallow: /\n");
 
   const pageOrder = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
+  for (const page of pages) if (called.has(page.path)) page.name = called.get(page.path);
   pages.sort((a, b) => pageOrder(a.path, b.path));
   for (const [key, src] of blocks) {
     const item = await blockItem(key, src, sources);

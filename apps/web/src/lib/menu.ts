@@ -58,11 +58,12 @@ export function menuLinks(list: MenuList) {
 }
 
 /** What the editor's manifest says about the list. Every page is a choice (removed ones too), so a
- * saved list always holds known ids. */
+ * saved list always holds known ids. "href" and "name" (the wording its name comes from) are for the
+ * editor's All pages view, which draws the menu from them (Ray, 2026-12-28). */
 export function menuMeta(list: MenuList, label: string) {
   const choices = [
-    ...[...fixed, ...owned].map(({ id, title }) => ({ id, title })),
-    ...others.map(({ id, title, ready }) => ({ id, title: ready ? title : "A new link", ...(ready ? {} : { spare: true }) })),
+    ...[...fixed, ...owned].map(({ id, title, href }) => ({ id, title, href, name: menuNameKey(id) })),
+    ...others.map(({ id, title, ready }) => ({ id, title: ready ? title : "A new link", name: menuNameKey(id), ...(ready ? {} : { spare: true }) })),
   ];
   return editMode
     ? JSON.stringify({ list, label, min: list === "menu" ? 1 : 0, max: choices.length, choices, ...(others.length ? { rows: "navigation.other" } : {}) })

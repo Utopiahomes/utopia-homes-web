@@ -5,6 +5,7 @@ import { content as words } from "../lib/content";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import { UtopiaDesignPage } from "@/components/design/UtopiaDesignPage";
 import { DesignPageFromAddress } from "../components/pages/DesignAudience";
+import Sections from "../components/Sections.astro";
 import { cms } from "@/lib/cms";
 
 const content = await cms.getDesignPage();
@@ -17,5 +18,11 @@ const edit = import.meta.env.PUBLIC_EDIT_MODE === "1";
   path="/design"
   image={{ src: "/images/shamrock/gallery/20.webp", alt: "Finished open-plan living and dining room at The Shamrock" }}
 >
-  {edit ? <UtopiaDesignPage content={content} initialAudience="rental" explicitAudience={false} /> : <DesignPageFromAddress content={content} client:load />}
+  {/* The written page stays one part, since the browser draws it again for ?audience=. Sections the owner adds, or
+      moves here from another page, go under it: until 28 Dec 2026 this page could take none. */}
+  <Sections page="design" sections={["page"]} live={["page"]} still={["page"]}>
+    <Fragment slot="page">
+      {edit ? <UtopiaDesignPage content={content} initialAudience="rental" explicitAudience={false} /> : <DesignPageFromAddress content={content} client:load />}
+    </Fragment>
+  </Sections>
 </BaseLayout>
