@@ -1,10 +1,12 @@
-.home-beach-opening { position: relative; height: 190svh; background: var(--deep); color: var(--white); }
+.home-beach-opening { position: relative; height: 150svh; background: var(--deep); color: var(--white); }
 .home-beach-sticky { position: sticky; top: 0; height: 100svh; overflow: hidden; }
 .home-beach-media { position: relative; height: 100%; }
 .home-beach-image { object-position: center center; transform: scale(1.04); }
 .home-beach-wash { position: absolute; inset: 0; background: linear-gradient(180deg,rgba(5,25,21,.16),rgba(5,25,21,.12) 45%,rgba(5,25,21,.7)),linear-gradient(90deg,rgba(5,25,21,.5),transparent 65%); }
 .home-beach-scenes { position: relative; z-index: 2; margin-top: -100svh; }
 .home-beach-hero,.home-beach-belief { min-height: 100svh; padding: clamp(3rem,7vw,7rem) clamp(1.25rem,7vw,8rem); }
+/* The "We own vacation homes." words had a whole screen to themselves: less empty space above and below (28 Dec 2026). */
+.home-beach-belief { min-height: 50svh; padding-block: clamp(2rem,4vw,4rem); }
 .home-beach-hero { display: flex; flex-direction: column; justify-content: flex-end; padding-bottom: clamp(4rem,8vw,8rem); }
 .home-beach-hero > p { margin-bottom: 1rem; font-size: .68rem; font-weight: 800; letter-spacing: .28em; text-transform: uppercase; }
 .home-beach-hero h1 { max-width: 1050px; margin: 0; color: var(--white); font-size: clamp(4.6rem,10.5vw,11rem); }
@@ -78,13 +80,14 @@
 }
 
 @media(max-width:620px){
-  .home-beach-opening { height: 175svh; }
+  .home-beach-opening { height: 150svh; }
   .home-beach-image { object-position: 43% center; }
   /* The synth's box sits at the top right and covered the local time on phones up to 780 px high (27 Dec 2026). The
      short name goes first: it fits beside the box, and the time comes below it. */
   .home-beach-hero > p { order: -2; }
   .home-beach-hero > .shore-now { order: -1; }
-  .home-beach-hero,.home-beach-belief { min-height: 92svh; }
+  .home-beach-hero { min-height: 92svh; }
+  .home-beach-belief { min-height: 45svh; }
   .home-beach-hero h1 { font-size: clamp(4rem,21vw,6.3rem); }
   .home-beach-belief h2 { font-size: clamp(2.9rem,14vw,4.5rem); }
   .home-scroll-cue { display: none; }
@@ -106,7 +109,8 @@
   .home-beach-opening { height: auto; }
   .home-beach-sticky { position: absolute; inset: 0; height: auto; }
   .home-beach-scenes { margin-top: 0; }
-  .home-beach-hero,.home-beach-belief { min-height: 80svh; }
+  .home-beach-hero { min-height: 80svh; }
+  .home-beach-belief { min-height: 40svh; }
   .home-beach-image { transform: none; }
 }
 
