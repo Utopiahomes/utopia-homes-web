@@ -537,6 +537,13 @@
       if (src && image.getAttribute("src") !== src) image.setAttribute("src", src);
       image.setAttribute("alt", typeof values.photoAlt === "string" ? values.photoAlt : "");
     });
+    row.querySelectorAll("[data-stoin-video]").forEach(function (box) {
+      box.setAttribute("data-stoin-video", rowPrefix + "video");
+      if (values.video) showVideo(box, values.video, values.title || "Video");
+    });
+    row.querySelectorAll("[data-stoin-when]").forEach(function (part) {
+      part.hidden = !part.getAttribute("data-stoin-when").split(" ").some(function (field) { return typeof values[field] === "string" && values[field]; });
+    });
     row.querySelectorAll("[data-stoin-set]").forEach(function (element) { applySet(element, values); });
     if (row.classList.contains("stoin-field")) fillField(row, values);
     row.querySelectorAll("a[data-stoin-link]").forEach(function (link) {
@@ -669,6 +676,7 @@
       if (typeof block.link === "string" && md.safeHref(block.link)) link.setAttribute("href", block.link);
     });
     section.querySelectorAll("[data-stoin-video]").forEach(function (box) {
+      if (insideRows(box)) return;
       var field = box.getAttribute("data-stoin-video").split(".").pop();
       box.setAttribute("data-stoin-video", prefix + field);
       showVideo(box, typeof block[field] === "string" ? block[field] : "", block.title || "Video");
@@ -785,6 +793,7 @@
     labelSize: ["data-label-size", NUMBER, [["--look-label-size", "$px"]]],
     photoWidth: ["data-photo-width", NUMBER, [["--photo-share", "$%"]]],
     photoSide: ["data-photo-side", /^other$/],
+    slider: ["data-slider-look", /^(?:left|right|up|down) [123] (?:slow|normal|fast|still)$/],
   };
   function applyLooks(section, id, plan) {
     Object.keys(LOOKS).forEach(function (look) {

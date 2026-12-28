@@ -44,7 +44,7 @@ const edit = import.meta.env.PUBLIC_EDIT_MODE === "1";
   <section class="guide-section guide-section-cream" aria-labelledby="guide-fit-title">
     <p class="eyebrow">Find your fit</p>
     <h2 id="guide-fit-title">{guide.fitHeading}</h2>
-    <div class="guide-fit-grid">
+    <div class="guide-fit-grid" data-slides>
       {fits.map(({ fit, home }) => <article class="guide-fit">
         <div class="guide-fit-image"><img class="next-fill" src={home.heroImage.src} alt={home.heroImage.alt} sizes="(max-width: 800px) 100vw, 33vw" loading="lazy" decoding="async" /></div>
         <p class="eyebrow">{home.name} · {home.city}</p>

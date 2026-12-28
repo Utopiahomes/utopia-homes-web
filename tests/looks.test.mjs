@@ -42,3 +42,15 @@ test("each setting of an added section that its page reads is kept in step in th
   }
   assert.ok(bridge.includes("[data-stoin-set]") && bridge.includes('message.type === "where"'));
 });
+
+// "Have those three sections be one slider, which would include the text" (28 Dec 2026). A list the editor offers to
+// slide must be one the script and the styles move, and its section must be the list's parent: the arrows go beside it.
+test("a list of cards that can slide is marked, offered, moved and styled", async () => {
+  const [looks, slider, css, schema, section, home, stays] = await Promise.all([read("lib/looks.ts"), read("lib/slider.ts"), read("styles/added.css"), read("lib/content-schema.ts"), read("components/AddedSection.astro"), read("pages/index.astro"), read("pages/stays/index.astro")]);
+  assert.match(home, /class="home-featured-grid" data-slides>/);
+  assert.match(stays, /<div><div class="property-grid" data-slides>/);
+  assert.ok(looks.includes("data-slides") && slider.includes('"[data-slides]"') && css.includes("[data-slider-look] [data-slides]"));
+  const kinds = [...schema.matchAll(/type: "(\w+)",\r?\n    slides: true/g)].map(([, type]) => type).sort();
+  assert.deepEqual(kinds, ["cards", "gallery", "reviews", "team"]);
+  assert.equal(section.match(/<ul class="row-\w+" data-slides/g).length, kinds.length);
+});

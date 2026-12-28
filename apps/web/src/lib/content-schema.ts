@@ -60,7 +60,10 @@ const questions = ownRows(group({ question: text, answer: text }));
 // The Slider's, the picture's and the gallery's settings (27 Dec 2026, the editor's ten words).
 export const sliderDirections = ["left", "right", "up", "down"] as const;
 export const sliderShows = ["1", "2", "3"] as const;
-export const sliderSpeeds = ["slow", "normal", "fast"] as const;
+// "still" moves only when someone presses an arrow or swipes.
+export const sliderSpeeds = ["slow", "normal", "fast", "still"] as const;
+// A section's own cards shown one after the other instead of side by side (lib/slider.ts, layout.json "slider").
+const SLIDER_LOOK = /^(?:left|right|up|down) [123] (?:slow|normal|fast|still)$/;
 export const photoLooks = ["left", "right", "wide"] as const;
 export const galleryAcross = ["2", "3", "4"] as const;
 // How much of the row it takes, at which side, and a picture's shape: what the owner painted (28 Dec 2026).
@@ -243,13 +246,14 @@ export const blockCatalog = [
   },
   {
     type: "cards",
+    slides: true,
     label: "Cards with photos",
     fields: [{ name: "title", kind: "text", optional: true }, { name: "body", kind: "text", optional: true }, shareField, sideField, spotField],
     items: {
       label: "Card",
       min: 1,
       max: 9,
-      fields: [{ name: "photo", kind: "photo" }, { name: "photoAlt", kind: "text" }, { name: "title", kind: "text" }, { name: "body", kind: "text", optional: true }, { name: "link", kind: "link", tel: true, optional: true }],
+      fields: [{ name: "photo", kind: "photo" }, { name: "photoAlt", kind: "text" }, { name: "title", kind: "text" }, { name: "body", kind: "text", optional: true }, { name: "link", kind: "link", tel: true, optional: true, asked: true }],
       sample: { photo: "/images/home/wildwoods-beach-summer.jpg", photoAlt: "Describe the photo", title: "A new card", body: "Say what this card is about." },
     },
     sample: {
@@ -264,6 +268,7 @@ export const blockCatalog = [
   },
   {
     type: "gallery",
+    slides: true,
     label: "Photo gallery",
     fields: [{ name: "title", kind: "text", optional: true }, { name: "across", kind: "choice", label: "Pictures across", choices: galleryAcross, optional: true }, shareField, sideField, spotField],
     items: {
@@ -283,7 +288,8 @@ export const blockCatalog = [
       ],
     },
   },
-  // Pictures that move by themselves (lib/slider.ts, 27 Dec 2026).
+  // Slides that move by themselves (lib/slider.ts, 27 Dec 2026). Each has any of a photo, a video, words and a
+  // link (28 Dec 2026): Ray asked for his homes in a slider "which would include the text", and it held only photos.
   {
     type: "slider",
     label: "Slider",
@@ -293,10 +299,10 @@ export const blockCatalog = [
       { name: "show", kind: "choice", label: "Pictures at once", choices: sliderShows, optional: true },
       { name: "speed", kind: "choice", label: "Speed", choices: sliderSpeeds, optional: true }, shareField, sideField, shapeField, spotField],
     items: {
-      label: "Photo",
+      label: "Slide",
       min: 1,
       max: 16,
-      fields: [{ name: "photo", kind: "photo" }, { name: "photoAlt", kind: "text" }],
+      fields: [{ name: "photo", kind: "photo", optional: true }, { name: "photoAlt", kind: "text", optional: true }, { name: "title", kind: "text", optional: true }, { name: "body", kind: "text", optional: true }, { name: "video", kind: "video", optional: true, asked: true }, { name: "link", kind: "link", tel: true, optional: true, asked: true }],
       sample: { photo: "/images/home/wildwoods-beach-summer.jpg", photoAlt: "Describe the photo" },
     },
     sample: {
@@ -343,6 +349,7 @@ export const blockCatalog = [
   },
   {
     type: "team",
+    slides: true,
     label: "Team",
     fields: [{ name: "title", kind: "text", optional: true }, shareField, sideField, spotField],
     items: {
@@ -362,6 +369,7 @@ export const blockCatalog = [
   // editor asks about before a Publish: nobody's words are made up for them.
   {
     type: "reviews",
+    slides: true,
     label: "Reviews",
     fields: [{ name: "title", kind: "text", optional: true }, shareField, sideField, spotField],
     items: {
@@ -400,7 +408,7 @@ const addedBlock = z.discriminatedUnion("type", [
   group({ type: z.literal("faq"), ...painted, title: optionalText, items: rows({ question: text, answer: text }, 20) }),
   group({ type: z.literal("cards"), ...painted, title: optionalText, body: optionalText, items: rows({ photo, photoAlt: text, title: text, body: optionalText, link: link.optional() }, 9) }),
   group({ type: z.literal("gallery"), ...painted, title: optionalText, across: z.enum(galleryAcross).optional(), items: rows({ photo, photoAlt: text }, 16) }),
-  group({ type: z.literal("slider"), ...painted, shape: z.enum(partShapes).optional(), title: optionalText, direction: z.enum(sliderDirections).optional(), show: z.enum(sliderShows).optional(), speed: z.enum(sliderSpeeds).optional(), items: rows({ photo, photoAlt: text }, 16) }),
+  group({ type: z.literal("slider"), ...painted, shape: z.enum(partShapes).optional(), title: optionalText, direction: z.enum(sliderDirections).optional(), show: z.enum(sliderShows).optional(), speed: z.enum(sliderSpeeds).optional(), items: rows({ photo: photo.optional(), photoAlt: optionalText, title: optionalText, body: optionalText, video, link: link.optional() }, 16) }),
   group({ type: z.literal("reviews"), ...painted, title: optionalText, items: rows({ quote: text, name: text, from: optionalText, stars: z.enum(reviewStars).optional() }, 12) }),
   group({ type: z.literal("team"), ...painted, title: optionalText, items: rows({ photo, photoAlt: text, name: text, role: optionalText, body: optionalText }, 12) }),
   group({
@@ -429,6 +437,7 @@ const pageLayout = group({
   // owner's choice never breaks the build (2026-12-12: Dan's photo width stopped every SRP
   // publish). This site doesn't draw them yet.
   align: z.record(sectionId, z.enum(["left", "center", "right"])).optional(),
+  slider: z.record(sectionId, z.string().regex(SLIDER_LOOK, "must be like \"left 1 slow\"")).optional(),
   column: z.record(sectionId, z.enum(["left", "right"])).optional(),
   headingColor: z.record(sectionId, z.string().regex(/^#[0-9a-f]{6}$/i)).optional(),
   wordsColor: z.record(sectionId, z.string().regex(/^#[0-9a-f]{6}$/i)).optional(),

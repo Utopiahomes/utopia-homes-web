@@ -37,6 +37,8 @@ const set = (names: string) => (keyPrefix ? { "data-stoin-set": names } : {});
 const painted = block as { share?: string; side?: string; shape?: string };
 const plainOf = (value?: string) => stripMarkers(value ?? "") || undefined;
 const box = { ...(keyPrefix ? { "data-stoin-set": "share side shape" } : {}), "data-share": plainOf(painted.share), "data-side": plainOf(painted.side), "data-shape": plainOf(painted.shape) };
+// Shown only while one of these fields has something (editor/bridge.js, fillRow).
+const when = (fields: string) => (keyPrefix ? { "data-stoin-when": fields } : {});
 const rl = (field: string) => (keyPrefix ? { "data-stoin-link": field } : {});
 // A contact form's fields: the owner's, or the four every form had before custom fields.
 type FormRow = { id: string; label?: string; kind?: string; required?: string; options?: string };
@@ -63,7 +65,7 @@ const nextTone = (index: number) => {
   const next = storyRows[index + 1];
   return next && next !== storyBlank ? pick(next.tone, storyTones, "dark") : "page";
 };
-const blank: Row = { id: "ROW", icon: "star", title: "", body: "", text: "", question: "", answer: "", photo: "/images/home/wildwoods-beach-summer.jpg", photoAlt: "", name: "", role: "", link: "", quote: "", from: "" };
+const blank: Row = { id: "ROW", icon: "star", title: "", body: "", text: "", question: "", answer: "", photo: "/images/home/wildwoods-beach-summer.jpg", photoAlt: "", name: "", role: "", link: "", quote: "", from: "", video: "" };
 // A Cal.com booking page shows inline; any other booking link is a button (2026-11-27).
 const bookingFrame = (link: string) => {
   const plain = stripMarkers(link);
@@ -306,7 +308,7 @@ const filmOrder = (id: string) => {
           <p {...k("body")} hidden={!block.body}>{block.body}</p>
         </div>
       )}
-      <ul class="row-cards" {...listTags}>
+      <ul class="row-cards" data-slides {...listTags}>
         {[...rowList, ...(keyPrefix ? [blank] : [])].map((row) => (
           <li {...rowTag(row.id)} data-stoin-template={row === blank ? "" : undefined} hidden={row === blank}>
             <img src={row.photo} alt={row.photoAlt ?? ""} width="900" height="600" loading="lazy" {...rp(row.id, "photo")} />
@@ -325,7 +327,7 @@ const filmOrder = (id: string) => {
   <section class="section added" {...box} {...root}>
     <div class="shell">
       {(block.title || keyPrefix) && <div class="section-heading center"><h2 {...k("title")} hidden={!block.title}>{block.title}</h2></div>}
-      <ul class="row-gallery" {...listTags} {...set("across")} data-across={stripMarkers(block.across ?? "") || undefined}>
+      <ul class="row-gallery" data-slides {...listTags} {...set("across")} data-across={stripMarkers(block.across ?? "") || undefined}>
         {[...rowList, ...(keyPrefix ? [blank] : [])].map((row) => (
           <li {...rowTag(row.id)} data-stoin-template={row === blank ? "" : undefined} hidden={row === blank}>
             <img src={row.photo} alt={row.photoAlt ?? ""} width="1200" height="800" loading="lazy" {...rp(row.id, "photo")} />
@@ -341,16 +343,29 @@ const filmOrder = (id: string) => {
       {(block.title || keyPrefix) && <div class="section-heading center"><h2 {...k("title")} hidden={!block.title}>{block.title}</h2></div>}
       <div class="slider" data-slider {...set("direction show speed")} data-direction={stripMarkers(block.direction ?? "left")} data-show={stripMarkers(block.show ?? "1")} data-speed={stripMarkers(block.speed ?? "normal")}>
         <ul class="row-slider" {...listTags}>
-          {[...rowList, ...(keyPrefix ? [blank] : [])].map((row) => (
+          {/* Each slide has any of a photo, a video and words; one with nothing in it isn't drawn. */}
+          {[...rowList.filter((row) => keyPrefix || row.photo || row.video || row.title || row.body), ...(keyPrefix ? [blank] : [])].map((row) => (
             <li {...rowTag(row.id)} data-stoin-template={row === blank ? "" : undefined} hidden={row === blank}>
-              <img src={row.photo} alt={row.photoAlt ?? ""} width="1600" height="1000" loading="lazy" {...rp(row.id, "photo")} />
+              {(row.photo || keyPrefix) && <img src={row.photo} alt={row.photoAlt ?? ""} width="1600" height="1000" loading="lazy" hidden={!row.photo} {...when("photo")} {...rp(row.id, "photo")} />}
+              {(row.video || keyPrefix) && (
+                <div class="video-frame" hidden={!row.video} {...when("video")} {...(keyPrefix ? { "data-stoin-video": `${keyPrefix}.items.${row.id}.video` } : {})}>
+                  {videoEmbed(row.video) && <iframe src={videoEmbed(row.video)} title={row.title || "Video"} loading="lazy" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>}
+                </div>
+              )}
+              {(row.title || row.body || row.link || keyPrefix) && (
+                <div class="slide-words" hidden={!(row.title || row.body || row.link)} {...when("title body link")}>
+                  <h3 {...rk(row.id, "title")} hidden={!row.title}>{row.title}</h3>
+                  <p {...rk(row.id, "body")} hidden={!row.body}>{row.body}</p>
+                  {(row.link || keyPrefix) && <a class="text-link" href={row.link || "#"} hidden={!row.link} {...rl("link")}>Learn more<span class="sr-only">: {row.title}</span></a>}
+                </div>
+              )}
             </li>
           ))}
         </ul>
         <div class="slider-controls">
-          <button type="button" data-slider-back aria-label="The picture before">‹</button>
-          <button type="button" data-slider-pause aria-label="Pause the pictures"><span class="slider-stop" aria-hidden="true">❚❚</span><span class="slider-play" aria-hidden="true">▶</span></button>
-          <button type="button" data-slider-next aria-label="The next picture">›</button>
+          <button type="button" data-slider-back aria-label="The slide before">‹</button>
+          <button type="button" data-slider-pause aria-label="Pause the slides"><span class="slider-stop" aria-hidden="true">❚❚</span><span class="slider-play" aria-hidden="true">▶</span></button>
+          <button type="button" data-slider-next aria-label="The next slide">›</button><span class="slider-at" data-slider-at></span>
         </div>
       </div>
     </div>
@@ -391,7 +406,7 @@ const filmOrder = (id: string) => {
   <section class="section added" {...box} {...root}>
     <div class="shell">
       {(block.title || keyPrefix) && <div class="section-heading center"><h2 {...k("title")} hidden={!block.title}>{block.title}</h2></div>}
-      <ul class="row-reviews" {...listTags}>
+      <ul class="row-reviews" data-slides {...listTags}>
         {[...rowList, ...(keyPrefix ? [blank] : [])].map((row) => (
           <li {...rowTag(row.id)} data-stoin-template={row === blank ? "" : undefined} hidden={row === blank}>
             {(row.stars || keyPrefix) && <p class="row-stars" {...set("stars")} data-stars={plainOf(row.stars)}><span class="sr-only">{row.stars ? `${plainOf(row.stars)} out of 5 stars` : ""}</span></p>}
@@ -407,7 +422,7 @@ const filmOrder = (id: string) => {
   <section class="section added" {...box} {...root}>
     <div class="shell">
       {(block.title || keyPrefix) && <div class="section-heading center"><h2 {...k("title")} hidden={!block.title}>{block.title}</h2></div>}
-      <ul class="row-team" {...listTags}>
+      <ul class="row-team" data-slides {...listTags}>
         {[...rowList, ...(keyPrefix ? [blank] : [])].map((row) => (
           <li {...rowTag(row.id)} data-stoin-template={row === blank ? "" : undefined} hidden={row === blank}>
             <img src={row.photo} alt={row.photoAlt ?? ""} width="400" height="400" loading="lazy" {...rp(row.id, "photo")} />

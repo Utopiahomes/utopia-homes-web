@@ -51,11 +51,42 @@
 .slider-on:is([data-direction="up"], [data-direction="down"]) .row-slider > li { width: 100%; height: calc((100% - (var(--show) - 1) * 16px) / var(--show)); }
 .slider-on:is([data-direction="up"], [data-direction="down"])[data-show="2"] .row-slider { width: min(100%, 74vh); aspect-ratio: 8 / 9; max-height: none; }
 .slider-on:is([data-direction="up"], [data-direction="down"])[data-show="3"] .row-slider { width: min(100%, 60vh); aspect-ratio: 5 / 8; max-height: none; }
+/* Slides with words or a video, and a section's own cards in a slider (28 Dec 2026): as tall as the tallest of them.
+   Before the script, or without one, the same row of the same height, swiped. */
+:is([data-slider-look] [data-slides], .row-slider:has(> li:not([hidden]) > :is(.slide-words, .video-frame):not([hidden]))) { --gap: 28px; display: grid; grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: calc((100% - (var(--show, 1) - 1) * var(--gap)) / var(--show, 1)); gap: 0 var(--gap); max-width: none; overflow: auto hidden; scroll-snap-type: x mandatory; }
+[data-slider-look~="2"] { --show: 2; } [data-slider-look~="3"] { --show: 3; }
+:is([data-slider-look] [data-slides], .row-slider:has(> li:not([hidden]) > :is(.slide-words, .video-frame):not([hidden]))) > * { position: relative; grid-column: auto; scroll-snap-align: start; }
+.slider-on :is([data-slider-look] [data-slides], [data-slides], .row-slider:has(> li:not([hidden]) > :is(.slide-words, .video-frame):not([hidden]))), [data-slider-look].slider-on [data-slides] { grid-template-columns: minmax(0, 1fr); grid-auto-flow: row; overflow: hidden; touch-action: pan-y; }
+[data-slider-look].slider-on [data-slides] > *, .slider-on .row-slider:has(> li:not([hidden]) > :is(.slide-words, .video-frame):not([hidden])) > li { position: relative; grid-area: 1 / 1 !important; width: calc((100% - (var(--show, 1) - 1) * var(--gap)) / var(--show, 1)); height: auto; }
+.slider-on .row-slider:has(> li:not([hidden]) > :is(.slide-words, .video-frame):not([hidden])), .slider-on[data-show] .row-slider:has(> li:not([hidden]) > :is(.slide-words, .video-frame):not([hidden])) { width: 100%; max-height: none; aspect-ratio: auto; }
+.row-slider > li:has(> :is(.slide-words, .video-frame):not([hidden])) { display: grid; gap: clamp(1.25rem, 3.5vw, 3.5rem); align-content: center; }
+.row-slider > li:has(> :is(.slide-words, .video-frame):not([hidden])) > img { aspect-ratio: 3 / 2; height: auto; }
+.row-slider .video-frame { align-self: center; margin: 0; width: 100%; }
+.slide-words { align-self: center; }
+.slide-words h3 { margin: 0 0 1rem; font-size: clamp(2rem, 3.2vw, 3.4rem); line-height: 1; }
+.slide-words p { margin: 0 0 1.25rem; max-width: 60ch; white-space: pre-line; }
+.row-slider > li:not(:has(> :is(img, .video-frame):not([hidden]))) .slide-words { padding: clamp(2rem, 6vw, 5rem) clamp(1rem, 6vw, 5rem); text-align: center; justify-self: center; }
+@media (min-width: 701px) {
+  /* One at a time on a wide screen: the picture beside its words. */
+  .slider:not([data-show="2"], [data-show="3"]) .row-slider > li:has(> .slide-words:not([hidden])):has(> :is(img, .video-frame):not([hidden])) { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); align-items: center; }
+  [data-slider-look~="1"] :is([data-slides] > :has(> :first-child:not(:only-child):is(img, [class$="-image"])), [data-slides] > * > a:only-child) { display: flex; flex-direction: column; justify-content: center; align-items: flex-start; min-height: min(38vw, 74vh); padding: 1rem 0 1rem calc(54% + clamp(1.5rem, 4vw, 4rem)); text-align: left; }
+  [data-slider-look~="1"] :is([data-slides] > *, [data-slides] > * > a:only-child) > :first-child:not(:only-child):is(img, [class$="-image"]) { position: absolute; inset: 0 auto 0 0; width: 54%; height: 100%; aspect-ratio: auto; margin: 0; }
+}
+@media (min-width: 701px) {
+  /* The link right under the words, not at the foot of the picture. Two or three at a time: a slide still fits a screen. */
+  [data-slider-look~="1"] [data-slides] > * > :last-child:not(:first-child) { margin-top: .5rem; }
+  [data-slider-look]:is([data-slider-look~="2"], [data-slider-look~="3"]) [data-slides] :is([class$="-image"], li > img) { aspect-ratio: 5 / 4; }
+}
+[data-slider-look] [data-slides] > * { box-shadow: none; }
+@media (max-width: 700px) { [data-slider-look] { --show: 1; } }
 .slider-controls { display: none; }
 .slider-on:not(.slider-one) .slider-controls { display: flex; justify-content: center; gap: 10px; margin-top: 16px; }
 .slider-controls button { width: 44px; height: 44px; padding: 0; border: 1px solid currentColor; border-radius: 50%; background: transparent; color: inherit; font: 600 18px/1 var(--font-sans), sans-serif; cursor: pointer; }
-.slider-controls .slider-play, .slider[data-paused] .slider-controls .slider-stop { display: none; }
-.slider[data-paused] .slider-controls .slider-play { display: inline; }
+.slider-controls .slider-play, [data-paused] > .slider-controls .slider-stop, [data-paused] :not(.slider) > .slider-controls .slider-stop { display: none; }
+[data-paused] > .slider-controls .slider-play, [data-paused] :not(.slider) > .slider-controls .slider-play { display: inline; }
+.slider-controls[data-arrows] [data-slider-pause] { display: none; }
+.slider-at { align-self: center; min-width: 4em; font-size: .9rem; }
+.slider-at:empty { display: none; }
 /* What the owner painted (28 Dec 2026): how much of the row it takes, at which side, and a picture's shape. */
 .added[data-share] { --share: 100; }
 .added[data-share="30"] { --share: 30; } .added[data-share="40"] { --share: 40; } .added[data-share="50"] { --share: 50; }

@@ -45,7 +45,7 @@ const properties = allProperties.filter((property) => property.destinationId ===
   <ImmersiveScrollStory className="region-season-story" image={{ src: "/images/central-ave/01.webp", alt: "Poolside gathering space at Central Ave Socialization" }} secondaryImage={{ src: "/images/buttercup/29.webp", alt: "Large living room at Buttercup Beauty" }} label="The longer season in Southern Cape May County" beats={[{ eyebrow: "Wildwood beyond summer", heading: "The calendar keeps moving.", body: "Spring gatherings, event weekends, fall escapes, and holiday traditions keep giving groups reasons to come back to the Wildwoods." }, { eyebrow: "Cape May around the calendar", heading: "The coast changes pace.", body: "Cape May brings another rhythm to the same region—historic character, quieter wandering, and experiences that belong to more than one season." }]} />
 </Fragment>
 <Fragment slot="homes">
-  <section class="section featured"><p class="eyebrow">Stay in the Wildwoods</p><h2>Homes that belong<br />to the place.</h2><div class="property-grid">{properties.map((property, index) => <PropertyCard property={property} index={index + 1} />)}</div></section>
+  <section class="section featured"><p class="eyebrow">Stay in the Wildwoods</p><h2>Homes that belong<br />to the place.</h2><div class="property-grid" data-slides>{properties.map((property, index) => <PropertyCard property={property} index={index + 1} />)}</div></section>
 </Fragment>
 <Fragment slot="guides">
   <StayGuideLinks guides={guides} />

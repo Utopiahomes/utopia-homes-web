@@ -75,7 +75,7 @@ const heroImage = { src: words.hero.photo, alt: words.hero.photoAlt };
       <h2>{words.today.title}</h2>
       <p>{words.today.text}</p>
     </div>
-    <div class="meghan-today-grid">
+    <div class="meghan-today-grid" data-slides>
       {today.map((p) => (
         <a href={`/stays/${p.slug}`} class="meghan-today-card">
           <div class="meghan-today-image">
