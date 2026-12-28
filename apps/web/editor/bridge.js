@@ -332,6 +332,14 @@
       var marked = target.closest(keySelector);
       var photo = target.closest(photoSelector);
       var link = target.closest("a[href]");
+      // A wash or gradient drawn over a picture takes the click, and the owner was told the picture
+      // couldn't be edited (utopiahomes.com's living-room photo, 2026-12-27): use the photo under it.
+      if (!marked && !photo && !link) {
+        photo =
+          document.elementsFromPoint(event.clientX, event.clientY).find(function (element) {
+            return element.matches(photoSelector);
+          }) || null;
+      }
 
       // The review copy only shows the post.
       if (readonly) {
