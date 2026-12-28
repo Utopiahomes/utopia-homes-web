@@ -31,6 +31,8 @@ const rowList: Row[] = "items" in block ? (block.items as Row[]) : [];
 const rk = (row: string, field: string) => (keyPrefix ? { "data-stoin-key": `${keyPrefix}.items.${row}.${field}` } : {});
 const ri = (row: string, field: string) => (keyPrefix ? { "data-stoin-icon": `${keyPrefix}.items.${row}.${field}` } : {});
 const rp = (row: string, field: string) => (keyPrefix ? { "data-stoin-image": `${keyPrefix}.items.${row}.${field}` } : {});
+// Settings that change how a section looks: editor/bridge.js keeps these attributes as the draft has them.
+const set = (names: string) => (keyPrefix ? { "data-stoin-set": names } : {});
 const rl = (field: string) => (keyPrefix ? { "data-stoin-link": field } : {});
 // A contact form's fields: the owner's, or the four every form had before custom fields.
 type FormRow = { id: string; label?: string; kind?: string; required?: string; options?: string };
@@ -80,7 +82,7 @@ const filmOrder = (id: string) => {
 ---
 
 {block.type === "text" && (
-  <section class="section" {...root}>
+  <section class="section added" {...root}>
     <div class="shell">
       <div class="section-heading">
         {block.eyebrow && <p class="section-number" {...k("eyebrow")}>{block.eyebrow}</p>}
@@ -91,19 +93,21 @@ const filmOrder = (id: string) => {
   </section>
 )}
 {block.type === "photo" && (
-  <section class="section" {...root}>
-    <div class="shell compact-founder">
-      <img src={block.photo} alt={block.photoAlt} width="240" height="320" loading="lazy" {...photo("photo")} />
-      <div>
-        {block.eyebrow && <p class="section-number" {...k("eyebrow")}>{block.eyebrow}</p>}
-        <h2 {...k("title")}>{block.title}</h2>
-        <p {...k("body")}>{block.body}</p>
-      </div>
+  <section class="section added" {...root}>
+    <div class="shell added-photo" {...set("look")} data-look={stripMarkers(block.look ?? "") || undefined}>
+      <img src={block.photo} alt={block.photoAlt} width="1600" height="1000" loading="lazy" {...photo("photo")} />
+      {(block.eyebrow || block.title || block.body || keyPrefix) && (
+        <div class="added-photo-words">
+          {(block.eyebrow || keyPrefix) && <p class="section-number" {...k("eyebrow")} hidden={!block.eyebrow}>{block.eyebrow}</p>}
+          {(block.title || keyPrefix) && <h2 {...k("title")} hidden={!block.title}>{block.title}</h2>}
+          {(block.body || keyPrefix) && <p {...k("body")} hidden={!block.body}>{block.body}</p>}
+        </div>
+      )}
     </div>
   </section>
 )}
 {block.type === "quote" && (
-  <section class="section" {...root}>
+  <section class="section added" {...root}>
     <div class="shell-narrow">
       <blockquote class="article-pull-quote article-pull-quote-black">
         <p {...k("quote")}>{block.quote}</p>
@@ -113,24 +117,24 @@ const filmOrder = (id: string) => {
   </section>
 )}
 {block.type === "video" && (
-  <section class="section" {...root}>
+  <section class="section added" {...root}>
     <div class="shell-narrow">
       <div class="section-heading">
-        <h2 {...k("title")}>{block.title}</h2>
-        {block.body && <p {...k("body")}>{block.body}</p>}
+        {(block.title || keyPrefix) && <h2 {...k("title")} hidden={!block.title}>{block.title}</h2>}
+        {(block.body || keyPrefix) && <p {...k("body")} hidden={!block.body}>{block.body}</p>}
       </div>
       {(embed || keyPrefix) && (
         <div class="video-frame" {...(keyPrefix ? { "data-stoin-video": `${keyPrefix}.video` } : {})}>
           {embed
-            ? <iframe src={embed} title={block.title} loading="lazy" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
-            : <p class="video-empty">Paste a YouTube, Vimeo or Loom link in the Sections tab, or ask Lucy.</p>}
+            ? <iframe src={embed} title={block.title || "Video"} loading="lazy" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+            : <p class="video-empty">Your video plays here. Paste its YouTube, Vimeo or Loom link in the editor.</p>}
         </div>
       )}
     </div>
   </section>
 )}
 {block.type === "map" && (
-  <section class="section" {...root}>
+  <section class="section added" {...root}>
     <div class="shell-narrow">
       <div class="section-heading">
         <h2 {...k("title")}>{block.title}</h2>
@@ -145,11 +149,11 @@ const filmOrder = (id: string) => {
   </section>
 )}
 {block.type === "cta" && (
-  <section class="cta-band" {...root}>
+  <section class="cta-band added" {...root}>
     <div class="shell cta-grid">
-      <h2 {...k("title")}>{block.title}</h2>
+      {(block.title || keyPrefix) && <h2 {...k("title")} hidden={!block.title}>{block.title}</h2>}
       <div>
-        <p {...k("body")}>{block.body}</p>
+        {(block.body || keyPrefix) && <p {...k("body")} hidden={!block.body}>{block.body}</p>}
         <a class="button" href={block.link}><span {...k("button")}>{block.button}</span></a>
       </div>
     </div>
@@ -218,7 +222,7 @@ const filmOrder = (id: string) => {
   </section>
 )}
 {block.type === "icons" && (
-  <section class="section" {...root}>
+  <section class="section added" {...root}>
     <div class="shell">
       {(block.title || keyPrefix) && (
         <div class="section-heading center">
@@ -239,7 +243,7 @@ const filmOrder = (id: string) => {
   </section>
 )}
 {block.type === "steps" && (
-  <section class="section" {...root}>
+  <section class="section added" {...root}>
     <div class="shell-narrow">
       <div class="section-heading">
         <h2 {...k("title")}>{block.title}</h2>
@@ -257,7 +261,7 @@ const filmOrder = (id: string) => {
   </section>
 )}
 {block.type === "checklist" && (
-  <section class="section" {...root}>
+  <section class="section added" {...root}>
     <div class="shell-narrow">
       <div class="section-heading">
         <h2 {...k("title")}>{block.title}</h2>
@@ -274,7 +278,7 @@ const filmOrder = (id: string) => {
   </section>
 )}
 {block.type === "faq" && (
-  <section class="section" {...root}>
+  <section class="section added" {...root}>
     <div class="shell-narrow">
       <div class="section-heading"><h2 {...k("title")}>{block.title}</h2></div>
       <div class="row-faq" {...listTags}>
@@ -289,7 +293,7 @@ const filmOrder = (id: string) => {
   </section>
 )}
 {block.type === "cards" && (
-  <section class="section" {...root}>
+  <section class="section added" {...root}>
     <div class="shell">
       {(block.title || keyPrefix) && (
         <div class="section-heading center">
@@ -313,16 +317,37 @@ const filmOrder = (id: string) => {
   </section>
 )}
 {block.type === "gallery" && (
-  <section class="section" {...root}>
+  <section class="section added" {...root}>
     <div class="shell">
       {(block.title || keyPrefix) && <div class="section-heading center"><h2 {...k("title")} hidden={!block.title}>{block.title}</h2></div>}
-      <ul class="row-gallery" {...listTags}>
+      <ul class="row-gallery" {...listTags} {...set("across")} data-across={stripMarkers(block.across ?? "") || undefined}>
         {[...rowList, ...(keyPrefix ? [blank] : [])].map((row) => (
           <li {...rowTag(row.id)} data-stoin-template={row === blank ? "" : undefined} hidden={row === blank}>
             <img src={row.photo} alt={row.photoAlt ?? ""} width="1200" height="800" loading="lazy" {...rp(row.id, "photo")} />
           </li>
         ))}
       </ul>
+    </div>
+  </section>
+)}
+{block.type === "slider" && (
+  <section class="section added" {...root}>
+    <div class="shell">
+      {(block.title || keyPrefix) && <div class="section-heading center"><h2 {...k("title")} hidden={!block.title}>{block.title}</h2></div>}
+      <div class="slider" data-slider {...set("direction show speed")} data-direction={stripMarkers(block.direction ?? "left")} data-show={stripMarkers(block.show ?? "1")} data-speed={stripMarkers(block.speed ?? "normal")}>
+        <ul class="row-slider" {...listTags}>
+          {[...rowList, ...(keyPrefix ? [blank] : [])].map((row) => (
+            <li {...rowTag(row.id)} data-stoin-template={row === blank ? "" : undefined} hidden={row === blank}>
+              <img src={row.photo} alt={row.photoAlt ?? ""} width="1600" height="1000" loading="lazy" {...rp(row.id, "photo")} />
+            </li>
+          ))}
+        </ul>
+        <div class="slider-controls">
+          <button type="button" data-slider-back aria-label="The picture before">‹</button>
+          <button type="button" data-slider-pause aria-label="Pause the pictures"><span class="slider-stop" aria-hidden="true">❚❚</span><span class="slider-play" aria-hidden="true">▶</span></button>
+          <button type="button" data-slider-next aria-label="The next picture">›</button>
+        </div>
+      </div>
     </div>
   </section>
 )}
@@ -358,7 +383,7 @@ const filmOrder = (id: string) => {
   </section>
 )}
 {block.type === "team" && (
-  <section class="section" {...root}>
+  <section class="section added" {...root}>
     <div class="shell">
       <div class="section-heading center"><h2 {...k("title")}>{block.title}</h2></div>
       <ul class="row-team" {...listTags}>

@@ -26,6 +26,7 @@ import "../styles/lucy.css";
 import "../styles/about.css";
 import "../styles/guides.css";
 import "../styles/site.css";
+import "../styles/added.css";
 import "../styles/animations.css";
 import "../styles/looks.css";
 import { SiteHeader } from "@/components/SiteHeader";
@@ -150,6 +151,8 @@ const themeCss = theme ? `html:root{--forest:${stripMarkers(theme.main)};--clay:
     <script>
       import { applyLooks } from "../lib/looks-play";
       import { startMotion } from "../lib/motion-play";
+      import { startSliders } from "../lib/slider";
+      startSliders();
       startMotion();
       applyLooks();
     </script>

@@ -29,3 +29,16 @@ test("each look the build draws is drawn in the editing copy too", async () => {
   for (const [, look, attribute] of attributes) assert.ok(bridge.includes(`${look}: ["${attribute}"`), `${look} is missing from LOOKS in editor/bridge.js`);
   for (const [variable] of play.matchAll(/--[\w-]+(?=")/g)) assert.ok(bridge.includes(`"${variable}"`), `${variable} is never set in the editing copy`);
 });
+
+// The editor's words (27 Dec 2026): a slider's way, a gallery's columns and a picture's place are shown the moment
+// they are picked. A setting the editing copy doesn't keep in step would change nothing until Publish.
+test("each setting of an added section that its page reads is kept in step in the editing copy", async () => {
+  const [section, schema, bridge, css, slider] = await Promise.all([read("components/AddedSection.astro"), read("lib/content-schema.ts"), read("../editor/bridge.js"), read("styles/added.css"), read("lib/slider.ts")]);
+  const names = [...section.matchAll(/\{\.\.\.set\("([^"]+)"\)\}/g)].flatMap(([, found]) => found.split(" "));
+  assert.deepEqual([...names].sort(), ["across", "direction", "look", "show", "speed"]);
+  for (const name of names) {
+    assert.ok(schema.includes(`{ name: "${name}", kind: "choice"`), `${name} is not in the catalog`);
+    assert.ok(css.includes(`[data-${name}=`) || slider.includes(`dataset.${name}`), `nothing reads data-${name}`);
+  }
+  assert.ok(bridge.includes("[data-stoin-set]") && bridge.includes('message.type === "where"'));
+});

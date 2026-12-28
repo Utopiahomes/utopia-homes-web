@@ -10,7 +10,7 @@ import AddedSection from "./AddedSection.astro";
 import { defaultMotion, type Motion } from "../lib/motion";
 import { icons } from "../lib/icons";
 import { ended } from "../lib/last-day.mjs";
-import { asText, looks, looksOf, ownLooks, photoSideOf } from "../lib/looks";
+import { asText, looks, looksOf, ownLooks, photoSideOf, underPhoto } from "../lib/looks";
 
 interface Props {
   page: keyof typeof content.layout;
@@ -76,8 +76,9 @@ const catalog = [
 const tagRoot = (markup: string, attributes: string) => markup.replace(/^(\s*<[a-zA-Z][\w-]*)/, `$1 ${attributes}`);
 // A section drawn by React comes with Astro's own <style> and <script> first, and a look set on those shows
 // nothing: "center the opening words" would be said to be done (five pages, 26 Dec 2026). So looks go on the
-// first element a visitor sees. Its motion stays where it was: moving it would change how those pages open.
-const tagLooks = (markup: string, attributes: string) => (attributes ? markup.replace(/^((?:\s*<(style|script)\b[\s\S]*?<\/\2>)*\s*<[a-zA-Z][\w-]*)/, `$1${attributes}`) : markup);
+// first element a visitor sees, and so does which section it is (27 Dec 2026: the home page's opening carried it on
+// its photo's preload link, so clicking the opening said it was no section). Its motion stays where it was: moving it would change how those pages open.
+const tagLooks = (markup: string, attributes: string) => (attributes ? markup.replace(/^((?:\s*(?:<(style|script)\b[\s\S]*?<\/\2>|<link\b[^>]*>))*\s*<[a-zA-Z][\w-]*)/, `$1${attributes}`) : markup);
 const labelOf = (markup: string, id: string) => {
   const heading = markup.match(/<h[1-3][^>]*>([\s\S]*?)<\/h[1-3]>/)?.[1] ?? "";
   const text = stripMarkers(heading.replace(/<br\s*\/?>/g, " ").replace(/<[^>]+>/g, "")).replace(/&amp;/g, "&").replace(/&#39;|&rsquo;/g, "’").replace(/\s+/g, " ").trim();
@@ -91,7 +92,7 @@ const outline = edit
       lastDay: true,
       looks,
       default: { order: sections, hidden: [], added: {} },
-      sections: sections.map((id) => ({ id, label: labelOf(html[id] ?? "", id), pinned: id === pinned, anchors: anchorsOf(html[id] ?? ""), motion: writtenMotion[id], looks: ownLooks(html[id] ?? ""), photoSide: photoSideOf(html[id] ?? "") || undefined })),
+      sections: sections.map((id) => ({ id, label: labelOf(html[id] ?? "", id), pinned: id === pinned, anchors: anchorsOf(html[id] ?? ""), motion: writtenMotion[id], background: underPhoto(html[id] ?? "") ? undefined : "own", looks: ownLooks(html[id] ?? ""), photoSide: photoSideOf(html[id] ?? "") || undefined })),
       blocks: catalog,
     })
   : "";
@@ -102,7 +103,7 @@ const samples: Record<string, AddedBlock> = Object.fromEntries(catalog.map((entr
   if (id in html) {
     if (!edit && hidden.has(id)) return null;
     if (!edit) return <Fragment set:html={tagRoot(tagLooks(html[id], asText(looksOf(page, id))), `data-motion="${motionOf(id)}"`)} />;
-    return <Fragment set:html={tagRoot(tagLooks(html[id], asText(looksOf(page, id))), `data-stoin-section="${id}" data-motion="${motionOf(id)}"${hidden.has(id) ? " hidden" : ""}`)} />;
+    return <Fragment set:html={tagRoot(tagLooks(html[id], `${asText(looksOf(page, id))} data-stoin-section="${id}"${hidden.has(id) ? " hidden" : ""}`), `data-motion="${motionOf(id)}"`)} />;
   }
   const block = added[id];
   if (!block || (hidden.has(id) && !edit)) return null;

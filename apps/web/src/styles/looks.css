@@ -52,3 +52,19 @@ html[data-menuwords="written"] :is(.site-header nav a, .header-cta) { font-size:
 html[data-openingphoto="darker"] .home-beach-wash::after { background: rgba(5,25,21,.3); }
 html[data-openingphoto="darkest"] .home-beach-wash::after { background: rgba(5,25,21,.52); }
 html[data-openingphoto="lighter"] .home-beach-wash { opacity: .6; }
+
+/* A section's background (layout.json "background", 27 Dec 2026). Unset, nothing here applies. Every word in the section
+   follows it, so it can always be read; a card, a form or a photo with its own colour keeps its own words. */
+main [data-background="plain"] { background: var(--paper); }
+main [data-background="soft"] { background: var(--cream); }
+main [data-background="main"] { background: var(--forest); }
+main [data-background="dark"] { background: #0c1f1b; }
+main [data-background="extra"] { background: #e6d3ae; }
+main [data-background].home-pathways article .home-pathway-copy { background: transparent; }
+main [data-background] :is(.about-person-card, .guide-links a, .gallery-count, .designer-note, .aside-cta, .row-cards > li, form) { color: var(--ink); }
+main [data-background]:is([data-background="plain"], [data-background="soft"], [data-background="extra"]) *:not(.about-person-card, .about-person-card *, .gallery-count, .gallery-count *, .guide-links a, .guide-links a *, .designer-note, .designer-note *, .aside-cta, .aside-cta *, .row-cards > li *, form *, .button, .button *, [class*="image"] *, picture *) { color: var(--ink); }
+main [data-background]:is([data-background="plain"], [data-background="soft"], [data-background="extra"]) :is(.eyebrow, .eyebrow *, .section-number, h2 em, .text-link span):not(.about-person-card, .about-person-card *, .gallery-count, .gallery-count *, .guide-links a, .guide-links a *, .designer-note, .designer-note *, .aside-cta, .aside-cta *, .row-cards > li *, form *, .button, .button *, [class*="image"] *, picture *) { color: #a34d36; }
+main [data-background]:is([data-background="main"], [data-background="dark"]) { color: #fff; --row-line: rgba(255, 255, 255, .28); --row-accent: #e8c68e; --line: rgba(255, 255, 255, .28); }
+main [data-background]:is([data-background="main"], [data-background="dark"]) *:not(.about-person-card, .about-person-card *, .gallery-count, .gallery-count *, .guide-links a, .guide-links a *, .designer-note, .designer-note *, .aside-cta, .aside-cta *, .row-cards > li *, form *, .button, .button *, [class*="image"] *, picture *) { color: #fff; }
+main [data-background]:is([data-background="main"], [data-background="dark"]) :is(.eyebrow, .eyebrow *, .section-number, h2 em, .text-link span):not(.about-person-card, .about-person-card *, .gallery-count, .gallery-count *, .guide-links a, .guide-links a *, .designer-note, .designer-note *, .aside-cta, .aside-cta *, .row-cards > li *, form *, .button, .button *, [class*="image"] *, picture *) { color: #e8c68e; }
+main [data-background]:is([data-background="main"], [data-background="dark"]) .button:not(form *, .designer-note *, .aside-cta *) { background: var(--white); color: var(--ink); }

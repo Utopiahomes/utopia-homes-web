@@ -4,7 +4,7 @@ import { content } from "./content";
 // (layout.json). This build took these settings since December so that a Publish never failed on one, and
 // nothing drew them: "center the text in the second section" was saved, said to be done, and changed nothing
 // (26 Dec 2026). "looks" tells the editor which ones show here. Not here yet: "column".
-export const looks = ["align", "headingColor", "wordsColor", "titleColor", "labelColor", "labelSize"] as const;
+export const looks = ["align", "background", "headingColor", "wordsColor", "titleColor", "labelColor", "labelSize"] as const;
 
 // The photo's share of the row shows only where a photo sits beside words, so each section says it for itself
 // ("make this photo bigger" was saved on any section and drawn on none). styles/looks.css has the same rows.
@@ -12,10 +12,13 @@ export const looks = ["align", "headingColor", "wordsColor", "titleColor", "labe
 // "bigger" could come out smaller.
 const photoRow = /class="(?:owner-value|home-pathway-image)[" ]/;
 export const ownLooks = (markup: string) => (photoRow.test(markup) ? ["photoWidth"] : []);
+/** Sections with no background to change: a photo covers them, or they are several bands and only the first would change. */
+export const underPhoto = (markup: string) =>
+  /\b(?:home-beach-opening|home-gathering|parallax-media|property-hero|contact-phone|immersive-story|wildwood-season|film)\b/.test(markup.replace(/<(style|script)\b[\s\S]*?<\/\1>/g, "").match(/\bclass="([^"]*)"/)?.[1] ?? "");
 /** The side that photo is on as designed: the editor can then put it on the other one ("photoSide"). */
 export const photoSideOf = (markup: string) => /class="(?:owner-value|home-pathway-image)[" ]/.test(markup) ? "left" : "";
 
-const attribute = { align: "data-align", headingColor: "data-heading-color", wordsColor: "data-words-color", titleColor: "data-title-color", labelColor: "data-label-color", labelSize: "data-label-size", photoWidth: "data-photo-width", photoSide: "data-photo-side" } as const;
+const attribute = { align: "data-align", background: "data-background", headingColor: "data-heading-color", wordsColor: "data-words-color", titleColor: "data-title-color", labelColor: "data-label-color", labelSize: "data-label-size", photoWidth: "data-photo-width", photoSide: "data-photo-side" } as const;
 
 /** The attributes a section's root carries for the looks it has; styles/looks.css and applyLooks draw them. */
 export function looksOf(page: string, section: string): Record<string, string> {

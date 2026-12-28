@@ -56,6 +56,15 @@ const list = <Item extends z.ZodType>(item: Item, length: number) =>
 const ownRows = <Item extends z.ZodType>(item: Item) => z.array(item).min(1, "must keep at least one row").max(40, "must have up to 40 rows");
 const questions = ownRows(group({ question: text, answer: text }));
 
+// The Slider's, the picture's and the gallery's settings (27 Dec 2026, the editor's ten words).
+export const sliderDirections = ["left", "right", "up", "down"] as const;
+export const sliderShows = ["1", "2", "3"] as const;
+export const sliderSpeeds = ["slow", "normal", "fast"] as const;
+export const photoLooks = ["left", "right", "wide"] as const;
+export const galleryAcross = ["2", "3", "4"] as const;
+// A section's background, by the names Stoin's editor uses (site_editor_kinds.BACKGROUNDS).
+export const sectionBackgrounds = ["plain", "soft", "main", "dark", "extra"] as const;
+
 // Sections the owner can add in the editor. Stoin's editor reads this list from the edit copy, so the
 // catalog lives here with the site: fields are text, photo or link.
 export const blockCatalog = [
@@ -68,7 +77,8 @@ export const blockCatalog = [
   {
     type: "photo",
     label: "Photo with text",
-    fields: [{ name: "photo", kind: "photo" }, { name: "photoAlt", kind: "text" }, { name: "eyebrow", kind: "text", optional: true }, { name: "title", kind: "text" }, { name: "body", kind: "text" }],
+    // The words are optional since 27 Dec 2026: a picture can be just a picture.
+    fields: [{ name: "look", kind: "choice", label: "Where the picture is", choices: photoLooks, optional: true }, { name: "photo", kind: "photo" }, { name: "photoAlt", kind: "text" }, { name: "eyebrow", kind: "text", optional: true }, { name: "title", kind: "text", optional: true }, { name: "body", kind: "text", optional: true }],
     sample: { type: "photo", photo: "/images/home/wildwoods-beach-summer.jpg", photoAlt: "Describe the photo", eyebrow: "New section", title: "A new heading", body: "Write what this section should say." },
   },
   {
@@ -80,13 +90,14 @@ export const blockCatalog = [
   {
     type: "video",
     label: "Video",
-    fields: [{ name: "video", kind: "video", optional: true }, { name: "title", kind: "text" }, { name: "body", kind: "text", optional: true }],
+    fields: [{ name: "video", kind: "video", optional: true }, { name: "title", kind: "text", optional: true }, { name: "body", kind: "text", optional: true }],
     sample: { type: "video", video: "", title: "A short video", body: "Say what the video shows." },
   },
   {
     type: "cta",
     label: "Call to action",
-    fields: [{ name: "title", kind: "text" }, { name: "body", kind: "text" }, { name: "button", kind: "text" }, { name: "link", kind: "link", tel: true }],
+    // Just a button, or one with words beside it (27 Dec 2026).
+    fields: [{ name: "title", kind: "text", optional: true }, { name: "body", kind: "text", optional: true }, { name: "button", kind: "text" }, { name: "link", kind: "link", tel: true }],
     sample: { type: "cta", title: "Ready to talk?", body: "Tell people what happens next.", button: "Get in touch", link: "/#contact-info" },
   },
   {
@@ -242,7 +253,7 @@ export const blockCatalog = [
   {
     type: "gallery",
     label: "Photo gallery",
-    fields: [{ name: "title", kind: "text", optional: true }],
+    fields: [{ name: "title", kind: "text", optional: true }, { name: "across", kind: "choice", label: "Pictures across", choices: galleryAcross, optional: true }],
     items: {
       label: "Photo",
       min: 1,
@@ -257,6 +268,35 @@ export const blockCatalog = [
         { id: "r6001", photo: "/images/home/wildwoods-beach-summer.jpg", photoAlt: "Describe the photo" },
         { id: "r6002", photo: "/images/home/wildwoods-beach-summer.jpg", photoAlt: "Describe the photo" },
         { id: "r6003", photo: "/images/home/wildwoods-beach-summer.jpg", photoAlt: "Describe the photo" },
+      ],
+    },
+  },
+  // Pictures that move by themselves (lib/slider.ts, 27 Dec 2026).
+  {
+    type: "slider",
+    label: "Slider",
+    fields: [
+      { name: "title", kind: "text", optional: true },
+      { name: "direction", kind: "choice", label: "Moves", choices: sliderDirections, optional: true },
+      { name: "show", kind: "choice", label: "Pictures at once", choices: sliderShows, optional: true },
+      { name: "speed", kind: "choice", label: "Speed", choices: sliderSpeeds, optional: true },
+    ],
+    items: {
+      label: "Photo",
+      min: 1,
+      max: 16,
+      fields: [{ name: "photo", kind: "photo" }, { name: "photoAlt", kind: "text" }],
+      sample: { photo: "/images/home/wildwoods-beach-summer.jpg", photoAlt: "Describe the photo" },
+    },
+    sample: {
+      type: "slider",
+      direction: "left",
+      show: "1",
+      speed: "normal",
+      items: [
+        { id: "r6501", photo: "/images/home/wildwoods-beach-summer.jpg", photoAlt: "Describe the photo" },
+        { id: "r6502", photo: "/images/home/wildwoods-beach-summer.jpg", photoAlt: "Describe the photo" },
+        { id: "r6503", photo: "/images/home/wildwoods-beach-summer.jpg", photoAlt: "Describe the photo" },
       ],
     },
   },
@@ -317,19 +357,20 @@ const rows = <Shape extends z.ZodRawShape>(shape: Shape, max: number) =>
 
 const addedBlock = z.discriminatedUnion("type", [
   group({ type: z.literal("text"), eyebrow: optionalText, title: text, body: text }),
-  group({ type: z.literal("photo"), photo, photoAlt: text, eyebrow: optionalText, title: text, body: text }),
+  group({ type: z.literal("photo"), look: z.enum(photoLooks).optional(), photo, photoAlt: text, eyebrow: optionalText, title: optionalText, body: optionalText }),
   group({ type: z.literal("quote"), quote: text, attribution: optionalText }),
-  group({ type: z.literal("cta"), title: text, body: text, button: text, link }),
+  group({ type: z.literal("cta"), title: optionalText, body: optionalText, button: text, link }),
   group({ type: z.literal("contact"), title: text, body: optionalText, button: text, success: text, items: rows({ label: text, kind: z.enum(formFieldKinds), required: z.enum(["yes", "no"]), options: optionalText }, 20).optional() }),
   group({ type: z.literal("booking"), title: text, body: optionalText, button: text, link }),
-  group({ type: z.literal("video"), video, title: text, body: optionalText }),
+  group({ type: z.literal("video"), video, title: optionalText, body: optionalText }),
   group({ type: z.literal("map"), title: text, address: text, body: optionalText, button: text }),
   group({ type: z.literal("icons"), title: optionalText, body: optionalText, items: rows({ icon, title: text, body: optionalText }, 12) }),
   group({ type: z.literal("steps"), title: text, body: optionalText, items: rows({ title: text, body: optionalText }, 12) }),
   group({ type: z.literal("checklist"), title: text, body: optionalText, items: rows({ text }, 16) }),
   group({ type: z.literal("faq"), title: text, items: rows({ question: text, answer: text }, 20) }),
   group({ type: z.literal("cards"), title: optionalText, body: optionalText, items: rows({ photo, photoAlt: text, title: text, body: optionalText, link: link.optional() }, 9) }),
-  group({ type: z.literal("gallery"), title: optionalText, items: rows({ photo, photoAlt: text }, 16) }),
+  group({ type: z.literal("gallery"), title: optionalText, across: z.enum(galleryAcross).optional(), items: rows({ photo, photoAlt: text }, 16) }),
+  group({ type: z.literal("slider"), title: optionalText, direction: z.enum(sliderDirections).optional(), show: z.enum(sliderShows).optional(), speed: z.enum(sliderSpeeds).optional(), items: rows({ photo, photoAlt: text }, 16) }),
   group({ type: z.literal("team"), title: text, items: rows({ photo, photoAlt: text, name: text, role: optionalText, body: optionalText }, 12) }),
   group({
     type: z.literal("story"),
@@ -351,6 +392,8 @@ const pageLayout = group({
   added: z.record(sectionId, addedBlock),
   // How each section comes into view (lib/motion.ts); sections not listed use their default.
   motion: z.record(sectionId, z.enum(motionEffects)).optional(),
+  // Each section's background (styles/added.css); sections not listed keep their own.
+  background: z.record(sectionId, z.enum(sectionBackgrounds)).optional(),
   // The section styles Stoin's editor and Lucy set (the starter's, 2026-12-09/10), accepted so an
   // owner's choice never breaks the build (2026-12-12: Dan's photo width stopped every SRP
   // publish). This site doesn't draw them yet.

@@ -581,6 +581,14 @@
   function fillAdded(section, page, id, block) {
     var prefix = "layout." + page + ".added." + id + ".";
     fillRows(section, prefix, block);
+    // Its settings (which way a slider moves, how many pictures across), as the build writes them.
+    section.querySelectorAll("[data-stoin-set]").forEach(function (element) {
+      element.getAttribute("data-stoin-set").split(" ").forEach(function (name) {
+        var value = typeof block[name] === "string" ? block[name] : "";
+        if (!value) element.removeAttribute("data-" + name);
+        else if (element.getAttribute("data-" + name) !== value) element.setAttribute("data-" + name, value);
+      });
+    });
     section.querySelectorAll("[data-stoin-key]").forEach(function (element) {
       if (insideRows(element)) return;
       var field = element.getAttribute("data-stoin-key").split(".").pop();
@@ -628,7 +636,7 @@
       if (!box.querySelector(".video-empty")) {
         var note = document.createElement("p");
         note.className = "video-empty";
-        note.textContent = "Paste a YouTube, Vimeo or Loom link in the Sections tab, or ask Lucy.";
+        note.textContent = "Your video plays here. Paste its YouTube, Vimeo or Loom link in the editor.";
         box.appendChild(note);
       }
       return;
@@ -709,6 +717,7 @@
   var COLOUR = /^#[0-9a-f]{6}$/i, NUMBER = /^\d{2,3}$/;
   var LOOKS = {
     align: ["data-align", /^(?:left|center|right)$/],
+    background: ["data-background", /^(?:plain|soft|main|dark|extra)$/],
     headingColor: ["data-heading-color", COLOUR, [["--look-heading", "$"]]],
     wordsColor: ["data-words-color", COLOUR, [["--look-words", "$"]]],
     titleColor: ["data-title-color", COLOUR, [["--look-title", "$"]]],
@@ -754,7 +763,15 @@
       keep.add(section);
       section.hidden = hidden.indexOf(id) !== -1;
       applyLooks(section, id, plan);
-      parent.insertBefore(section, template);
+    });
+    // Only what isn't in its place is moved (27 Dec 2026): putting every section in again on each change lost the
+    // owner's place on the page and started its videos over.
+    var after = template;
+    Array.from(keep).reverse().forEach(function (section) {
+      var next = section.parentNode === parent ? section.nextElementSibling : null;
+      while (next && next !== template && !next.hasAttribute("data-stoin-section")) next = next.nextElementSibling;
+      if (next !== after) parent.insertBefore(section, after);
+      after = section;
     });
     // Sections no longer in the plan: added ones go, written ones stay hidden until restored.
     document.querySelectorAll("[data-stoin-section]").forEach(function (section) {
@@ -942,6 +959,22 @@
         section.setAttribute("data-stoin-highlight", "");
         section.scrollIntoView({ block: "start", behavior: "smooth" });
       }
+    } else if (message.type === "where") {
+      // What the owner is looking at (the editor's words, 27 Dec 2026): the section in the middle of the
+      // screen, where a new one goes, and this page's own photos, so a demo is made of their pictures.
+      var middle = window.innerHeight / 2, here = "";
+      document.querySelectorAll("[data-stoin-section]").forEach(function (each) {
+        if (each.hidden || (each.parentElement && each.parentElement.closest("[data-stoin-section]"))) return;
+        if (each.getBoundingClientRect().top <= middle) here = each.getAttribute("data-stoin-section");
+      });
+      var seen = {}, pictures = [];
+      document.querySelectorAll("main img[src^='/images/']").forEach(function (image) {
+        var src = image.getAttribute("src");
+        if (seen[src] || !/\.(?:jpe?g|png|webp)$/.test(src) || image.closest("[data-stoin-template], [data-film]")) return;
+        seen[src] = true;
+        pictures.push({ src: src, alt: image.getAttribute("alt") || "" });
+      });
+      send("here", { section: here, pictures: pictures.slice(0, 24) });
     } else if (message.type === "clear") {
       finish(false);
       if (selected) selected.removeAttribute("data-stoin-selected");

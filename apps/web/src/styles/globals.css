@@ -24,11 +24,11 @@
 .row-faq details p { margin: 12px 0 0; }
 .row-cards { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 28px; margin: 36px 0 0; }
 .row-cards > li { border: 1px solid var(--row-line); background: var(--row-card); }
-.row-cards img { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; display: block; }
+.row-cards img { width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; display: block; }
 .row-card-words { padding: 20px 22px 24px; }
 .row-card-words h3 { font-size: 21px; margin: 0 0 8px; }
 .row-gallery { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin: 32px 0 0; }
-.row-gallery img { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; display: block; }
+.row-gallery img { width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; display: block; }
 .row-team { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 36px; margin: 36px 0 0; text-align: center; }
 .row-team img { width: 180px; height: 180px; border-radius: 50%; object-fit: cover; object-position: top; margin: 0 auto 16px; display: block; background: var(--row-soft); }
 .row-team h3 { font-size: 21px; margin: 0; }
