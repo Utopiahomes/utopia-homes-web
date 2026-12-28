@@ -8,7 +8,8 @@
 .added .section-heading { display: block; }
 .added .section-heading > p { max-width: 720px; margin-bottom: 1rem; font-size: 1.08rem; }
 .added .section-heading:not(:has(> :not([hidden]))) { display: none; }
-.added .section-heading.center { text-align: center; }
+.added .section-heading.center { grid-template-columns: 1fr; gap: 0; text-align: center; }
+.added:not([data-align="left"], [data-align="right"]) .section-heading.center > h2 { margin-inline: auto; }
 .added .section-heading.center > p { margin-inline: auto; }
 .added [hidden] { display: none; }
 .added .section-number { margin-bottom: 1rem; color: var(--clay); font-size: .72rem; font-weight: 800; letter-spacing: .18em; text-transform: uppercase; }
@@ -69,12 +70,52 @@
 .added[data-shape] .added-photo img { aspect-ratio: var(--shape); max-height: none; }
 .added[data-shape] .slider-on .row-slider, .added[data-shape] .slider-on:is([data-direction="up"], [data-direction="down"])[data-show] .row-slider { width: 100%; max-height: none; aspect-ratio: var(--shape); }
 
+/* Cards, people and reviews (28 Dec 2026). One or two of them stay a card's size instead of filling the window. */
+.added .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.added .row-cards { grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); }
+.added .row-team { grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); }
+.added .row-team:not(:has(> li:not([hidden]) ~ li:not([hidden]) ~ li:not([hidden]))) { max-width: 640px; margin-inline: auto; }
+.row-reviews { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr)); gap: 24px; margin: 36px 0 0; padding: 0; list-style: none; }
+.row-reviews > li { display: flex; flex-direction: column; gap: 14px; padding: 26px 26px 24px; border: 1px solid var(--row-line); }
+.added :is(.row-cards, .row-reviews):not(:has(> li:not([hidden]) ~ li:not([hidden]) ~ li:not([hidden]))) { max-width: 940px; margin-inline: auto; }
+.added :is(.row-cards, .row-reviews):not(:has(> li:not([hidden]) ~ li:not([hidden]))) { max-width: 520px; }
+.added .row-reviews blockquote { font-size: clamp(1.3rem, 1.7vw, 1.6rem); line-height: 1.35; }
+.row-reviewer { display: grid; gap: 2px; margin: auto 0 0; font-size: .95rem; }
+.row-reviewer span { opacity: .75; }
+.row-stars { margin: 0; font-size: 1.15rem; line-height: 1; letter-spacing: .12em; }
+.row-stars:not([data-stars]) { display: none; }
+.row-stars::before { color: var(--row-accent); }
+.row-stars[data-stars="5"]::before { content: "★★★★★"; } .row-stars[data-stars="4"]::before { content: "★★★★☆"; } .row-stars[data-stars="3"]::before { content: "★★★☆☆"; }
+.row-stars[data-stars="2"]::before { content: "★★☆☆☆"; } .row-stars[data-stars="1"]::before { content: "★☆☆☆☆"; }
+.added > :is(.shell, .shell-narrow) > :is(.row-cards, .row-team, .row-reviews, .row-faq):first-child, .added .section-heading:not(:has(> :not([hidden]))) + :is(.row-cards, .row-team, .row-reviews, .row-faq, .map-frame) { margin-top: 0; }
+
+/* The contact form takes the same painting; its own box is narrower. */
+.added-form { padding: calc(clamp(3.5rem, 7vw, 6.5rem) * var(--room, 1)) clamp(1.25rem, 7vw, 8rem); }
+.added-form [hidden] { display: none; }
+.added-form h2 { margin-bottom: 1.25rem; font-size: clamp(2.5rem, 4.6vw, 4.5rem); line-height: 1; }
+.added-form[data-share] { --share: 100; }
+.added-form[data-share="30"] { --share: 30; } .added-form[data-share="40"] { --share: 40; } .added-form[data-share="50"] { --share: 50; }
+.added-form[data-share="60"] { --share: 60; } .added-form[data-share="70"] { --share: 70; } .added-form[data-share="80"] { --share: 80; } .added-form[data-share="90"] { --share: 90; }
+.added-form[data-share] > .stoin-contact-inner { width: calc(min(100%, 1360px) * var(--share) / 100); max-width: none; }
+.added-form[data-side="left"] > .stoin-contact-inner { margin-inline: max(0px, (100% - 1360px) / 2) auto; }
+.added-form[data-side="right"] > .stoin-contact-inner { margin-inline: auto max(0px, (100% - 1360px) / 2); }
+/* A narrow form asks one thing under the other. */
+.added-form .stoin-contact-inner { container-type: inline-size; }
+@container (max-width: 520px) { .added-form .stoin-contact-fields { grid-template-columns: 1fr; } }
+.added-form[data-in] { width: 100%; padding: 0; margin-block: calc(clamp(1.25rem, 2.4vw, 2.25rem) * var(--room, 1)); }
+.added-form[data-in][data-background] { padding: clamp(1.25rem, 3vw, 2.5rem); }
+.added-form[data-in] h2 { font-size: clamp(1.6rem, 2.6vw, 2.6rem); line-height: 1.1; }
+
 /* Inside a section, between two of its lines: the section has the room and the background already. */
 .added[data-in] { padding: 0; }
 .added[data-in]:not([data-background]) { background: none; }
 .added[data-in]:not([data-in="instead"]) { width: 100%; margin-block: calc(clamp(1.25rem, 2.4vw, 2.25rem) * var(--room, 1)); }
 .added[data-in][data-background] { padding: clamp(1.25rem, 3vw, 2.5rem); }
 .added[data-in] h2 { font-size: clamp(1.6rem, 2.6vw, 2.6rem); line-height: 1.1; }
+/* Lines, stars and buttons follow the words there: on a dark part they were dark on dark. */
+.added[data-in], .added-form[data-in] { --row-line: color-mix(in srgb, currentColor 28%, transparent); --row-accent: currentColor; }
+.added[data-in] a.button { border-color: currentColor; }
+.added-form[data-in] .stoin-required { color: inherit; }
 /* In place of a photo: the photo's own box, however the section draws it. */
 .added[data-in="instead"] { position: relative; width: 100%; height: 100%; min-height: 0; margin: 0; overflow: hidden; }
 .added[data-in="instead"] > :is(.shell, .shell-narrow), .added[data-in="instead"] :is(.slider, .added-photo) { width: 100%; height: 100%; max-width: none; margin: 0; }
@@ -84,7 +125,7 @@
 .added[data-in="instead"] .slider-controls button { border-color: transparent; background: rgb(255 255 255 / .86); color: #16211d; }
 
 @media (max-width: 700px) {
-  .added[data-share] > :is(.shell, .shell-narrow) { width: 100%; }
+  .added[data-share] > :is(.shell, .shell-narrow), .added-form[data-share] > .stoin-contact-inner { width: 100%; }
   .added .cta-grid, .added-photo:not([data-look="wide"]) { grid-template-columns: 1fr; }
   .added-photo[data-look="right"] img { order: 0; }
   .row-gallery:is([data-across="2"], [data-across="3"], [data-across="4"]) { grid-template-columns: repeat(2, 1fr); gap: 10px; }
@@ -92,9 +133,9 @@
 }
 
 /* The editing copy, before there is anything to show: where it will be (editor/bridge.js, fillAdded). */
-.added[data-stoin-empty] { display: grid; place-items: center; }
-.added[data-stoin-empty] > * { display: none; }
-.added[data-stoin-empty]::after { content: attr(data-stoin-empty); display: grid; place-items: center; width: calc(min(100%, 1360px) * var(--share, 100) / 100); min-height: 240px; padding: 1.5rem; border: 3px dashed #2563eb; border-radius: 14px; background: rgb(37 99 235 / .08); color: #1d4ed8; font: 600 17px/1.4 system-ui, sans-serif; text-align: center; }
-.added[data-stoin-empty][data-side="left"] { justify-items: start; }
-.added[data-stoin-empty][data-side="right"] { justify-items: end; }
+.stoin-contact[data-stoin-empty], .added[data-stoin-empty] { display: grid; place-items: center; }
+:is(.added, .added-form)[data-stoin-empty] > * { display: none; }
+:is(.added, .added-form)[data-stoin-empty]::after { content: attr(data-stoin-empty); display: grid; place-items: center; width: calc(min(100%, 1360px) * var(--share, 100) / 100); min-height: 240px; padding: 1.5rem; border: 3px dashed #2563eb; border-radius: 14px; background: rgb(37 99 235 / .08); color: #1d4ed8; font: 600 17px/1.4 system-ui, sans-serif; text-align: center; }
+.added[data-stoin-empty][data-side="left"], .added-form[data-stoin-empty][data-side="left"] { justify-items: start; }
+.added[data-stoin-empty][data-side="right"], .added-form[data-stoin-empty][data-side="right"] { justify-items: end; }
 .added[data-stoin-empty][data-in="instead"]::after { width: 100%; height: 100%; }

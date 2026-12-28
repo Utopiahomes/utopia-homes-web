@@ -3,6 +3,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { extname, join, relative, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { movedLinks, pointTag } from "./links.mjs";
+import { sizeClass, sizesCss } from "./look.mjs";
 import { hasMarkers, splitMarked, stripMarkers } from "./markers.mjs";
 import { hasMarks, marksHtml, plainWords } from "./marks.mjs";
 import { putInPlace, spotKeys } from "./spots.mjs";
@@ -40,15 +41,10 @@ export function hiddenKeys(path = hiddenPath) {
 // steps down to two up; the size is relative, so it follows the site's own type on every screen.
 export const sizesFile = "apps/web/src/site-content/text-sizes.json";
 const sizesPath = fileURLToPath(new URL("../src/site-content/text-sizes.json", import.meta.url));
-const sizeCss = { "-2": ".7em", "-1": ".84em", 1: "1.2em", 2: "1.45em" };
 // Bold is in the same file (2026-12-24: asked for bold, the editor typed ** into the line, which the page
-// showed as typed): "b", or "b" and the size step after it ("b1"). "bolder", so a heading that is
-// already bold never gets lighter.
-export const sizeClass = (look) => {
-  const step = typeof look === "string" ? Number(look.slice(1)) || 0 : look;
-  return [step ? `stoin-size-${step < 0 ? "down" : "up"}${Math.abs(step)}` : "", typeof look === "string" ? "stoin-size-bold" : ""].filter(Boolean).join(" ");
-};
-export const sizesCss = [...Object.entries(sizeCss).map(([step, size]) => `.${sizeClass(Number(step))}{font-size:${size}}`), ".stoin-size-bold{font-weight:bolder}"].join("\n");
+// showed as typed), and one wording's colour (28 Dec 2026): look.mjs reads each entry. "bolder", so a heading
+// that is already bold never gets lighter.
+export { sizeClass };
 
 /** Whether any wording has a line break, bold or a link: lib/content.ts marks it, so this step must take the marks out. */
 export function brokenLines(folder = fileURLToPath(new URL("../src/site-content/", import.meta.url))) {
@@ -268,7 +264,7 @@ async function filesIn(directory) {
 
 /** Finishes the public build: cuts the hidden parts out of every page and every other marker. */
 export async function finishPublicBuild(dist, keys = hiddenKeys(), sizes = textSizes(), links = movedLinks()) {
-  if (Object.keys(sizes).length) await writeFile(join(dist, "stoin-text.css"), `${sizesCss}\n`);
+  if (Object.keys(sizes).length) await writeFile(join(dist, "stoin-text.css"), `${sizesCss(sizes)}\n`);
   const cut = new Set();
   for (const file of await filesIn(dist)) {
     if (![".html", ".js", ".json", ".txt", ".xml", ".css", ".svg", ".webmanifest"].includes(extname(file))) continue;
@@ -278,7 +274,7 @@ export async function finishPublicBuild(dist, keys = hiddenKeys(), sizes = textS
     if (extname(file) === ".html") {
       const page = cutHidden(original, keys, sizes, links);
       next = page.html;
-      if (/class="stoin-size-/.test(next)) next = next.replace("</head>", '<link rel="stylesheet" href="/stoin-text.css"></head>');
+      if (/class="[^"]*stoin-(?:size|color)-/.test(next)) next = next.replace("</head>", '<link rel="stylesheet" href="/stoin-text.css"></head>');
       for (const [from, to] of page.hashes) next = next.replaceAll(from, to);
       for (const key of page.cut) cut.add(key);
       if (hasMarkers(next)) throw new Error(`Hidden parts left markers in ${relative(dist, file).split(sep).join("/")}`);

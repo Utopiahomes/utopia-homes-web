@@ -66,6 +66,7 @@ export const galleryAcross = ["2", "3", "4"] as const;
 // How much of the row it takes, at which side, and a picture's shape: what the owner painted (28 Dec 2026).
 export const partShares = ["30", "40", "50", "60", "70", "80", "90"] as const;
 export const partSides = ["left", "center", "right"] as const;
+export const reviewStars = ["5", "4", "3", "2", "1"] as const;
 export const partShapes = ["banner", "wide", "standard", "square", "tall"] as const;
 const shareField = { name: "share", kind: "choice", label: "Width (percent)", choices: partShares, optional: true } as const;
 const sideField = { name: "side", kind: "choice", label: "Side", choices: partSides, optional: true } as const;
@@ -114,7 +115,7 @@ export const blockCatalog = [
   {
     type: "contact",
     label: "Contact form",
-    fields: [{ name: "title", kind: "text" }, { name: "body", kind: "text", optional: true }, { name: "button", kind: "text" }, { name: "success", kind: "text" }],
+    fields: [{ name: "title", kind: "text", optional: true }, { name: "body", kind: "text", optional: true }, { name: "button", kind: "text" }, { name: "success", kind: "text" }, shareField, sideField, spotField],
     // Its fields, any number (custom forms, 2026-11-29): a label, a type, required or not, and a
     // dropdown's choices ("a | b | c").
     items: {
@@ -154,7 +155,7 @@ export const blockCatalog = [
   {
     type: "map",
     label: "Map",
-    fields: [{ name: "title", kind: "text" }, { name: "address", kind: "text" }, { name: "body", kind: "text", optional: true }, { name: "button", kind: "text" }],
+    fields: [{ name: "title", kind: "text", optional: true }, { name: "address", kind: "text" }, { name: "body", kind: "text", optional: true }, { name: "button", kind: "text" }, shareField, sideField, spotField],
     sample: { type: "map", title: "Find us", address: "Wildwood, NJ", body: "Steps from the beach and the boardwalk.", button: "Get directions" },
   },
   {
@@ -223,7 +224,7 @@ export const blockCatalog = [
   {
     type: "faq",
     label: "Questions and answers",
-    fields: [{ name: "title", kind: "text" }],
+    fields: [{ name: "title", kind: "text", optional: true }, shareField, sideField, spotField],
     items: {
       label: "Question",
       min: 1,
@@ -243,7 +244,7 @@ export const blockCatalog = [
   {
     type: "cards",
     label: "Cards with photos",
-    fields: [{ name: "title", kind: "text", optional: true }, { name: "body", kind: "text", optional: true }],
+    fields: [{ name: "title", kind: "text", optional: true }, { name: "body", kind: "text", optional: true }, shareField, sideField, spotField],
     items: {
       label: "Card",
       min: 1,
@@ -343,7 +344,7 @@ export const blockCatalog = [
   {
     type: "team",
     label: "Team",
-    fields: [{ name: "title", kind: "text" }],
+    fields: [{ name: "title", kind: "text", optional: true }, shareField, sideField, spotField],
     items: {
       label: "Person",
       min: 1,
@@ -355,6 +356,25 @@ export const blockCatalog = [
       type: "team",
       title: "Our team",
       items: [{ id: "r7001", photo: "/images/home/wildwoods-beach-summer.jpg", photoAlt: "Portrait", name: "Name", role: "Role", body: "A line about them." }],
+    },
+  },
+  // What customers said (28 Dec 2026, the editor's second ten words). Its rows start as our examples, which the
+  // editor asks about before a Publish: nobody's words are made up for them.
+  {
+    type: "reviews",
+    label: "Reviews",
+    fields: [{ name: "title", kind: "text", optional: true }, shareField, sideField, spotField],
+    items: {
+      label: "Review",
+      min: 1,
+      max: 12,
+      fields: [{ name: "quote", kind: "text" }, { name: "name", kind: "text" }, { name: "from", kind: "text", optional: true }, { name: "stars", kind: "choice", label: "Stars", choices: reviewStars, optional: true }],
+      sample: { quote: "Write what they said.", name: "A new customer" },
+    },
+    sample: {
+      type: "reviews",
+      title: "What people say",
+      items: [{ id: "r7501", quote: "Write what they said.", name: "A new customer" }],
     },
   },
 ] as const;
@@ -370,18 +390,19 @@ const addedBlock = z.discriminatedUnion("type", [
   group({ type: z.literal("photo"), ...painted, shape: z.enum(partShapes).optional(), look: z.enum(photoLooks).optional(), photo, photoAlt: text, eyebrow: optionalText, title: optionalText, body: optionalText }),
   group({ type: z.literal("quote"), quote: text, attribution: optionalText }),
   group({ type: z.literal("cta"), ...painted, title: optionalText, body: optionalText, button: text, link }),
-  group({ type: z.literal("contact"), title: text, body: optionalText, button: text, success: text, items: rows({ label: text, kind: z.enum(formFieldKinds), required: z.enum(["yes", "no"]), options: optionalText }, 20).optional() }),
+  group({ type: z.literal("contact"), ...painted, title: optionalText, body: optionalText, button: text, success: text, items: rows({ label: text, kind: z.enum(formFieldKinds), required: z.enum(["yes", "no"]), options: optionalText }, 20).optional() }),
   group({ type: z.literal("booking"), title: text, body: optionalText, button: text, link }),
   group({ type: z.literal("video"), ...painted, video, title: optionalText, body: optionalText }),
-  group({ type: z.literal("map"), title: text, address: text, body: optionalText, button: text }),
+  group({ type: z.literal("map"), ...painted, title: optionalText, address: text, body: optionalText, button: text }),
   group({ type: z.literal("icons"), title: optionalText, body: optionalText, items: rows({ icon, title: text, body: optionalText }, 12) }),
   group({ type: z.literal("steps"), title: text, body: optionalText, items: rows({ title: text, body: optionalText }, 12) }),
   group({ type: z.literal("checklist"), title: text, body: optionalText, items: rows({ text }, 16) }),
-  group({ type: z.literal("faq"), title: text, items: rows({ question: text, answer: text }, 20) }),
-  group({ type: z.literal("cards"), title: optionalText, body: optionalText, items: rows({ photo, photoAlt: text, title: text, body: optionalText, link: link.optional() }, 9) }),
+  group({ type: z.literal("faq"), ...painted, title: optionalText, items: rows({ question: text, answer: text }, 20) }),
+  group({ type: z.literal("cards"), ...painted, title: optionalText, body: optionalText, items: rows({ photo, photoAlt: text, title: text, body: optionalText, link: link.optional() }, 9) }),
   group({ type: z.literal("gallery"), ...painted, title: optionalText, across: z.enum(galleryAcross).optional(), items: rows({ photo, photoAlt: text }, 16) }),
   group({ type: z.literal("slider"), ...painted, shape: z.enum(partShapes).optional(), title: optionalText, direction: z.enum(sliderDirections).optional(), show: z.enum(sliderShows).optional(), speed: z.enum(sliderSpeeds).optional(), items: rows({ photo, photoAlt: text }, 16) }),
-  group({ type: z.literal("team"), title: text, items: rows({ photo, photoAlt: text, name: text, role: optionalText, body: optionalText }, 12) }),
+  group({ type: z.literal("reviews"), ...painted, title: optionalText, items: rows({ quote: text, name: text, from: optionalText, stars: z.enum(reviewStars).optional() }, 12) }),
+  group({ type: z.literal("team"), ...painted, title: optionalText, items: rows({ photo, photoAlt: text, name: text, role: optionalText, body: optionalText }, 12) }),
   group({
     type: z.literal("story"),
     items: rows({ title: text, body: optionalText, tone: z.enum(storyTones), words: z.enum(storyWords).optional(), back: z.enum(storyArt).optional(), front: z.enum(storyArt).optional(), move: z.enum(storyMoves).optional(), photo: photo.optional(), photoAlt: optionalText }, 12),
@@ -445,7 +466,7 @@ export const contentSchemas = {
   // One wording smaller or larger, in steps, or bold (editor/hidden.mjs).
   // Where a button or link written in the pages goes, when the owner changed it (editor/links.mjs).
   "links": z.object({ links: z.record(z.string().regex(/^[\w.-]{3,200}$/), z.string().regex(/^(?:https:\/\/[^\s<>"]{3,490}|mailto:[^\s<>"]{3,300}|tel:[+\d\s().-]{3,40}|\/(?!\/)[\w\-./#?=&]{0,300})$/)) }).strict(),
-  "text-sizes": z.object({ sizes: z.record(z.string().regex(/^[\w.-]{3,200}$/), z.union([z.literal(-2), z.literal(-1), z.literal(1), z.literal(2), z.string().regex(/^b(?:-?[12])?$/)])) }).strict(),
+  "text-sizes": z.object({ sizes: z.record(z.string().regex(/^[\w.-]{3,200}$/), z.union([z.literal(-2), z.literal(-1), z.literal(1), z.literal(2), z.string().regex(/^(?:b(?:-?[12])?|(?:b?-?[12]|b)?#[0-9a-f]{6})$/i)])) }).strict(),
   "pages": group({ pages: z.array(ownerPage).max(40) }),
   "layout": z.record(z.string().regex(/^[\w-]+$/), pageLayout),
   // Ordered lists the owner or Lucy can reorder (none on this site yet; the editor reads the file).

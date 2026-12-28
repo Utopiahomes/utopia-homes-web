@@ -9,6 +9,9 @@
 [data-align="left"] :has(> :is(h1, h2, h3, h4, p)):has(> :is(a)) { text-align: left; }
 [data-align="right"] :has(> :is(h1, h2, h3, h4, p)):has(> :is(a)) { text-align: right; }
 [data-align="center"] :has(> :is(h1, h2, h3, h4, p)):has(> :is(a)) { text-align: center; }
+/* Words in a box only as wide as themselves had nowhere to go (28 Dec 2026): the box takes the row. */
+[data-align].home-gathering > div:last-child { width: 100%; }
+[data-align] .home-featured-heading > div:first-child { flex: 1; }
 [data-heading-color] :is(h1, h2), [data-heading-color] :is(h1, h2) * { color: var(--look-heading) !important; }
 [data-words-color] :is(p, li, blockquote):not(.eyebrow):not(:has(> .button)) { color: var(--look-words) !important; }
 [data-title-color] :is(h3, h4), [data-title-color] :is(h3, h4) * { color: var(--look-title) !important; }

@@ -35,7 +35,7 @@ test("each look the build draws is drawn in the editing copy too", async () => {
 test("each setting of an added section that its page reads is kept in step in the editing copy", async () => {
   const [section, schema, bridge, css, slider] = await Promise.all([read("components/AddedSection.astro"), read("lib/content-schema.ts"), read("../editor/bridge.js"), read("styles/added.css"), read("lib/slider.ts")]);
   const names = [...section.matchAll(/\{\.\.\.set\("([^"]+)"\)\}/g)].flatMap(([, found]) => found.split(" "));
-  assert.deepEqual([...names].sort(), ["across", "direction", "look", "show", "speed"]);
+  assert.deepEqual([...names].sort(), ["across", "direction", "look", "show", "speed", "stars"]);
   for (const name of names) {
     assert.ok(schema.includes(`{ name: "${name}", kind: "choice"`), `${name} is not in the catalog`);
     assert.ok(css.includes(`[data-${name}=`) || slider.includes(`dataset.${name}`), `nothing reads data-${name}`);

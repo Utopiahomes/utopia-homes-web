@@ -5,6 +5,7 @@ import sizesFile from "../../apps/web/src/site-content/text-sizes.json" with { t
 import stays from "../../apps/web/src/site-content/stays.json" with { type: "json" };
 import { markContent } from "./markers.js";
 import { hasMarks } from "../../apps/web/editor/marks.mjs";
+import { sizeClass } from "../../apps/web/editor/look.mjs";
 
 // Ray, 2026-11-23: "Upgrade the site to be editable". Page wording the owner can change lives in
 // content/site-content/*.json, the files the Stoin owner editor (app.stoin.ai/owner) publishes to
@@ -39,12 +40,8 @@ const marked = <T,>(name: string, data: T): T => (editMode ? markContent(name, d
 /** For a part React draws again in the browser: cutting its HTML isn't enough, so it leaves the line
  * out itself. In the editing copy everything is drawn, and the editor fades what is off. */
 export const isOff = (key: string) => !editMode && hidden.includes(key);
-/** The class of a resized or bold line (hidden.mjs writes its CSS, and has the same rule), or undefined. */
-export const sizeClassOf = (key: string) => {
-  const look = editMode ? 0 : (sizes[key] ?? 0);
-  const step = typeof look === "string" ? Number(look.slice(1)) || 0 : look;
-  return [step ? `stoin-size-${step < 0 ? "down" : "up"}${Math.abs(step)}` : "", typeof look === "string" ? "stoin-size-bold" : ""].filter(Boolean).join(" ") || undefined;
-};
+/** The class of a resized, bold or coloured line (hidden.mjs writes its CSS), or undefined. */
+export const sizeClassOf = (key: string) => (editMode ? undefined : sizeClass(sizes[key] ?? 0) || undefined);
 
 export const wording = {
   home: marked("home", home),

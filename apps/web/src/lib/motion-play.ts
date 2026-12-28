@@ -37,11 +37,26 @@ function piecesOf(box: Element): Element[] {
   return found;
 }
 
+/** One section's entrance, now: the editing copy shows what the owner picked (editor/bridge.js, "play"). */
+function playSection(section: HTMLElement, effect: string): void {
+  const name = SECTION_EFFECT[effect];
+  if (!name) return;
+  const pieces = name === "fadeIn" ? [section] : piecesOf(section);
+  pieces.forEach((piece, index) => {
+    piece.classList.remove("animated", ...Object.values(SECTION_EFFECT));
+    window.setTimeout(() => {
+      piece.classList.add("animated", name);
+      piece.addEventListener("animationend", () => piece.classList.remove("animated", name), { once: true });
+    }, 60 + Math.min(index, 4) * STAGGER_MS);
+  });
+}
+
 type Entrance = { element: HTMLElement; name: string; delay: number; speed: string; stagger: boolean };
 
 export function startMotion(): void {
   const root = document.documentElement;
   startStickies();
+  if (import.meta.env.PUBLIC_EDIT_MODE === "1") (window as unknown as { stoinPlaySection: typeof playSection }).stoinPlaySection = playSection;
   if (!root.classList.contains("motion")) {
     startCarousels(false);
     return;

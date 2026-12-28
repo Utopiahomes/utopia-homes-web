@@ -63,7 +63,7 @@ const nextTone = (index: number) => {
   const next = storyRows[index + 1];
   return next && next !== storyBlank ? pick(next.tone, storyTones, "dark") : "page";
 };
-const blank: Row = { id: "ROW", icon: "star", title: "", body: "", text: "", question: "", answer: "", photo: "/images/home/wildwoods-beach-summer.jpg", photoAlt: "", name: "", role: "", link: "" };
+const blank: Row = { id: "ROW", icon: "star", title: "", body: "", text: "", question: "", answer: "", photo: "/images/home/wildwoods-beach-summer.jpg", photoAlt: "", name: "", role: "", link: "", quote: "", from: "" };
 // A Cal.com booking page shows inline; any other booking link is a button (2026-11-27).
 const bookingFrame = (link: string) => {
   const plain = stripMarkers(link);
@@ -138,13 +138,13 @@ const filmOrder = (id: string) => {
   </section>
 )}
 {block.type === "map" && (
-  <section class="section added" {...root}>
+  <section class="section added" {...box} {...root}>
     <div class="shell-narrow">
       <div class="section-heading">
-        <h2 {...k("title")}>{block.title}</h2>
-        {block.body && <p {...k("body")}>{block.body}</p>}
+        {(block.title || keyPrefix) && <h2 {...k("title")} hidden={!block.title}>{block.title}</h2>}
+        {(block.body || keyPrefix) && <p {...k("body")} hidden={!block.body}>{block.body}</p>}
       </div>
-      <div class="map-frame">
+      <div class="map-frame" {...(keyPrefix ? { "data-stoin-map": "" } : {})}>
         <iframe src={mapEmbed(stripMarkers(block.address))} title={`Map of ${stripMarkers(block.address)}`} loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
       </div>
       <p class="map-address" {...k("address")}>{block.address}</p>
@@ -164,10 +164,10 @@ const filmOrder = (id: string) => {
   </section>
 )}
 {block.type === "contact" && (
-  <section class="stoin-contact" {...root}>
+  <section class="stoin-contact added-form" {...box} {...root}>
     <div class="stoin-contact-inner">
-      <h2 {...k("title")}>{block.title}</h2>
-      {block.body && <p {...k("body")}>{block.body}</p>}
+      {(block.title || keyPrefix) && <h2 {...k("title")} hidden={!block.title}>{block.title}</h2>}
+      {(block.body || keyPrefix) && <p {...k("body")} hidden={!block.body}>{block.body}</p>}
       <form class="stoin-contact-form" data-stoin-contact novalidate={keyPrefix ? true : undefined}>
         <div class="stoin-contact-fields" {...listTags}>
           {[...formRows, ...(keyPrefix ? [formBlank] : [])].map((row, index) => {
@@ -176,6 +176,7 @@ const filmOrder = (id: string) => {
             const name = `f${index}`;
             const wide = kind === "textarea" || kind === "checkbox" || kind === "file";
             const choices: string[] = String(stripMarkers(row.options ?? "")).split("|").map((choice: string) => choice.trim()).filter(Boolean);
+            // editor/bridge.js (fillField) draws the same field while it is being chosen.
             const field = { "data-stoin-field": "", "data-kind": kind, "data-label": stripMarkers(row.label ?? "") };
             return (
               <div class={`stoin-field${wide ? " stoin-contact-wide" : ""}${kind === "checkbox" ? " stoin-field-check" : ""}`} {...rowTag(row.id)} data-stoin-template={row === formBlank ? "" : undefined} hidden={row === formBlank}>
@@ -282,9 +283,9 @@ const filmOrder = (id: string) => {
   </section>
 )}
 {block.type === "faq" && (
-  <section class="section added" {...root}>
+  <section class="section added" {...box} {...root}>
     <div class="shell-narrow">
-      <div class="section-heading"><h2 {...k("title")}>{block.title}</h2></div>
+      {(block.title || keyPrefix) && <div class="section-heading"><h2 {...k("title")} hidden={!block.title}>{block.title}</h2></div>}
       <div class="row-faq" {...listTags}>
         {[...rowList, ...(keyPrefix ? [blank] : [])].map((row) => (
           <details {...rowTag(row.id)} data-stoin-template={row === blank ? "" : undefined} hidden={row === blank} open={keyPrefix ? true : undefined}>
@@ -297,7 +298,7 @@ const filmOrder = (id: string) => {
   </section>
 )}
 {block.type === "cards" && (
-  <section class="section added" {...root}>
+  <section class="section added" {...box} {...root}>
     <div class="shell">
       {(block.title || keyPrefix) && (
         <div class="section-heading center">
@@ -386,10 +387,26 @@ const filmOrder = (id: string) => {
     </ol>
   </section>
 )}
-{block.type === "team" && (
-  <section class="section added" {...root}>
+{block.type === "reviews" && (
+  <section class="section added" {...box} {...root}>
     <div class="shell">
-      <div class="section-heading center"><h2 {...k("title")}>{block.title}</h2></div>
+      {(block.title || keyPrefix) && <div class="section-heading center"><h2 {...k("title")} hidden={!block.title}>{block.title}</h2></div>}
+      <ul class="row-reviews" {...listTags}>
+        {[...rowList, ...(keyPrefix ? [blank] : [])].map((row) => (
+          <li {...rowTag(row.id)} data-stoin-template={row === blank ? "" : undefined} hidden={row === blank}>
+            {(row.stars || keyPrefix) && <p class="row-stars" {...set("stars")} data-stars={plainOf(row.stars)}><span class="sr-only">{row.stars ? `${plainOf(row.stars)} out of 5 stars` : ""}</span></p>}
+            <blockquote {...rk(row.id, "quote")}>{row.quote}</blockquote>
+            <p class="row-reviewer"><strong {...rk(row.id, "name")}>{row.name}</strong>{(row.from || keyPrefix) && <span {...rk(row.id, "from")} hidden={!row.from}>{row.from}</span>}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+)}
+{block.type === "team" && (
+  <section class="section added" {...box} {...root}>
+    <div class="shell">
+      {(block.title || keyPrefix) && <div class="section-heading center"><h2 {...k("title")} hidden={!block.title}>{block.title}</h2></div>}
       <ul class="row-team" {...listTags}>
         {[...rowList, ...(keyPrefix ? [blank] : [])].map((row) => (
           <li {...rowTag(row.id)} data-stoin-template={row === blank ? "" : undefined} hidden={row === blank}>

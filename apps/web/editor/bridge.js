@@ -537,6 +537,8 @@
       if (src && image.getAttribute("src") !== src) image.setAttribute("src", src);
       image.setAttribute("alt", typeof values.photoAlt === "string" ? values.photoAlt : "");
     });
+    row.querySelectorAll("[data-stoin-set]").forEach(function (element) { applySet(element, values); });
+    if (row.classList.contains("stoin-field")) fillField(row, values);
     row.querySelectorAll("a[data-stoin-link]").forEach(function (link) {
       var value = values[link.getAttribute("data-stoin-link")];
       var ok = typeof value === "string" && md.safeHref(value);
@@ -549,6 +551,38 @@
       var path = svg.querySelector("path");
       if (path) path.setAttribute("d", iconPath(values[field]));
     });
+  }
+
+  // Settings (which way a slider moves, a review's stars), as the build writes them.
+  function applySet(element, values) {
+    element.getAttribute("data-stoin-set").split(" ").forEach(function (name) {
+      var value = typeof values[name] === "string" ? values[name] : "";
+      if (!value) element.removeAttribute("data-" + name);
+      else if (element.getAttribute("data-" + name) !== value) element.setAttribute("data-" + name, value);
+    });
+  }
+
+  // One thing a contact form asks, as components/AddedSection.astro draws it. Why (28 Dec 2026): every new field
+  // was a one-line box here until a Publish, whatever the owner had picked: a date, a long answer, a list.
+  function fillField(row, values) {
+    var kind = values.kind || "text", needed = values.required === "yes", choices = String(values.options || "").split("|").map(function (each) { return each.trim(); }).filter(Boolean);
+    var now = [kind, needed, choices.join("|")].join("/");
+    var label = row.querySelector("label"), words = label && label.querySelector("[data-stoin-key]");
+    if (!words || row.getAttribute("data-drawn") === now) return;
+    row.setAttribute("data-drawn", now);
+    row.className = "stoin-field" + (/^(?:textarea|checkbox|file)$/.test(kind) ? " stoin-contact-wide" : "") + (kind === "checkbox" ? " stoin-field-check" : "");
+    label.querySelectorAll("input, textarea, select, .stoin-required").forEach(function (old) { old.remove(); });
+    var field = document.createElement(kind === "textarea" || kind === "select" ? kind : "input");
+    if (kind === "textarea") field.rows = 5;
+    else if (kind === "select") ["Choose…"].concat(choices).forEach(function (choice) { field.add(new Option(choice)); });
+    else field.type = kind === "phone" ? "tel" : kind;
+    if (kind === "checkbox") label.prepend(field);
+    else label.append(field);
+    if (!needed || kind === "checkbox") return;
+    var star = document.createElement("b");
+    star.className = "stoin-required";
+    star.textContent = " *";
+    words.after(star);
   }
 
   function fillRows(section, prefix, block) {
@@ -577,6 +611,28 @@
     });
   }
 
+  var EMPTY = {
+    photo: "Your picture goes here. Now pick it.",
+    cards: "Your cards go here. Now pick a picture for each one.",
+    team: "Your people go here. Now pick their pictures.",
+    reviews: "Your reviews go here. Now type the first one.",
+    faq: "Your questions go here. Now type the first one.",
+    contact: "Your form goes here. Now pick what it asks.",
+    map: "Your map goes here. Now type the address.",
+  };
+  // The same map as src/lib/map.ts. It waits until the typing stops: each change loads a new one.
+  var mapTimer = 0;
+  function showMap(box, address) {
+    var frame = box.querySelector("iframe"), src = "https://www.google.com/maps?q=" + encodeURIComponent(address) + "&output=embed";
+    if (!frame || !address || frame.getAttribute("data-asked") === src) return;
+    frame.setAttribute("data-asked", src);
+    window.clearTimeout(mapTimer);
+    mapTimer = window.setTimeout(function () {
+      if (frame.getAttribute("src") !== src) frame.setAttribute("src", src);
+    }, frame.hasAttribute("data-shown") ? 900 : 0);
+    frame.setAttribute("data-shown", "");
+  }
+
   function insideRows(element) {
     return !!element.closest("[data-stoin-items]");
   }
@@ -584,14 +640,9 @@
   function fillAdded(section, page, id, block) {
     var prefix = "layout." + page + ".added." + id + ".";
     fillRows(section, prefix, block);
-    // Its settings (which way a slider moves, how many pictures across), as the build writes them.
+    section.querySelectorAll("[data-stoin-map]").forEach(function (box) { showMap(box, typeof block.address === "string" ? block.address.trim() : ""); });
     [section].concat(Array.from(section.querySelectorAll("[data-stoin-set]"))).forEach(function (element) {
-      if (!element.hasAttribute("data-stoin-set")) return;
-      element.getAttribute("data-stoin-set").split(" ").forEach(function (name) {
-        var value = typeof block[name] === "string" ? block[name] : "";
-        if (!value) element.removeAttribute("data-" + name);
-        else if (element.getAttribute("data-" + name) !== value) element.setAttribute("data-" + name, value);
-      });
+      if (element.hasAttribute("data-stoin-set") && !element.closest("[data-stoin-item]")) applySet(element, block);
     });
     section.querySelectorAll("[data-stoin-key]").forEach(function (element) {
       if (insideRows(element)) return;
@@ -611,8 +662,8 @@
       if (typeof block.photoAlt === "string") image.setAttribute("alt", block.photoAlt);
     });
     // Nothing in it yet: a box where it will be, so the owner sees the place they painted.
-    var empty = Array.isArray(block.items) ? !block.items.length : block.type === "photo" && !block.photo;
-    if (empty) section.setAttribute("data-stoin-empty", block.type === "photo" ? "Your picture goes here. Now pick it." : "Your " + block.type + " goes here. Now pick its pictures.");
+    var empty = Array.isArray(block.items) ? !block.items.length : (block.type === "photo" && !block.photo) || (block.type === "map" && !block.address);
+    if (empty) section.setAttribute("data-stoin-empty", EMPTY[block.type] || "Your " + block.type + " goes here. Now pick its pictures.");
     else section.removeAttribute("data-stoin-empty");
     section.querySelectorAll("a.button").forEach(function (link) {
       if (typeof block.link === "string" && md.safeHref(block.link)) link.setAttribute("href", block.link);
@@ -722,6 +773,7 @@
   // One row per look the editor can set: the attribute the build puts on the section, the values it can
   // hold, and the CSS variables that carry it. A look the editor didn't send is left alone. How a section
   // comes into view ("motion") isn't here: it can't be seen on a page that is already open.
+  // The editor plays it instead when the owner picks one ("play" below).
   var COLOUR = /^#[0-9a-f]{6}$/i, NUMBER = /^\d{2,3}$/;
   var LOOKS = {
     align: ["data-align", /^(?:left|center|right)$/],
@@ -874,11 +926,14 @@
   function applySizes(sizes) {
     document.querySelectorAll(keySelector).forEach(function (element) {
       var key = element.getAttribute("data-stoin-key");
-      // A bold line is "b", or "b" and its step ("b1").
-      var look = sizes[key], bold = typeof look === "string";
-      var size = SIZES[bold ? look.slice(1) : look];
+      // The same entries as editor/look.mjs: a step, "b" for bold, a colour at the end.
+      var look = /^(b)?(-?[12])?(#[0-9a-f]{6})?$/i.exec(String(sizes[key] || "")) || [], bold = Boolean(look[1]);
+      var size = SIZES[look[2]];
       element.style.removeProperty("font-size");
       element.style.removeProperty("font-weight");
+      element.style.removeProperty("color");
+      element.toggleAttribute("data-stoin-colored", Boolean(look[3]));
+      if (look[3]) element.style.setProperty("color", look[3], "important");
       if (bold) element.style.setProperty("font-weight", "bolder", "important");
       if (!size) return;
       // An added section's key is on the heading itself, not on a span in it, so its step is taken from
@@ -996,6 +1051,8 @@
         ".over{border:3px solid " + BLUE + ";background:rgb(37 99 235/.2);box-shadow:0 0 0 2px #fff}" +
         ".on{border:3px solid " + BLUE + "}" +
         ".paint{border:2px dashed #fff;background:rgb(37 99 235/.32);box-shadow:0 0 0 2px " + BLUE + "}" +
+        ".maybe{border:2px dashed " + BLUE + ";box-shadow:0 0 0 1px #fff}" +
+        ".on .tag{top:100%;transform:translate(-50%,8px)}" +
         ".tag{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);padding:7px 14px;border-radius:99px;background:" + BLUE + ";color:#fff;white-space:nowrap;box-shadow:0 2px 10px rgb(0 0 0/.3)}" +
         ".tip{position:fixed;left:50%;top:14px;transform:translateX(-50%);max-width:92vw;padding:11px 18px;border-radius:12px;background:#111827;color:#fff;font-size:15px;text-align:center;box-shadow:0 6px 24px rgb(0 0 0/.35)}" +
         ".badge{position:absolute;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:#fff;color:" + BLUE + ";border:2px solid " + BLUE + ";font-size:18px;box-shadow:0 2px 8px rgb(0 0 0/.3)}" +
@@ -1197,6 +1254,7 @@
 
   // What a change is for: the section, the words, or the smallest thing under the mouse.
   function thingUnder(event) {
+    if (pick.want === "links") return linkUnder(event);
     var target = event.target instanceof Element ? event.target : null;
     if (!target) return null;
     var words = pick.want !== "part" && target.closest(keySelector);
@@ -1208,7 +1266,49 @@
     var part = target.closest("[data-stoin-section]");
     return part ? { element: part, key: "" } : null;
   }
+  // What a link or button on the page is called in the draft ("keys" are the ones the website can send elsewhere):
+  // its words' key, or a card's own link, where the whole card is the thing to click.
+  function boxesFor(key) {
+    var card = key.match(/^(layout\..+\.items)\.([\w-]+)\.link$/);
+    var found = card ? matching("[data-stoin-items]", "data-stoin-items", card[1]).map(function (list) { return list.querySelector('[data-stoin-item="' + CSS.escape(card[2]) + '"]'); }) : elementsFor(key).map(function (words) { return words.closest("a"); });
+    return found.filter(function (each) { return each && each.getClientRects().length && getComputedStyle(each).visibility !== "hidden"; });
+  }
+  function linkUnder(event) {
+    var found = null;
+    pick.keys.forEach(function (key) {
+      boxesFor(key).forEach(function (box) { if (!found && box.contains(event.target)) found = { element: box, key: key }; });
+    });
+    return found;
+  }
+  function showLinks(thing) {
+    pick.over = thing;
+    drawing().marks.replaceChildren();
+    pick.keys.forEach(function (key) {
+      boxesFor(key).forEach(function (element) {
+        var box = pageBox(element), on = key === pick.on;
+        var mark = boxed(on ? "on" : thing && thing.key === key ? "over" : "maybe", box.x - 4, box.y - 4, box.w + 8, box.h + 8, on ? pick.note : "");
+        drawn.marks.append(mark);
+        // Where it goes, written under it and never past the edge of the page.
+        var tag = mark.firstChild && mark.firstChild.getBoundingClientRect(), over = tag ? Math.max(0, tag.right - document.documentElement.clientWidth + 8) - Math.max(0, 8 - tag.left) : 0;
+        if (over) mark.firstChild.style.marginLeft = -over + "px";
+      });
+    });
+  }
+  // The colour behind some words, where one colour is: "" over a photo or a fade, where no one can say.
+  function behindAt(x, y) {
+    var under = document.elementsFromPoint(x, y);
+    for (var i = 0; i < under.length; i += 1) {
+      if (/^(?:IMG|VIDEO|CANVAS|IFRAME)$/.test(under[i].tagName)) return "";
+      var style = getComputedStyle(under[i]);
+      if (style.backgroundImage !== "none") return "";
+      var color = style.backgroundColor.match(/[\d.]+/g) || [];
+      if (color.length >= 3 && (color.length < 4 || Number(color[3]) > 0.9)) return style.backgroundColor;
+    }
+    return "rgb(255, 255, 255)";
+  }
+
   function showThing(thing) {
+    if (pick.want === "links") return showLinks(thing);
     drawing().marks.replaceChildren();
     var on = pick.on && (pick.want === "part" ? document.querySelector('[data-stoin-section="' + CSS.escape(pick.on) + '"]') : elementsFor(pick.on)[0] || matching(photoSelector, "data-stoin-image", pick.on)[0]);
     [[on, "on"], [thing && thing.element !== on ? thing.element : null, "over"]].forEach(function (pair) {
@@ -1219,7 +1319,7 @@
   }
 
   function setPick(message) {
-    var want = /^(?:spot|photos|part|words|any)$/.test(message.want) ? message.want : "";
+    var want = /^(?:spot|photos|part|words|any|links)$/.test(message.want) ? message.want : "";
     window.clearInterval(timer);
     paint = null;
     hover = null;
@@ -1238,6 +1338,7 @@
     pick = {
       want: want, name: String(message.name || ""), title: String(message.title || ""), swap: message.swap === true, between: message.between === true,
       skip: typeof message.skip === "string" ? message.skip : "", many: message.many === true, on: typeof message.on === "string" ? message.on : "",
+      keys: Array.isArray(message.keys) ? message.keys.filter(function (key) { return typeof key === "string" && /^[\w.-]{1,200}$/.test(key); }) : [], note: String(message.note || ""),
       chosen: Array.isArray(message.chosen) ? message.chosen.filter(function (each) { return each && typeof each.value === "string"; }) : [],
     };
     document.documentElement.setAttribute("data-stoin-pick", want);
@@ -1250,6 +1351,10 @@
     if (want === "photos") {
       drawBadges();
       timer = window.setInterval(drawBadges, 500);
+    } else if (want === "links") {
+      showLinks(null);
+      // The menu stays put while the page scrolls under it.
+      timer = window.setInterval(function () { showLinks(pick.over); }, 400);
     } else if (want !== "spot") showThing(null);
   }
 
@@ -1344,6 +1449,8 @@
       if (!thing) return;
       send("part", {
         section: sectionOf(thing.element), key: thing.key, photo: thing.photo === true, words: ownWords(thing.element),
+        color: thing.key && !thing.photo ? getComputedStyle(thing.element).color : "", behind: thing.key && !thing.photo ? behindAt(event.clientX, event.clientY) : "",
+        lines: thing.element.querySelectorAll("h1,h2,h3,h4,p,blockquote").length,
         width: thing.photo ? Number(thing.element.getAttribute("width")) || thing.element.naturalWidth : 0,
         height: thing.photo ? Number(thing.element.getAttribute("height")) || thing.element.naturalHeight : 0,
       });
@@ -1425,6 +1532,10 @@
       if (!shown) return;
       var there = shown.getBoundingClientRect();
       if (there.top > window.innerHeight * 0.7 || there.bottom < window.innerHeight * 0.3) shown.scrollIntoView({ block: "center", behavior: "smooth" });
+    } else if (message.type === "play") {
+      // How a part comes into view, played once here with the website's own code (lib/motion-play.ts).
+      var moved = typeof message.section === "string" && document.querySelector('[data-stoin-section="' + CSS.escape(message.section) + '"]');
+      if (moved && window.stoinPlaySection) window.stoinPlaySection(moved, String(message.effect || ""));
     } else if (message.type === "clear") {
       finish(false);
       if (selected) selected.removeAttribute("data-stoin-selected");
