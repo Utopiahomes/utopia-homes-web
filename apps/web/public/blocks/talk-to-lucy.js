@@ -217,7 +217,7 @@
     var query = "page=" + encodeURIComponent(location.href) + "&title=" + encodeURIComponent(document.title || "") +
       "&ref=" + encodeURIComponent(document.referrer || "");
     if (site) {
-      query += "&site=" + encodeURIComponent(site);
+      query += "&site=" + encodeURIComponent(site) + "&says=where";
       if (company) query += "&company=" + encodeURIComponent(company);
       if (synthKey) query += "&synth=" + encodeURIComponent(synthKey);
       // The site's own name for its synth ("Talk with Sophie"), shown in the panel (app panel-client).
@@ -281,7 +281,26 @@
     if (box) box.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
+  // Ray, 2026-12-28 ("the synth can automatically fill out a contact form at the end of the call"):
+  // the close button tells the panel first. If they talked and left no details, it answers
+  // "stoin:stay" and shows its details card, filled in; "stoin:leave" when it's done. No answer (an
+  // older panel, or one still loading) closes as before, and a second press always closes.
+  var leaving = 0;
+  function leave() {
+    var frame = panel && panel.querySelector("iframe");
+    if (leaving || !frame || !frame.contentWindow) return close();
+    frame.contentWindow.postMessage({ type: "stoin:leaving" }, new URL(app).origin);
+    leaving = setTimeout(close, 700);
+  }
+  function pullUp() {
+    if (!panel) return;
+    if (panel.classList.contains("st-phone")) { panel.classList.add("st-up"); fitPhone(); }
+    if (panel.classList.contains("st-min")) minimize(false, panel.querySelector(".st-mini"));
+  }
+
   function close() {
+    clearTimeout(leaving);
+    leaving = 0;
     talking(false);
     var dock = document.querySelector("[data-stoin-dock].is-talking");
     if (dock) dock.classList.remove("is-talking");
@@ -393,6 +412,8 @@
       wanted = "";
       setTimeout(function () { scrollToSection(inner.document, heading); }, 300);
     }
+    inner.document.addEventListener("click", wentOn, true);
+    inner.document.addEventListener("submit", wentOn, true);
     // Links off this site open in a tab, and "_top" links stay in the frame, so the call goes on.
     inner.document.addEventListener("click", function (event) {
       var link = event.target && event.target.closest ? event.target.closest("a[href]") : null;
@@ -574,6 +595,25 @@
     if (!fresh) { try { shell.contentWindow.location.replace(rel); } catch (error) { shell.src = rel; } }
     history.pushState({ stoinShell: rel }, "", rel);
   }
+
+  // Ray, 2026-12-29 (goals for every website): a visitor who presses a link that books, buys or
+  // calls while talking with the synth took the step the site is for. The panel is told of links
+  // that leave the site, call or write, or whose address looks like booking; never what was typed.
+  function wentOn(event) {
+    if (!panel || !site) return;
+    var from = event.target;
+    var on = from && from.closest ? from.closest(event.type === "submit" ? "form[action]" : "a[href]") : null;
+    if (!on || panel.contains(on)) return;
+    var to;
+    try { to = new URL(on.getAttribute(event.type === "submit" ? "action" : "href"), on.baseURI); } catch (error) { return; }
+    var web = /^https?:$/.test(to.protocol);
+    if (!web && !/^(tel|mailto|sms):$/.test(to.protocol)) return;
+    if (web && to.origin === location.origin && !/book|reserv|order|checkout|cart|appointment|schedule/i.test(to.pathname)) return;
+    var frame = panel.querySelector("iframe");
+    if (frame && frame.contentWindow) frame.contentWindow.postMessage({ type: "stoin:went", to: web ? to.origin + to.pathname : to.protocol }, new URL(app).origin);
+  }
+  document.addEventListener("click", wentOn, true);
+  document.addEventListener("submit", wentOn, true);
 
   // While she's on the call, a plain click on a link of this site opens that page in the frame
   // instead of leaving this one (which hung up). The site's own scripts go first (bubble phase: a
@@ -824,7 +864,7 @@
     var x = el("button", "", "\u00d7");
     x.type = "button";
     x.setAttribute("aria-label", "Close and leave the meeting");
-    x.addEventListener("click", close);
+    x.addEventListener("click", leave);
     // A sign-in reaches the panel only on stoin.ai itself (app talk-client.tsx); elsewhere Lucy
     // opens the guest room, so the link would only mislead (Ray, 2026-12-09, on the preview).
     if (!site && /(^|\.)stoin\.ai$/.test(location.hostname)) {
@@ -887,6 +927,9 @@
     var frame = document.querySelector(".st-panel iframe");
     if (event.origin !== new URL(app).origin || !frame || event.source !== frame.contentWindow) return;
     var data = event.data || {};
+    if (data.type === "stoin:stay") { clearTimeout(leaving); pullUp(); return; }
+    if (data.type === "stoin:leave") { if (leaving) close(); return; }
+    if (data.type === "stoin:grow") { pullUp(); return; }
     if (data.type === "stoin:synth-as" && typeof data.name === "string" && /^[A-Z][A-Za-z' .-]{0,23}$/.test(data.name)) {
       // The synth became another of Stoin's synths (the secret switch phrase, 2026-12-18): the
       // box's title and the minimized pill say who is talking now.
