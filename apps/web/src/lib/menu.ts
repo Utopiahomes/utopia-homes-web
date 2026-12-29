@@ -5,6 +5,8 @@
 // when a page's address does. Copied from the AK Development site.
 import { content } from "./content";
 import { stripMarkers } from "../../editor/markers.mjs";
+import { hideable, isHidden } from "../../editor/pages-hidden.mjs";
+import { cms } from "@/lib/cms";
 
 const editMode = import.meta.env.PUBLIC_EDIT_MODE === "1";
 
@@ -55,6 +57,60 @@ export function menuLinks(list: MenuList) {
   const shown = ids.map((id) => built.find((link) => link.id === id)).filter((link): link is Link => Boolean(link));
   const rest = editMode ? built.filter((link) => !ids.includes(link.id)) : [];
   return [...shown.map((link) => ({ ...link, hidden: false })), ...rest.map((link) => ({ ...link, hidden: true }))];
+}
+
+// Pages that open from a menu link (Ray, 2026-12-29: "Someone selects stays, then they can see all the subheadings
+// below stays"). One list, "menu-under", written as an outline: "in-stays", then the pages that open from Stays, then
+// the next one. A page is in it once, so it can't open from two places. The menu itself stays the list it was.
+export type UnderLink = { id: string; href: string; label: string };
+const pageId = (href: string) => href.slice(1).replace(/\//g, "--");
+const footerNames = content.navigation.footer.links;
+
+/** Every page a menu link can open, by the short name visitors know it by. */
+async function pages(): Promise<UnderLink[]> {
+  const [properties, guides] = await Promise.all([cms.getProperties(), cms.getStayGuides()]);
+  const found: [string, string][] = [
+    ...properties.map((home): [string, string] => [`/stays/${home.slug}`, home.name]),
+    ...guides.map((guide): [string, string] => [`/stays/${guide.slug}`, guide.navLabel]),
+    ...fixed.map((link): [string, string] => [link.href, link.label]),
+    ["/destinations", "Destinations"],
+    ["/design/quote", "Quote Studio"],
+    ["/about/ray", "Ray DeLuca"],
+    ["/about/meghan", "Meghan DeLuca"],
+    ["/membership", footerNames.membership],
+    ["/contact", footerNames.contact],
+    ["/faq", footerNames.faq],
+    ["/privacy", "Privacy"],
+    ["/terms", "Terms"],
+    ["/campaigns/summer-together", "Summer campaign"],
+    ...owned.filter((page) => page.status === "live" || (editMode && page.status === "draft")).map((page): [string, string] => [page.href, page.label]),
+  ];
+  return found.map(([href, label]) => ({ id: pageId(href), href, label: stripMarkers(label) }));
+}
+
+/** The pages that open from each menu link, in order. */
+export async function menuUnder(): Promise<Record<string, UnderLink[]>> {
+  const known = new Map((await pages()).map((page) => [page.id, page]));
+  const lists = content.lists as Record<string, string[] | undefined>;
+  const off = hideable.filter((page) => lists["pages-hidden"]?.includes(page.id)).map((page) => page.path);
+  const under: Record<string, UnderLink[]> = {};
+  let top = "";
+  for (const id of lists["menu-under"] ?? []) {
+    if (id.startsWith("in-")) top = id.slice(3);
+    const page = known.get(id);
+    if (top && page && !isHidden(page.href, off)) (under[top] ??= []).push(page);
+  }
+  return under;
+}
+
+/** What the editor's manifest says about that list; the editing copy draws a new one from it (editor/bridge.js). */
+export async function menuUnderMeta() {
+  if (!editMode) return "";
+  const choices = [
+    ...[...fixed, ...owned, ...others].map(({ id, title }) => ({ id: `in-${id}`, title: `Under ${title}` })),
+    ...(await pages()).map(({ id, href, label }) => ({ id, title: label, href })),
+  ];
+  return JSON.stringify({ list: "menu-under", label: "Pages that open from a menu link", min: 0, max: choices.length, choices });
 }
 
 /** What the editor's manifest says about the list. Every page is a choice (removed ones too), so a

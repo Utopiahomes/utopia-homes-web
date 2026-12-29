@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Suspense } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import { Wordmark } from "@/components/Wordmark";
 
@@ -9,7 +9,8 @@ import { Wordmark } from "@/components/Wordmark";
 // owner set (apps/web/src/lib/menu.ts, 2026-11-27). Without them, the site's own five.
 // A name the owner made bold, larger or another colour has its class with it (28 Dec 2026): the build puts that class
 // on the finished page, but not in this header, so "make Stays bold in the menu" showed in the editor and never here.
-export type MenuLink = { id: string; href: string; label: string; hidden?: boolean; className?: string };
+// "under" is the pages that open from it (menu.ts, "menu-under").
+export type MenuLink = { id: string; href: string; label: string; hidden?: boolean; className?: string; under?: { id: string; href: string; label: string }[] };
 const SITE_LINKS: MenuLink[] = [
   { id: "stays", href: "/stays", label: "Stays" },
   { id: "destinations", href: "/destinations/wildwood-new-jersey", label: "WW / Cape May" },
@@ -34,7 +35,7 @@ export type HeaderButton = { label: string; href?: string; className?: string } 
 export type HeaderButtons = { site: HeaderButton; design: HeaderButton };
 const SITE_BUTTONS: HeaderButtons = { site: { label: "View stays" }, design: { label: "Start My Design Profile" } };
 
-export function SiteHeader({ links = SITE_LINKS, edit = false, listMeta = "", buttons = SITE_BUTTONS }: { links?: MenuLink[]; edit?: boolean; listMeta?: string; buttons?: HeaderButtons }) {
+export function SiteHeader({ links = SITE_LINKS, edit = false, listMeta = "", underMeta = "", buttons = SITE_BUTTONS }: { links?: MenuLink[]; edit?: boolean; listMeta?: string; underMeta?: string; buttons?: HeaderButtons }) {
   // The editing copy marks the list for Stoin's editor, which shows a new order straight away.
   const listAttrs = edit ? { "data-stoin-list": "menu" } : {};
   const itemAttrs = (link: MenuLink) => (edit ? { "data-stoin-list-item": link.id, hidden: link.hidden || undefined } : {});
@@ -47,8 +48,11 @@ export function SiteHeader({ links = SITE_LINKS, edit = false, listMeta = "", bu
       </Link>
       <nav className="desktop-primary" aria-label="Primary navigation">
         {listMeta && <template data-stoin-list-meta={listMeta}></template>}
+        {underMeta && <template data-stoin-list-meta={underMeta}></template>}
         <span className="menu-links" {...listAttrs}>
-          {links.map((link) => <Link key={link.id} href={link.href} {...itemAttrs(link)}>{name(link)}</Link>)}
+          {links.map((link) => edit || link.under?.length
+            ? <span key={link.id} className="menu-item" {...itemAttrs(link)}><Link href={link.href}>{name(link)}</Link><MenuUnder link={link} edit={edit} hover /></span>
+            : <Link key={link.id} href={link.href}>{name(link)}</Link>)}
         </span>
       </nav>
       <Suspense fallback={<HeaderCtaLink button={buttons.site} href="/stays" />}>
@@ -62,19 +66,55 @@ export function SiteHeader({ links = SITE_LINKS, edit = false, listMeta = "", bu
         <div className="mobile-menu-panel">
           <nav aria-label="Mobile navigation">
             <span className="menu-links" {...listAttrs}>
-              {links.map((link) => (
-                <Link key={link.id} href={link.href} {...itemAttrs(link)}>
-                  <span>{String(link.hidden ? 0 : ++number).padStart(2, "0")}</span>{name(link)}
-                </Link>
-              ))}
+              {links.map((link) => {
+                const top = <Link key={link.id} href={link.href}><span>{String(link.hidden ? 0 : ++number).padStart(2, "0")}</span>{name(link)}</Link>;
+                return edit || link.under?.length ? <span key={link.id} className="menu-item" {...itemAttrs(link)}>{top}<MenuUnder link={link} edit={edit} /></span> : top;
+              })}
             </span>
           </nav>
           <div className="mobile-secondary">
-            {PHONE_LINKS.filter((small) => !links.some((link) => !link.hidden && link.href.replace(/\/$/, "") === small.href)).map((small) => <Link key={small.href} href={small.href}>{small.label}</Link>)}
+            {PHONE_LINKS.filter((small) => !links.some((link) => !link.hidden && [link, ...(link.under ?? [])].some((one) => one.href.replace(/\/$/, "") === small.href))).map((small) => <Link key={small.href} href={small.href}>{small.label}</Link>)}
           </div>
         </div>
       </details>
     </header>
+  );
+}
+
+/** The pages that open from a menu link (Ray, 2026-12-29). The link itself still goes to its page; the arrow beside it
+ * opens these, and so does pointing at it with a mouse. A <details>, so it works before the page's script has loaded
+ * and in the editing copy, which runs none and fills an empty one itself (editor/bridge.js). */
+function MenuUnder({ link, edit, hover = false }: { link: MenuLink; edit: boolean; hover?: boolean }) {
+  const box = useRef<HTMLDetailsElement>(null);
+  const [open, setOpen] = useState(false);
+  // Under the mouse it is open already, so a click on the arrow must not shut it.
+  const pointedAt = useRef(false);
+  const under = link.under ?? [];
+  useEffect(() => {
+    const item = box.current?.parentElement;
+    if (!hover || !item) return;
+    const enter = (event: PointerEvent) => { if (event.pointerType === "mouse") { pointedAt.current = true; setOpen(true); } };
+    const leave = (event: PointerEvent) => { if (event.pointerType === "mouse") { pointedAt.current = false; setOpen(false); } };
+    const outside = (event: Event) => { if (!item.contains(event.target as Node)) setOpen(false); };
+    const escape = (event: KeyboardEvent) => { if (event.key === "Escape" && item.contains(document.activeElement)) { setOpen(false); box.current?.querySelector("summary")?.focus(); } };
+    item.addEventListener("pointerenter", enter);
+    item.addEventListener("pointerleave", leave);
+    document.addEventListener("pointerdown", outside);
+    document.addEventListener("focusin", outside);
+    document.addEventListener("keydown", escape);
+    return () => {
+      item.removeEventListener("pointerenter", enter);
+      item.removeEventListener("pointerleave", leave);
+      document.removeEventListener("pointerdown", outside);
+      document.removeEventListener("focusin", outside);
+      document.removeEventListener("keydown", escape);
+    };
+  }, [hover]);
+  return (
+    <details ref={box} className="menu-under" open={open} hidden={!under.length || undefined} {...(edit ? { "data-stoin-menu-under": link.id } : {})}>
+      <summary aria-label={`Pages under ${link.label}`} onClick={(event) => { event.preventDefault(); setOpen(pointedAt.current || !open); }}><i aria-hidden="true" /></summary>
+      <div className="menu-under-links" data-many={under.length > 6 ? "" : undefined}>{under.map((page) => <Link key={page.id} href={page.href}>{page.label}</Link>)}</div>
+    </details>
   );
 }
 

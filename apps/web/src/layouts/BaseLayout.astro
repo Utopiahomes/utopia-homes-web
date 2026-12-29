@@ -42,7 +42,7 @@ import { analyticsFor } from "../lib/analytics";
 import { verificationFor } from "../lib/search-verification";
 import { content } from "../lib/content";
 import { bannerOver } from "../lib/last-day.mjs";
-import { menuLinks, menuMeta, menuNameKey } from "../lib/menu";
+import { menuLinks, menuMeta, menuNameKey, menuUnder, menuUnderMeta } from "../lib/menu";
 import { sizeClassOf } from "@/lib/edit/wording";
 import { headerButtons } from "../lib/header-buttons";
 import { stripMarkers } from "../../editor/markers.mjs";
@@ -63,7 +63,8 @@ const { title, description, path = Astro.url.pathname, image, absoluteTitle = fa
 setServerPathname(path);
 const edit = import.meta.env.PUBLIC_EDIT_MODE === "1";
 // The menu the owner edits (lib/menu.ts, 2026-11-27).
-const menu = menuLinks("menu").map(({ id, href, label, hidden }) => ({ id, href, label: edit ? label : plainWords(stripMarkers(label)), hidden, className: sizeClassOf(menuNameKey(id)) }))
+const under = await menuUnder();
+const menu = menuLinks("menu").map(({ id, href, label, hidden }) => ({ id, href, under: under[id] ?? [], label: edit ? label : plainWords(stripMarkers(label)), hidden, className: sizeClassOf(menuNameKey(id)) }))
   // The browser draws the menu again, so a name the owner took off has to be left out here.
   .filter((link) => !isOff(`navigation.header.links.${link.id}`));
 // Gone after its last day, except in the owner's editor (lib/last-day.mjs).
@@ -74,6 +75,7 @@ const menuWords = stripMarkers(content.site.menuWords);
 const logoSize = stripMarkers(content.site.logoSize);
 const buttonSize = stripMarkers(content.site.buttonSize);
 const menuListMeta = menuMeta("menu", "The site's menu");
+const menuUnderListMeta = await menuUnderMeta();
 const taggedTitle = absoluteTitle ? title : `${title} | ${siteContent.name}`;
 const pageTitle = plainWords(stripMarkers(taggedTitle));
 const plainDescription = plainWords(stripMarkers(description));
@@ -140,7 +142,7 @@ const themeCss = theme ? `html:root{--forest:${stripMarkers(theme.main)};--clay:
     <a class="skip-link" href="#main-content">{content.site.skipLink}</a>
     <script type="application/ld+json" is:inline set:html={organizationJson} />
     {(notice || edit) && <p class="site-notice" hidden={!notice}>{content.navigation.header.notice}</p>}
-    {edit ? <SiteHeader links={menu} edit listMeta={menuListMeta} buttons={headerButtons} /> : <SiteHeader links={menu} buttons={headerButtons} client:load />}
+    {edit ? <SiteHeader links={menu} edit listMeta={menuListMeta} underMeta={menuUnderListMeta} buttons={headerButtons} /> : <SiteHeader links={menu} buttons={headerButtons} client:load />}
     <main id="main-content">
       <slot />
     </main>

@@ -932,6 +932,39 @@
     });
   }
 
+  // The pages that open from each menu link (lib/menu.ts "menu-under": "in-stays", then its pages). The site's own
+  // script draws these for visitors; it doesn't run here, so they are drawn from the list's own description.
+  var underPages = null;
+  function applyMenuUnder(ids) {
+    var boxes = document.querySelectorAll("[data-stoin-menu-under]");
+    if (!boxes.length || !Array.isArray(ids)) return;
+    if (!underPages) {
+      underPages = {};
+      document.querySelectorAll("template[data-stoin-list-meta]").forEach(function (meta) {
+        var list = JSON.parse(meta.getAttribute("data-stoin-list-meta"));
+        if (list.list === "menu-under") list.choices.forEach(function (choice) { if (choice.href) underPages[choice.id] = choice; });
+      });
+    }
+    var under = {}, top = "";
+    ids.forEach(function (id) {
+      if (id.indexOf("in-") === 0) top = id.slice(3);
+      else if (top && underPages[id]) (under[top] = under[top] || []).push(underPages[id]);
+    });
+    boxes.forEach(function (box) {
+      var pages = under[box.getAttribute("data-stoin-menu-under")] || [], links = box.querySelector(".menu-under-links");
+      box.hidden = !pages.length;
+      if (!pages.length) box.open = false;
+      links.toggleAttribute("data-many", pages.length > 6);
+      links.textContent = "";
+      pages.forEach(function (page) {
+        var link = document.createElement("a");
+        link.setAttribute("href", page.href);
+        link.textContent = page.title;
+        links.appendChild(link);
+      });
+    });
+  }
+
   // One wording's size, the same steps as hidden.mjs (sizeCss). On its span, so nothing around it moves.
   var SIZES = { "-2": "0.7em", "-1": "0.84em", 1: "1.2em", 2: "1.45em" };
   function applySizes(sizes) {
@@ -1729,6 +1762,7 @@
       var layouts = message.layouts && typeof message.layouts === "object" ? message.layouts : {};
       if (outline) applyLayout(layouts[outline.page]);
       applyLists(message.lists && typeof message.lists === "object" ? message.lists : {});
+      if (message.lists) applyMenuUnder(message.lists["menu-under"]);
       applyHidden(Array.isArray(message.hidden) ? message.hidden : []);
       applySettings(edits);
       applySizes(message.sizes && typeof message.sizes === "object" ? message.sizes : {});
