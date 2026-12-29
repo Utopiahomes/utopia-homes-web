@@ -2,8 +2,8 @@
   "home": {
     "order": [
       "opening",
-      "featured",
       "areas",
+      "featured",
       "gathering",
       "pathways"
     ],
