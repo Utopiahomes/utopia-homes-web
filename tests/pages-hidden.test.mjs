@@ -4,7 +4,7 @@ import { mkdtemp, mkdir, readFile, rm, stat, writeFile } from "node:fs/promises"
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
-import { hidePages, hideable, hiddenPages, isHidden, linkCss, withoutLinks } from "../apps/web/editor/pages-hidden.mjs";
+import { deletedPages, hidePages, hideable, hiddenPages, isHidden, linkCss, withoutLinks } from "../apps/web/editor/pages-hidden.mjs";
 
 test("a hidden page, its pages and every trace of it leave the finished site; the others stay", async () => {
   const dist = await mkdtemp(join(tmpdir(), "pages-hidden-"));
@@ -35,7 +35,41 @@ test("only the page itself and those under it count as hidden", () => {
   assert.match(withoutLinks(alone, ["/design"]), /<a href="\/design">/, "a link with nothing around it is hidden by the style");
 });
 
+test("a deleted page's address forwards, its links go, the pages under it stay", async () => {
+  // Ray, 2026-12-30: "we need to be able to delete pages".
+  const dist = await mkdtemp(join(tmpdir(), "pages-deleted-"));
+  try {
+    for (const folder of ["about/ray", "campaigns/summer"]) await mkdir(join(dist, folder), { recursive: true });
+    for (const page of ["about/index.html", "about/ray/index.html", "campaigns/summer/index.html"]) await writeFile(join(dist, page), "<head></head>whole page");
+    await writeFile(join(dist, "index.html"), '<head></head><p>Read <a href="/about">about us</a> and <a href="/about/ray">Ray</a>.</p>');
+    await writeFile(join(dist, "sitemap.xml"), "<urlset>\n<url>\n<loc>https://a.com/about</loc>\n</url>\n<url>\n<loc>https://a.com/about/ray</loc>\n</url>\n</urlset>\n");
+    const lists = join(dist, "lists.json");
+    // Summer forwards to About, which is deleted too: on to where About goes.
+    await writeFile(lists, JSON.stringify({ "pages-deleted": ["to-about", "campaigns--summer", "to-stays", "about"] }));
+    const gone = deletedPages(lists);
+    assert.deepEqual([...gone], [["/campaigns/summer", "/stays"], ["/about", "/stays"]]);
+    await hidePages(dist, [], gone);
+    for (const page of ["about", "campaigns/summer"]) {
+      const left = await readFile(join(dist, page, "index.html"), "utf8");
+      assert.match(left, /http-equiv="refresh" content="0;url=\/stays"/);
+      assert.doesNotMatch(left, /whole page/);
+    }
+    assert.match(await readFile(join(dist, "about/ray/index.html"), "utf8"), /whole page/);
+    assert.match(await readFile(join(dist, "index.html"), "utf8"), /<p>Read about us and <a href="\/about\/ray">Ray<\/a>\.<\/p>/);
+    const css = await readFile(join(dist, "stoin-pages.css"), "utf8");
+    assert.match(css, /a\[href="\/about"\]/);
+    assert.doesNotMatch(css, /\/about\//);
+    assert.doesNotMatch(await readFile(join(dist, "sitemap.xml"), "utf8"), /about<\/loc>/);
+    // Two that forward to each other, or to a hidden page, go home.
+    await writeFile(lists, JSON.stringify({ "pages-deleted": ["to-b", "a", "to-a", "b", "to-faq", "c"], "pages-hidden": ["faq"] }));
+    assert.deepEqual([...deletedPages(lists).values()], ["/", "/", "/"]);
+  } finally {
+    await rm(dist, { recursive: true, force: true });
+  }
+});
+
 test("nothing is hidden as the site is, and each page that can be is named once", () => {
   assert.deepEqual(hiddenPages(), []);
+  assert.equal(deletedPages().size, 0);
   assert.equal(new Set(hideable.map((page) => page.id)).size, hideable.length);
 });

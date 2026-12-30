@@ -5,7 +5,7 @@
 // when a page's address does. Copied from the AK Development site.
 import { content } from "./content";
 import { stripMarkers } from "../../editor/markers.mjs";
-import { hideable, isHidden } from "../../editor/pages-hidden.mjs";
+import { deletedIn, hideable, isHidden, pageId } from "../../editor/pages-hidden.mjs";
 import { cms } from "@/lib/cms";
 
 const editMode = import.meta.env.PUBLIC_EDIT_MODE === "1";
@@ -45,6 +45,8 @@ const others = otherRows.map((row, index) => {
 /** Links this build can show: the site's pages, live added pages, and drafts in the editing copy. */
 const built: Link[] = [...fixed, ...owned.filter((page) => page.status === "live" || (editMode && page.status === "draft")), ...others.filter((link) => link.ready || editMode)];
 
+const gone = deletedIn(content.lists);
+
 export type MenuList = "menu" | "footer";
 
 /** The wording a menu link's name comes from, for its size, bold and colour (text-sizes.json). */
@@ -54,7 +56,8 @@ export const menuNameKey = (id: string) => (/^p\d+$/.test(id) ? `pages.pages.${i
  * show a new order or a link shown again straight away (editor/bridge.js). */
 export function menuLinks(list: MenuList) {
   const ids = content.lists[list] as string[];
-  const shown = ids.map((id) => built.find((link) => link.id === id)).filter((link): link is Link => Boolean(link));
+  // A deleted page keeps its place in the list for when it is brought back; the editing copy still draws it.
+  const shown = ids.map((id) => built.find((link) => link.id === id)).filter((link): link is Link => Boolean(link) && (editMode || !gone.has(link?.href ?? "")));
   const rest = editMode ? built.filter((link) => !ids.includes(link.id)) : [];
   return [...shown.map((link) => ({ ...link, hidden: false })), ...rest.map((link) => ({ ...link, hidden: true }))];
 }
@@ -63,7 +66,6 @@ export function menuLinks(list: MenuList) {
 // below stays"). One list, "menu-under", written as an outline: "in-stays", then the pages that open from Stays, then
 // the next one. A page is in it once, so it can't open from two places. The menu itself stays the list it was.
 export type UnderLink = { id: string; href: string; label: string };
-const pageId = (href: string) => href.slice(1).replace(/\//g, "--");
 const footerNames = content.navigation.footer.links;
 
 /** Every page a menu link can open, by the short name visitors know it by. */
@@ -98,7 +100,7 @@ export async function menuUnder(): Promise<Record<string, UnderLink[]>> {
   for (const id of lists["menu-under"] ?? []) {
     if (id.startsWith("in-")) top = id.slice(3);
     const page = known.get(id);
-    if (top && page && !isHidden(page.href, off)) (under[top] ??= []).push(page);
+    if (top && page && !isHidden(page.href, off, [...gone.keys()])) (under[top] ??= []).push(page);
   }
   return under;
 }
@@ -111,6 +113,17 @@ export async function menuUnderMeta() {
     ...(await pages()).map(({ id, href, label }) => ({ id, title: label, href })),
   ];
   return JSON.stringify({ list: "menu-under", label: "Pages that open from a menu link", min: 0, max: choices.length, choices });
+}
+
+/** What the editor's manifest says about the deleted pages (editor/pages-hidden.mjs), and where each can send visitors. */
+export async function deletedPagesMeta() {
+  const every = await pages();
+  const choices = [
+    { id: "to-", title: "Old addresses go to Home" },
+    ...every.map(({ id, label }) => ({ id: `to-${id}`, title: `Old addresses go to ${label}` })),
+    ...every.map(({ id, href, label }) => ({ id, title: label, href })),
+  ];
+  return JSON.stringify({ list: "pages-deleted", label: "Deleted pages", min: 0, max: choices.length, choices });
 }
 
 /** What the editor's manifest says about the list. Every page is a choice (removed ones too), so a

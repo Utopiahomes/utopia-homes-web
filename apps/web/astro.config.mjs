@@ -31,9 +31,9 @@ const hiddenIntegrations = !editMode && (hiddenKeys().length || Object.keys(move
 // there before the other two steps read the pages.
 const { placedSections, stoinPlaced } = await import("./editor/placed.mjs");
 const placedIntegrations = placedSections().length ? [stoinPlaced()] : [];
-// Pages the owner hides from visitors (editor/pages-hidden.mjs, 2026-12-25). The editing copy keeps them.
-const { hiddenPages, stoinPagesHidden } = await import("./editor/pages-hidden.mjs");
-const pagesHiddenIntegrations = !editMode && hiddenPages().length ? [stoinPagesHidden()] : [];
+// Pages the owner hides from visitors or deletes (editor/pages-hidden.mjs, 2026-12-25). The editing copy keeps them.
+const { deletedPages, hiddenPages, stoinPagesHidden } = await import("./editor/pages-hidden.mjs");
+const pagesHiddenIntegrations = !editMode && (hiddenPages().length || deletedPages().size) ? [stoinPagesHidden()] : [];
 // lib/edit/wording.ts marks those lines only when this build will take the marks out again.
 if (hiddenIntegrations.length) process.env.STOIN_HIDDEN_BUILD = "1";
 
